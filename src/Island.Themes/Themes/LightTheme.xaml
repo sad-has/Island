@@ -1,0 +1,46 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+  <!-- Surface Colors (Matte Light) -->
+  <Color x:Key="IslandSurfaceBaseColor">#F3F5F8</Color>
+  <Color x:Key="IslandSurfaceHoverColor">#FAFAFC</Color>
+  <Color x:Key="IslandCardColor">#FFFFFF</Color>
+  <Color x:Key="IslandChipColor">#E8ECF2</Color>
+  <Color x:Key="IslandChipHoverColor">#DCE2EB</Color>
+  <Color x:Key="IslandChipPressedColor">#CFD7E3</Color>
+
+  <!-- Borders -->
+  <Color x:Key="IslandBorderColor">#CFD6E1</Color>
+  <Color x:Key="IslandBorderHoverColor">#B3BDCC</Color>
+  <Color x:Key="IslandInnerBevelColor">#CCFFFFFF</Color>
+
+  <!-- Text -->
+  <Color x:Key="IslandTextPrimaryColor">#111827</Color>
+  <Color x:Key="IslandTextSecondaryColor">#4B5563</Color>
+  <Color x:Key="IslandTextMutedColor">#6B7280</Color>
+
+  <!-- Accent & Status -->
+  <Color x:Key="IslandAccentColor">#3B6FD8</Color>
+  <Color x:Key="IslandAccentSubtleColor">#1E3B6FD8</Color>
+  <Color x:Key="IslandStatusHealthyColor">#10B981</Color>
+  <Color x:Key="IslandShadowColor">#000000</Color>
+
+  <!-- Brushes -->
+  <SolidColorBrush x:Key="IslandSurfaceBrush" Color="#F2F3F5F8" />
+  <SolidColorBrush x:Key="IslandSurfaceHoverBrush" Color="#F7FAFAFC" />
+  <SolidColorBrush x:Key="IslandCardBrush" Color="{StaticResource IslandCardColor}" />
+  <SolidColorBrush x:Key="IslandChipBrush" Color="{StaticResource IslandChipColor}" />
+  <SolidColorBrush x:Key="IslandChipHoverBrush" Color="{StaticResource IslandChipHoverColor}" />
+  <SolidColorBrush x:Key="IslandChipPressedBrush" Color="{StaticResource IslandChipPressedColor}" />
+  <SolidColorBrush x:Key="IslandBorderBrush" Color="{StaticResource IslandBorderColor}" />
+  <SolidColorBrush x:Key="IslandBorderHoverBrush" Color="{StaticResource IslandBorderHoverColor}" />
+  <SolidColorBrush x:Key="IslandInnerBevelBrush" Color="{StaticResource IslandInnerBevelColor}" />
+  <SolidColorBrush x:Key="IslandTextPrimaryBrush" Color="{StaticResource IslandTextPrimaryColor}" />
+  <SolidColorBrush x:Key="IslandTextSecondaryBrush" Color="{StaticResource IslandTextSecondaryColor}" />
+  <SolidColorBrush x:Key="IslandTextMutedBrush" Color="{StaticResource IslandTextMutedColor}" />
+  <SolidColorBrush x:Key="IslandAccentBrush" Color="{StaticResource IslandAccentColor}" />
+  <SolidColorBrush x:Key="IslandAccentSubtleBrush" Color="{StaticResource IslandAccentSubtleColor}" />
+  <SolidColorBrush x:Key="IslandStatusHealthyBrush" Color="{StaticResource IslandStatusHealthyColor}" />
+  <SolidColorBrush x:Key="IslandMenuBackgroundBrush" Color="#F9FAFB" />
+
+</ResourceDictionary>

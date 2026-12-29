@@ -1,0 +1,389 @@
+<Window x:Class="Island.UI.Views.IslandWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:converters="clr-namespace:Island.UI.Converters"
+        Title="ISLAND"
+        AllowsTransparency="True"
+        WindowStyle="None"
+        Background="{x:Null}"
+        ShowInTaskbar="False"
+        ShowActivated="False"
+        Topmost="True"
+        ResizeMode="NoResize"
+        SizeToContent="Manual"
+        KeyDown="IslandWindow_KeyDown">
+
+  <Window.Resources>
+    <ResourceDictionary>
+      <ResourceDictionary.MergedDictionaries>
+        <ResourceDictionary Source="pack://application:,,,/Island.UI;component/Styles/IslandControls.xaml" />
+      </ResourceDictionary.MergedDictionaries>
+      <converters:BoolToVisibilityConverter x:Key="BoolToVis" />
+      <converters:BoolToVisibilityConverter x:Key="InverseBoolToVis" Invert="True" />
+    </ResourceDictionary>
+  </Window.Resources>
+
+  <Grid x:Name="RootHost"
+        Background="{x:Null}"
+        UseLayoutRounding="True"
+        SnapsToDevicePixels="True"
+        Margin="24,8,24,28">
+
+    <Border x:Name="IslandSurface"
+            HorizontalAlignment="{Binding IslandHorizontalAlignment}"
+            VerticalAlignment="Top"
+            Width="216"
+            Height="36"
+            CornerRadius="18"
+            Background="{DynamicResource IslandSurfaceBrush}"
+            BorderBrush="{DynamicResource IslandBorderBrush}"
+            BorderThickness="1"
+            Cursor="Hand"
+            RenderTransformOrigin="0.5,0.5"
+            AutomationProperties.Name="ISLAND floating control center"
+            MouseEnter="IslandSurface_MouseEnter"
+            MouseLeave="IslandSurface_MouseLeave"
+            MouseLeftButtonDown="IslandSurface_MouseLeftButtonDown"
+            MouseLeftButtonUp="IslandSurface_MouseLeftButtonUp">
+
+      <Border.RenderTransform>
+        <ScaleTransform x:Name="IslandHoverScale" ScaleX="1" ScaleY="1" />
+      </Border.RenderTransform>
+
+      <Border.Effect>
+        <DropShadowEffect BlurRadius="18"
+                          ShadowDepth="5"
+                          Direction="270"
+                          Opacity="0.46"
+                          Color="#000000"
+                          RenderingBias="Performance" />
+      </Border.Effect>
+
+      <Grid>
+        <!-- Inner 1px specular bevel -->
+        <Border IsHitTestVisible="False"
+                BorderBrush="{DynamicResource IslandInnerBevelBrush}"
+                BorderThickness="1"
+                CornerRadius="{Binding CornerRadius, ElementName=IslandSurface}" />
+
+        <!-- COLLAPSED STATE -->
+        <Grid x:Name="CollapsedLayer"
+              Margin="14,0"
+              Visibility="Visible"
+              Opacity="1">
+          <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="Auto" />
+            <ColumnDefinition Width="*" />
+            <ColumnDefinition Width="Auto" />
+          </Grid.ColumnDefinitions>
+
+          <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
+            <Ellipse Width="6"
+                     Height="6"
+                     Margin="0,0,8,0"
+                     VerticalAlignment="Center"
+                     Fill="{DynamicResource IslandAccentBrush}" />
+            <TextBlock Text="{Binding CurrentTimeText}"
+                       VerticalAlignment="Center"
+                       FontFamily="{DynamicResource IslandDisplayFontFamily}"
+                       FontSize="{DynamicResource IslandFontSizeBody}"
+                       FontWeight="SemiBold"
+                       Typography.NumeralAlignment="Tabular"
+                       Foreground="{DynamicResource IslandTextPrimaryBrush}" />
+          </StackPanel>
+
+          <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
+            <TextBlock Text="{Binding CurrentCompactDateText}"
+                       VerticalAlignment="Center"
+                       FontFamily="{DynamicResource IslandTextFontFamily}"
+                       FontSize="{DynamicResource IslandFontSizeMicro}"
+                       FontWeight="Medium"
+                       Foreground="{DynamicResource IslandTextSecondaryBrush}" />
+            <Path Data="M 0,0 L 3.5,3.5 L 7,0"
+                  Stroke="{DynamicResource IslandTextMutedBrush}"
+                  StrokeThickness="1.4"
+                  StrokeStartLineCap="Round"
+                  StrokeEndLineCap="Round"
+                  StrokeLineJoin="Round"
+                  VerticalAlignment="Center"
+                  Margin="8,1,0,0" />
+          </StackPanel>
+        </Grid>
+
+        <!-- FOCUS / ACTIVITY STATE -->
+        <Grid x:Name="ActivityLayer"
+              Margin="14,0"
+              Visibility="Collapsed"
+              Opacity="0">
+          <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="Auto" />
+            <ColumnDefinition Width="*" />
+            <ColumnDefinition Width="Auto" />
+          </Grid.ColumnDefinitions>
+
+          <Border Grid.Column="0"
+                  Width="8"
+                  Height="8"
+                  CornerRadius="4"
+                  Margin="0,0,9,0"
+                  VerticalAlignment="Center"
+                  Background="{DynamicResource IslandStatusHealthyBrush}" />
+
+          <TextBlock Grid.Column="1"
+                     Text="{Binding ActivityTitle}"
+                     VerticalAlignment="Center"
+                     TextTrimming="CharacterEllipsis"
+                     FontFamily="{DynamicResource IslandTextFontFamily}"
+                     FontSize="{DynamicResource IslandFontSizeSmall}"
+                     FontWeight="SemiBold"
+                     Foreground="{DynamicResource IslandTextPrimaryBrush}" />
+
+          <TextBlock Grid.Column="2"
+                     Margin="10,0,0,0"
+                     Text="{Binding CurrentTimeText}"
+                     VerticalAlignment="Center"
+                     FontFamily="{DynamicResource IslandTextFontFamily}"
+                     FontSize="{DynamicResource IslandFontSizeMicro}"
+                     Typography.NumeralAlignment="Tabular"
+                     Foreground="{DynamicResource IslandTextSecondaryBrush}" />
+        </Grid>
+
+        <!-- EXPANDED STATE -->
+        <Grid x:Name="ExpandedLayer"
+              Margin="16,13,16,14"
+              Visibility="Collapsed"
+              Opacity="0"
+              Cursor="Arrow">
+          <Grid.RenderTransform>
+            <TranslateTransform x:Name="ExpandedSlideTransform" Y="-6" />
+          </Grid.RenderTransform>
+
+          <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+          </Grid.RowDefinitions>
+
+          <!-- Header Row -->
+          <Grid Grid.Row="0" Margin="2,0,2,10">
+            <Grid.ColumnDefinitions>
+              <ColumnDefinition Width="*" />
+              <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+
+            <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
+              <Ellipse Width="7"
+                       Height="7"
+                       Margin="0,0,8,0"
+                       VerticalAlignment="Center"
+                       Fill="{DynamicResource IslandAccentBrush}" />
+              <TextBlock Text="ISLAND"
+                         VerticalAlignment="Center"
+                         FontFamily="{DynamicResource IslandDisplayFontFamily}"
+                         FontSize="{DynamicResource IslandFontSizeMicro}"
+                         FontWeight="Bold"
+                         Foreground="{DynamicResource IslandTextMutedBrush}" />
+              <Border Width="3"
+                      Height="3"
+                      CornerRadius="1.5"
+                      Margin="8,0"
+                      VerticalAlignment="Center"
+                      Background="{DynamicResource IslandTextMutedBrush}" />
+              <TextBlock Text="{Binding CurrentDateText}"
+                         VerticalAlignment="Center"
+                         FontFamily="{DynamicResource IslandTextFontFamily}"
+                         FontSize="{DynamicResource IslandFontSizeSmall}"
+                         FontWeight="Medium"
+                         Foreground="{DynamicResource IslandTextSecondaryBrush}" />
+            </StackPanel>
+
+            <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+              <TextBlock Text="{Binding CurrentTimeText}"
+                         VerticalAlignment="Center"
+                         Margin="0,0,10,0"
+                         FontFamily="{DynamicResource IslandDisplayFontFamily}"
+                         FontSize="{DynamicResource IslandFontSizeBody}"
+                         FontWeight="SemiBold"
+                         Typography.NumeralAlignment="Tabular"
+                         Foreground="{DynamicResource IslandTextPrimaryBrush}" />
+
+              <!-- Pin Expanded Toggle -->
+              <ToggleButton Style="{StaticResource IslandToggleChipStyle}"
+                            Width="28"
+                            Height="28"
+                            Padding="0"
+                            Margin="0,0,6,0"
+                            IsChecked="{Binding IsPinned, Mode=OneWay}"
+                            Command="{Binding TogglePinCommand}"
+                            ToolTip="Pin island open"
+                            AutomationProperties.Name="Pin island open">
+                <Path Data="M 4,1 L 8,1 L 8,5 L 10,7 L 10,8 L 6.5,8 L 6.5,12 L 5.5,12 L 5.5,8 L 2,8 L 2,7 L 4,5 Z"
+                      Width="12"
+                      Height="13"
+                      Stretch="Uniform"
+                      Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=ToggleButton}}" />
+              </ToggleButton>
+
+              <!-- Collapse Button -->
+              <Button Style="{StaticResource IslandIconButtonStyle}"
+                      Command="{Binding CollapseCommand}"
+                      ToolTip="Collapse island"
+                      AutomationProperties.Name="Collapse island">
+                <Path Data="M 0,4.5 L 4.5,0 L 9,4.5"
+                      Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
+                      StrokeThickness="1.6"
+                      StrokeStartLineCap="Round"
+                      StrokeEndLineCap="Round"
+                      StrokeLineJoin="Round" />
+              </Button>
+            </StackPanel>
+          </Grid>
+
+          <!-- Context Card -->
+          <Border Grid.Row="1"
+                  Background="{DynamicResource IslandCardBrush}"
+                  BorderBrush="{DynamicResource IslandBorderBrush}"
+                  BorderThickness="1"
+                  CornerRadius="{DynamicResource IslandCardRadius}"
+                  Padding="14,11"
+                  Margin="0,0,0,10">
+            <Grid>
+              <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" />
+              </Grid.RowDefinitions>
+
+              <Grid Grid.Row="0">
+                <Grid.ColumnDefinitions>
+                  <ColumnDefinition Width="*" />
+                  <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+
+                <TextBlock Grid.Column="0"
+                           Text="{Binding ActiveMonitorSummary}"
+                           TextTrimming="CharacterEllipsis"
+                           FontFamily="{DynamicResource IslandTextFontFamily}"
+                           FontSize="{DynamicResource IslandFontSizeSmall}"
+                           FontWeight="SemiBold"
+                           Foreground="{DynamicResource IslandTextPrimaryBrush}" />
+
+                <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center" Margin="8,0,0,0">
+                  <Ellipse Width="6"
+                           Height="6"
+                           Margin="0,0,6,0"
+                           Fill="{DynamicResource IslandStatusHealthyBrush}" />
+                  <TextBlock Text="Active"
+                             FontFamily="{DynamicResource IslandTextFontFamily}"
+                             FontSize="{DynamicResource IslandFontSizeMicro}"
+                             FontWeight="Medium"
+                             Foreground="{DynamicResource IslandStatusHealthyBrush}" />
+                </StackPanel>
+              </Grid>
+
+              <TextBlock Grid.Row="1"
+                         Margin="0,6,0,0"
+                         VerticalAlignment="Center"
+                         Text="{Binding ModuleStatusText}"
+                         Visibility="{Binding HasActivity, Converter={StaticResource InverseBoolToVis}}"
+                         TextTrimming="CharacterEllipsis"
+                         FontFamily="{DynamicResource IslandTextFontFamily}"
+                         FontSize="{DynamicResource IslandFontSizeSmall}"
+                         Foreground="{DynamicResource IslandTextSecondaryBrush}" />
+
+              <StackPanel Grid.Row="1"
+                          Margin="0,5,0,0"
+                          VerticalAlignment="Center"
+                          Visibility="{Binding HasActivity, Converter={StaticResource BoolToVis}}">
+                <TextBlock Text="{Binding ActivityTitle}"
+                           TextTrimming="CharacterEllipsis"
+                           FontFamily="{DynamicResource IslandTextFontFamily}"
+                           FontSize="{DynamicResource IslandFontSizeSmall}"
+                           FontWeight="Medium"
+                           Foreground="{DynamicResource IslandAccentBrush}" />
+                <TextBlock Text="{Binding ActivitySubtitle}"
+                           TextTrimming="CharacterEllipsis"
+                           FontFamily="{DynamicResource IslandTextFontFamily}"
+                           FontSize="{DynamicResource IslandFontSizeMicro}"
+                           Foreground="{DynamicResource IslandTextSecondaryBrush}" />
+              </StackPanel>
+            </Grid>
+          </Border>
+
+          <!-- Functional Quick Bar -->
+          <Grid Grid.Row="2">
+            <Grid.ColumnDefinitions>
+              <ColumnDefinition Width="Auto" />
+              <ColumnDefinition Width="Auto" />
+              <ColumnDefinition Width="Auto" />
+              <ColumnDefinition Width="*" />
+              <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+
+            <ToggleButton Grid.Column="0"
+                          Style="{StaticResource IslandToggleChipStyle}"
+                          Margin="0,0,7,0"
+                          IsChecked="{Binding IsHoverExpandEnabled, Mode=OneWay}"
+                          Command="{Binding ToggleHoverExpandCommand}"
+                          ToolTip="Toggle expand on pointer hover"
+                          AutomationProperties.Name="Hover expand toggle">
+              <TextBlock Text="Hover" />
+            </ToggleButton>
+
+            <Button Grid.Column="1"
+                    Style="{StaticResource IslandChipButtonStyle}"
+                    Margin="0,0,7,0"
+                    Command="{Binding ToggleThemeCommand}"
+                    ToolTip="Switch dark or light theme"
+                    AutomationProperties.Name="Toggle theme">
+              <TextBlock>
+                <TextBlock.Style>
+                  <Style TargetType="TextBlock">
+                    <Setter Property="Text" Value="Light" />
+                    <Style.Triggers>
+                      <DataTrigger Binding="{Binding IsDarkTheme}" Value="True">
+                        <Setter Property="Text" Value="Dark" />
+                      </DataTrigger>
+                    </Style.Triggers>
+                  </Style>
+                </TextBlock.Style>
+              </TextBlock>
+            </Button>
+
+            <Button Grid.Column="2"
+                    Style="{StaticResource IslandChipButtonStyle}"
+                    Margin="0,0,7,0"
+                    Command="{Binding CyclePositionCommand}"
+                    ToolTip="Cycle top-edge horizontal alignment"
+                    AutomationProperties.Name="Cycle position alignment">
+              <TextBlock Text="{Binding PositionModeLabel}" />
+            </Button>
+
+            <Button Grid.Column="3"
+                    Style="{StaticResource IslandChipButtonStyle}"
+                    HorizontalAlignment="Left"
+                    IsEnabled="{Binding HasMultipleMonitors}"
+                    Command="{Binding SwitchDisplayCommand}"
+                    ToolTip="Move island to next display"
+                    AutomationProperties.Name="Switch display">
+              <TextBlock Text="{Binding DisplayButtonLabel}" />
+            </Button>
+
+            <Button Grid.Column="4"
+                    Style="{StaticResource IslandIconButtonStyle}"
+                    Width="32"
+                    Height="32"
+                    Command="{Binding RequestExitCommand}"
+                    ToolTip="Exit ISLAND"
+                    AutomationProperties.Name="Exit ISLAND">
+              <Path Data="M 1.5,1.5 L 8.5,8.5 M 8.5,1.5 L 1.5,8.5"
+                    Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
+                    StrokeThickness="1.5"
+                    StrokeStartLineCap="Round"
+                    StrokeEndLineCap="Round" />
+            </Button>
+          </Grid>
+        </Grid>
+      </Grid>
+    </Border>
+  </Grid>
+</Window>

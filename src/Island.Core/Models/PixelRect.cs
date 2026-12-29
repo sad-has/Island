@@ -1,0 +1,10 @@
+namespace Island.Core.Models;
+
+/// <summary>
+/// Represents an immutable integer rectangle in physical screen pixels.
+/// </summary>
+public readonly record struct PixelRect(int Left, int Top, int Width, int Height)
+{
+    public int Right => Left + Width;
+    public int Bottom => Top + Height;
+}

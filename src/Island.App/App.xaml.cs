@@ -1,0 +1,159 @@
+using System.Windows;
+using System.Windows.Threading;
+using Island.Core.Interfaces;
+using Island.Core.Modules;
+using Island.Core.Services;
+using Island.Infrastructure.Display;
+using Island.Infrastructure.Settings;
+using Island.Infrastructure.Tray;
+using Island.Infrastructure.Windowing;
+using Island.Themes;
+using Island.UI.ViewModels;
+using Island.UI.Views;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging;
+
+namespace Island.App;
+
+/// <summary>
+/// Application composition root managing dependency injection, single-instance locking, and graceful lifecycle.
+/// </summary>
+public partial class App : Application
+{
+    private const string SingleInstanceMutexName = @"Local\ISLAND_DynamicIsland_SingleInstance_Mutex";
+
+    private Mutex? _singleInstanceMutex;
+    private ServiceProvider? _serviceProvider;
+    private IslandWindow? _mainWindow;
+    private ILogger<App>? _logger;
+
+    protected override async void OnStartup(StartupEventArgs e)
+    {
+        base.OnStartup(e);
+
+        _singleInstanceMutex = new Mutex(initiallyOwned: true, SingleInstanceMutexName, out var createdNew);
+        if (!createdNew)
+        {
+            Shutdown(0);
+            return;
+        }
+
+        DispatcherUnhandledException += OnDispatcherUnhandledException;
+        AppDomain.CurrentDomain.UnhandledException += OnDomainUnhandledException;
+
+        try
+        {
+            var services = new ServiceCollection();
+            ConfigureServices(services);
+            _serviceProvider = services.BuildServiceProvider();
+            _logger = _serviceProvider.GetRequiredService<ILogger<App>>();
+
+            var settingsService = _serviceProvider.GetRequiredService<ISettingsService>();
+            var loadedSettings = await settingsService.LoadAsync();
+
+            var themeService = _serviceProvider.GetRequiredService<IThemeService>();
+            themeService.ApplyTheme(loadedSettings.Theme, loadedSettings.AccentColorHex, loadedSettings.BackgroundOpacity);
+
+            var moduleRegistry = _serviceProvider.GetRequiredService<IModuleRegistry>();
+            await moduleRegistry.InitializeEnabledModulesAsync(_serviceProvider, loadedSettings.EnabledModuleIds);
+
+            _mainWindow = _serviceProvider.GetRequiredService<IslandWindow>();
+            MainWindow = _mainWindow;
+            _mainWindow.Show();
+
+            _logger.LogInformation("ISLAND started cleanly.");
+        }
+        catch (Exception ex)
+        {
+            _logger?.LogCritical(ex, "Fatal error during ISLAND startup.");
+            MessageBox.Show(
+                $"ISLAND failed to start:\n{ex.Message}",
+                "ISLAND Startup Error",
+                MessageBoxButton.OK,
+                MessageBoxImage.Error);
+            Shutdown(1);
+        }
+    }
+
+    protected override async void OnExit(ExitEventArgs e)
+    {
+        DispatcherUnhandledException -= OnDispatcherUnhandledException;
+        AppDomain.CurrentDomain.UnhandledException -= OnDomainUnhandledException;
+
+        try
+        {
+            _mainWindow?.CloseForShutdown();
+
+            if (_serviceProvider is not null)
+            {
+                var moduleRegistry = _serviceProvider.GetService<IModuleRegistry>();
+                if (moduleRegistry is not null)
+                {
+                    using var cts = new CancellationTokenSource(TimeSpan.FromSeconds(3));
+                    await moduleRegistry.ShutdownAllAsync(cts.Token);
+                }
+
+                await _serviceProvider.DisposeAsync();
+            }
+        }
+        catch (Exception ex)
+        {
+            _logger?.LogWarning(ex, "Error during shutdown cleanup.");
+        }
+        finally
+        {
+            if (_singleInstanceMutex is not null)
+            {
+                try { _singleInstanceMutex.ReleaseMutex(); } catch { /* Ignore if not owned */ }
+                _singleInstanceMutex.Dispose();
+                _singleInstanceMutex = null;
+            }
+        }
+
+        base.OnExit(e);
+    }
+
+    private static void ConfigureServices(IServiceCollection services)
+    {
+        services.AddLogging(builder =>
+        {
+            builder.AddDebug();
+            builder.SetMinimumLevel(LogLevel.Information);
+        });
+
+        // Core services
+        var moduleRegistry = new ModuleRegistry();
+        services.AddSingleton<IModuleRegistry>(moduleRegistry);
+        services.AddSingleton<IActivityCoordinator, ActivityCoordinator>();
+        services.AddSingleton<IIslandStateCoordinator, IslandStateCoordinator>();
+
+        // Future Phase 3 modules will register their services through moduleRegistry.RegisterServices(services).
+        moduleRegistry.RegisterServices(services);
+
+        // Infrastructure services
+        services.AddSingleton<ISettingsService>(sp =>
+            new JsonSettingsService(sp.GetRequiredService<ILogger<JsonSettingsService>>()));
+        services.AddSingleton<IDisplayService, Win32DisplayService>();
+        services.AddSingleton<IWindowInteropService, Win32WindowInteropService>();
+        services.AddSingleton<ITrayIconService, Win32TrayIconService>();
+
+        // Themes & UI
+        services.AddSingleton<IThemeService, ThemeService>();
+        services.AddSingleton<IslandShellViewModel>();
+        services.AddSingleton<IslandWindow>();
+    }
+
+    private void OnDispatcherUnhandledException(object sender, DispatcherUnhandledExceptionEventArgs e)
+    {
+        _logger?.LogError(e.Exception, "Unhandled UI dispatcher exception.");
+        e.Handled = true;
+    }
+
+    private void OnDomainUnhandledException(object sender, UnhandledExceptionEventArgs e)
+    {
+        if (e.ExceptionObject is Exception ex)
+        {
+            _logger?.LogCritical(ex, "Unhandled AppDomain exception (IsTerminating={IsTerminating}).", e.IsTerminating);
+        }
+    }
+}

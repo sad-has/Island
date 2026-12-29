@@ -1,0 +1,517 @@
+using System.ComponentModel;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
+using System.Windows.Input;
+using System.Windows.Interop;
+using System.Windows.Media;
+using System.Windows.Media.Animation;
+using System.Windows.Threading;
+using Island.Core.Enums;
+using Island.Core.Interfaces;
+using Island.Core.Services;
+using Island.UI.Animations;
+using Island.UI.ViewModels;
+
+namespace Island.UI.Views;
+
+/// <summary>
+/// Transparent, non-activating, top-centered floating Dynamic Island host window.
+/// </summary>
+public partial class IslandWindow : Window
+{
+    private readonly IslandShellViewModel _viewModel;
+    private readonly IWindowInteropService _windowInterop;
+    private readonly ITrayIconService _trayIconService;
+    private readonly DispatcherTimer _hoverExpandTimer;
+    private readonly DispatcherTimer _autoCollapseTimer;
+
+    private nint _hwnd;
+    private bool _isPointerOverIsland;
+    private bool _pressedInsideCollapsed;
+    private IslandVisualState _renderedState = IslandVisualState.Collapsed;
+    private ContextMenu? _trayContextMenu;
+    private MenuItem? _trayToggleExpandItem;
+    private MenuItem? _trayPinItem;
+    private MenuItem? _trayHoverItem;
+    private MenuItem? _traySwitchDisplayItem;
+    private bool _allowClose;
+
+    public IslandWindow(
+        IslandShellViewModel viewModel,
+        IWindowInteropService windowInterop,
+        ITrayIconService trayIconService)
+    {
+        _viewModel = viewModel;
+        _windowInterop = windowInterop;
+        _trayIconService = trayIconService;
+
+        DataContext = _viewModel;
+        InitializeComponent();
+
+        _hoverExpandTimer = new DispatcherTimer(DispatcherPriority.Input);
+        _hoverExpandTimer.Tick += OnHoverExpandTimerTick;
+
+        _autoCollapseTimer = new DispatcherTimer(DispatcherPriority.Background);
+        _autoCollapseTimer.Tick += OnAutoCollapseTimerTick;
+
+        SourceInitialized += OnSourceInitialized;
+        Loaded += OnLoaded;
+        Closing += OnWindowClosing;
+
+        _viewModel.PropertyChanged += OnViewModelPropertyChanged;
+        _viewModel.PlacementInvalidated += OnPlacementInvalidated;
+        _viewModel.ExitRequested += OnExitRequested;
+    }
+
+    /// <summary>
+    /// Allows application shutdown to close the window cleanly.
+    /// </summary>
+    public void CloseForShutdown()
+    {
+        _allowClose = true;
+        Close();
+    }
+
+    private void OnSourceInitialized(object? sender, EventArgs e)
+    {
+        _hwnd = new WindowInteropHelper(this).Handle;
+        _windowInterop.ConfigureAsIslandWindow(_hwnd);
+        ApplyMonitorPlacement();
+
+        _trayIconService.Initialize(_hwnd);
+        _trayIconService.UpdateTooltip("ISLAND — Dynamic Control Center");
+        _trayIconService.LeftClicked += OnTrayLeftClicked;
+        _trayIconService.RightClicked += OnTrayRightClicked;
+    }
+
+    private void OnLoaded(object sender, RoutedEventArgs e)
+    {
+        ApplyStateImmediately(_viewModel.VisualState);
+        ApplyMonitorPlacement();
+    }
+
+    private void OnWindowClosing(object? sender, CancelEventArgs e)
+    {
+        if (!_allowClose)
+        {
+            // Keep island alive in tray if Alt+F4 is sent inadvertently.
+            e.Cancel = true;
+            _viewModel.CollapseCommand.Execute(null);
+            return;
+        }
+
+        _hoverExpandTimer.Stop();
+        _autoCollapseTimer.Stop();
+        _hoverExpandTimer.Tick -= OnHoverExpandTimerTick;
+        _autoCollapseTimer.Tick -= OnAutoCollapseTimerTick;
+
+        _trayIconService.LeftClicked -= OnTrayLeftClicked;
+        _trayIconService.RightClicked -= OnTrayRightClicked;
+
+        _viewModel.PropertyChanged -= OnViewModelPropertyChanged;
+        _viewModel.PlacementInvalidated -= OnPlacementInvalidated;
+        _viewModel.ExitRequested -= OnExitRequested;
+    }
+
+    private void OnViewModelPropertyChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName == nameof(IslandShellViewModel.VisualState))
+        {
+            AnimateToState(_viewModel.VisualState);
+        }
+        else if (e.PropertyName == nameof(IslandShellViewModel.IsPinned))
+        {
+            if (_viewModel.IsPinned)
+            {
+                _autoCollapseTimer.Stop();
+            }
+            else if (_viewModel.IsExpanded && !_isPointerOverIsland)
+            {
+                ScheduleAutoCollapse();
+            }
+        }
+    }
+
+    private void OnPlacementInvalidated(object? sender, EventArgs e)
+    {
+        ApplyMonitorPlacement();
+        if (_renderedState != IslandVisualState.Expanded)
+        {
+            ApplyStateImmediately(_renderedState);
+        }
+    }
+
+    private void OnExitRequested(object? sender, EventArgs e)
+    {
+        _allowClose = true;
+        Application.Current?.Shutdown();
+    }
+
+    private void ApplyMonitorPlacement()
+    {
+        var monitor = _viewModel.ResolveTargetMonitor();
+        var placement = IslandPlacementCalculator.Calculate(monitor, _viewModel.Settings);
+
+        Width = placement.DipWidth;
+        Height = placement.DipHeight;
+
+        if (_hwnd != nint.Zero)
+        {
+            _windowInterop.PositionWindow(_hwnd, placement);
+        }
+    }
+
+    private void IslandSurface_MouseEnter(object sender, MouseEventArgs e)
+    {
+        _isPointerOverIsland = true;
+        _autoCollapseTimer.Stop();
+
+        if (_viewModel.VisualState == IslandVisualState.Expanded)
+        {
+            return;
+        }
+
+        AnimateHoverScale(1.022);
+        IslandSurface.SetResourceReference(Border.BorderBrushProperty, "IslandBorderHoverBrush");
+
+        if (_viewModel.IsHoverExpandEnabled)
+        {
+            var delayMs = Math.Max(0, _viewModel.Settings.HoverExpandDelayMs);
+            if (delayMs == 0)
+            {
+                _viewModel.ExpandFromHover();
+            }
+            else
+            {
+                _hoverExpandTimer.Interval = TimeSpan.FromMilliseconds(delayMs);
+                _hoverExpandTimer.Start();
+            }
+        }
+    }
+
+    private void IslandSurface_MouseLeave(object sender, MouseEventArgs e)
+    {
+        _isPointerOverIsland = false;
+        _pressedInsideCollapsed = false;
+        _hoverExpandTimer.Stop();
+
+        AnimateHoverScale(1.0);
+        IslandSurface.SetResourceReference(Border.BorderBrushProperty, "IslandBorderBrush");
+
+        if (_viewModel.VisualState == IslandVisualState.Expanded && !_viewModel.IsPinned)
+        {
+            ScheduleAutoCollapse();
+        }
+    }
+
+    private void IslandSurface_MouseLeftButtonDown(object sender, MouseButtonEventArgs e)
+    {
+        if (_viewModel.VisualState != IslandVisualState.Expanded)
+        {
+            _pressedInsideCollapsed = true;
+            e.Handled = true;
+        }
+    }
+
+    private void IslandSurface_MouseLeftButtonUp(object sender, MouseButtonEventArgs e)
+    {
+        if (_pressedInsideCollapsed && _viewModel.VisualState != IslandVisualState.Expanded)
+        {
+            _pressedInsideCollapsed = false;
+            _hoverExpandTimer.Stop();
+            _viewModel.ExpandFromClick();
+            e.Handled = true;
+        }
+    }
+
+    private void IslandWindow_KeyDown(object sender, KeyEventArgs e)
+    {
+        if (e.Key == Key.Escape && _viewModel.VisualState == IslandVisualState.Expanded)
+        {
+            _viewModel.CollapseCommand.Execute(null);
+            e.Handled = true;
+        }
+    }
+
+    private void OnHoverExpandTimerTick(object? sender, EventArgs e)
+    {
+        _hoverExpandTimer.Stop();
+        if (_isPointerOverIsland && _viewModel.VisualState != IslandVisualState.Expanded)
+        {
+            _viewModel.ExpandFromHover();
+        }
+    }
+
+    private void OnAutoCollapseTimerTick(object? sender, EventArgs e)
+    {
+        _autoCollapseTimer.Stop();
+        if (!_isPointerOverIsland && !_viewModel.IsPinned && _viewModel.VisualState == IslandVisualState.Expanded)
+        {
+            _viewModel.CollapseFromTimeout();
+        }
+    }
+
+    private void ScheduleAutoCollapse()
+    {
+        var delayMs = Math.Max(300, _viewModel.Settings.AutoCollapseDelayMs);
+        _autoCollapseTimer.Interval = TimeSpan.FromMilliseconds(delayMs);
+        _autoCollapseTimer.Start();
+    }
+
+    private void AnimateHoverScale(double targetScale)
+    {
+        var durationMs = ResolveAnimationDuration(140, 60);
+        if (durationMs == 0)
+        {
+            IslandHoverScale.BeginAnimation(ScaleTransform.ScaleXProperty, null);
+            IslandHoverScale.BeginAnimation(ScaleTransform.ScaleYProperty, null);
+            IslandHoverScale.ScaleX = targetScale;
+            IslandHoverScale.ScaleY = targetScale;
+            return;
+        }
+
+        var ease = new CubicEase { EasingMode = EasingMode.EaseOut };
+        var animX = new DoubleAnimation(targetScale, TimeSpan.FromMilliseconds(durationMs)) { EasingFunction = ease };
+        var animY = new DoubleAnimation(targetScale, TimeSpan.FromMilliseconds(durationMs)) { EasingFunction = ease };
+        IslandHoverScale.BeginAnimation(ScaleTransform.ScaleXProperty, animX, HandoffBehavior.SnapshotAndReplace);
+        IslandHoverScale.BeginAnimation(ScaleTransform.ScaleYProperty, animY, HandoffBehavior.SnapshotAndReplace);
+    }
+
+    private void ApplyStateImmediately(IslandVisualState state)
+    {
+        _renderedState = state;
+        var (width, height, radius) = GetGeometryForState(state);
+
+        IslandSurface.BeginAnimation(WidthProperty, null);
+        IslandSurface.BeginAnimation(HeightProperty, null);
+        IslandSurface.BeginAnimation(Border.CornerRadiusProperty, null);
+
+        IslandSurface.Width = width;
+        IslandSurface.Height = height;
+        IslandSurface.CornerRadius = new CornerRadius(radius);
+
+        SetActiveLayerImmediate(state);
+    }
+
+    private void AnimateToState(IslandVisualState targetState)
+    {
+        _renderedState = targetState;
+        var isExpanding = targetState == IslandVisualState.Expanded;
+
+        if (isExpanding)
+        {
+            AnimateHoverScale(1.0);
+        }
+
+        var durationMs = ResolveAnimationDuration(isExpanding ? 280 : 220, 110);
+        if (durationMs == 0)
+        {
+            ApplyStateImmediately(targetState);
+            return;
+        }
+
+        var (targetWidth, targetHeight, targetRadius) = GetGeometryForState(targetState);
+        var duration = TimeSpan.FromMilliseconds(durationMs);
+
+        IEasingFunction ease = isExpanding
+            ? new QuinticEase { EasingMode = EasingMode.EaseOut }
+            : new CubicEase { EasingMode = EasingMode.EaseInOut };
+
+        var widthAnim = new DoubleAnimation(targetWidth, duration) { EasingFunction = ease };
+        var heightAnim = new DoubleAnimation(targetHeight, duration) { EasingFunction = ease };
+        var radiusAnim = new CornerRadiusAnimation
+        {
+            To = new CornerRadius(targetRadius),
+            Duration = duration,
+            EasingFunction = ease
+        };
+
+        IslandSurface.BeginAnimation(WidthProperty, widthAnim, HandoffBehavior.SnapshotAndReplace);
+        IslandSurface.BeginAnimation(HeightProperty, heightAnim, HandoffBehavior.SnapshotAndReplace);
+        IslandSurface.BeginAnimation(Border.CornerRadiusProperty, radiusAnim, HandoffBehavior.SnapshotAndReplace);
+
+        CrossFadeContentLayers(targetState, durationMs);
+    }
+
+    private void CrossFadeContentLayers(IslandVisualState targetState, int totalMs)
+    {
+        var activeLayer = GetLayerForState(targetState);
+        var otherLayers = new[] { CollapsedLayer, ActivityLayer, ExpandedLayer }
+            .Where(layer => !ReferenceEquals(layer, activeLayer));
+
+        var fadeOutMs = Math.Max(70, totalMs / 2);
+        var fadeInMs = Math.Max(90, (int)(totalMs * 0.65));
+        var fadeInDelayMs = targetState == IslandVisualState.Expanded ? Math.Min(65, totalMs / 4) : 35;
+
+        foreach (var layer in otherLayers)
+        {
+            if (layer.Visibility == Visibility.Visible)
+            {
+                var hideAnim = new DoubleAnimation(0.0, TimeSpan.FromMilliseconds(fadeOutMs))
+                {
+                    EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut }
+                };
+                hideAnim.Completed += (_, _) =>
+                {
+                    if (_renderedState != GetStateForLayer(layer))
+                    {
+                        layer.Visibility = Visibility.Collapsed;
+                    }
+                };
+                layer.BeginAnimation(OpacityProperty, hideAnim, HandoffBehavior.SnapshotAndReplace);
+            }
+        }
+
+        activeLayer.Visibility = Visibility.Visible;
+        var showAnim = new DoubleAnimation(1.0, TimeSpan.FromMilliseconds(fadeInMs))
+        {
+            BeginTime = TimeSpan.FromMilliseconds(fadeInDelayMs),
+            EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut }
+        };
+        activeLayer.BeginAnimation(OpacityProperty, showAnim, HandoffBehavior.SnapshotAndReplace);
+
+        if (targetState == IslandVisualState.Expanded)
+        {
+            ExpandedSlideTransform.Y = -6;
+            var slideAnim = new DoubleAnimation(0.0, TimeSpan.FromMilliseconds(fadeInMs))
+            {
+                BeginTime = TimeSpan.FromMilliseconds(fadeInDelayMs),
+                EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut }
+            };
+            ExpandedSlideTransform.BeginAnimation(TranslateTransform.YProperty, slideAnim, HandoffBehavior.SnapshotAndReplace);
+        }
+    }
+
+    private void SetActiveLayerImmediate(IslandVisualState state)
+    {
+        var active = GetLayerForState(state);
+        foreach (var layer in new[] { CollapsedLayer, ActivityLayer, ExpandedLayer })
+        {
+            layer.BeginAnimation(OpacityProperty, null);
+            var isMatch = ReferenceEquals(layer, active);
+            layer.Opacity = isMatch ? 1.0 : 0.0;
+            layer.Visibility = isMatch ? Visibility.Visible : Visibility.Collapsed;
+        }
+
+        ExpandedSlideTransform.BeginAnimation(TranslateTransform.YProperty, null);
+        ExpandedSlideTransform.Y = 0;
+    }
+
+    private UIElement GetLayerForState(IslandVisualState state) => state switch
+    {
+        IslandVisualState.Expanded => ExpandedLayer,
+        IslandVisualState.CompactActivity => ActivityLayer,
+        _ => CollapsedLayer
+    };
+
+    private IslandVisualState GetStateForLayer(UIElement layer)
+    {
+        if (ReferenceEquals(layer, ExpandedLayer)) return IslandVisualState.Expanded;
+        if (ReferenceEquals(layer, ActivityLayer)) return IslandVisualState.CompactActivity;
+        return IslandVisualState.Collapsed;
+    }
+
+    private (double Width, double Height, double CornerRadius) GetGeometryForState(IslandVisualState state) => state switch
+    {
+        IslandVisualState.Expanded => (_viewModel.ExpandedWidth, _viewModel.ExpandedHeight, _viewModel.ExpandedCornerRadius),
+        IslandVisualState.CompactActivity => (Math.Max(_viewModel.CollapsedWidth + 80, 296), _viewModel.CollapsedHeight + 2, (_viewModel.CollapsedHeight + 2) / 2.0),
+        _ => (_viewModel.CollapsedWidth, _viewModel.CollapsedHeight, _viewModel.CollapsedCornerRadius)
+    };
+
+    private int ResolveAnimationDuration(int fullMs, int reducedMs)
+    {
+        var setting = _viewModel.Settings.AnimationIntensity;
+        if (setting == AnimationIntensity.None)
+        {
+            return 0;
+        }
+
+        if (setting == AnimationIntensity.Reduced || _windowInterop.IsSystemReducedMotionEnabled())
+        {
+            return reducedMs;
+        }
+
+        return fullMs;
+    }
+
+    private void OnTrayLeftClicked(object? sender, EventArgs e)
+    {
+        Dispatcher.BeginInvoke(() => _viewModel.ToggleExpandCommand.Execute(null));
+    }
+
+    private void OnTrayRightClicked(object? sender, EventArgs e)
+    {
+        Dispatcher.BeginInvoke(ShowTrayContextMenu);
+    }
+
+    private void ShowTrayContextMenu()
+    {
+        if (_trayContextMenu is null)
+        {
+            _trayContextMenu = BuildTrayContextMenu();
+        }
+
+        if (_trayToggleExpandItem is not null)
+        {
+            _trayToggleExpandItem.Header = _viewModel.IsExpanded ? "Collapse Island" : "Expand Island";
+        }
+
+        if (_trayPinItem is not null)
+        {
+            _trayPinItem.IsChecked = _viewModel.IsPinned;
+        }
+
+        if (_trayHoverItem is not null)
+        {
+            _trayHoverItem.IsChecked = _viewModel.IsHoverExpandEnabled;
+        }
+
+        if (_traySwitchDisplayItem is not null)
+        {
+            _traySwitchDisplayItem.IsEnabled = _viewModel.HasMultipleMonitors;
+        }
+
+        _windowInterop.BringToForegroundForMenu(_hwnd);
+        _trayContextMenu.Placement = PlacementMode.MousePoint;
+        _trayContextMenu.IsOpen = true;
+    }
+
+    private ContextMenu BuildTrayContextMenu()
+    {
+        var menu = new ContextMenu
+        {
+            Style = (Style)FindResource("IslandContextMenuStyle")
+        };
+
+        _trayToggleExpandItem = new MenuItem { Header = "Expand Island" };
+        _trayToggleExpandItem.Click += (_, _) => _viewModel.ToggleExpandCommand.Execute(null);
+
+        _trayPinItem = new MenuItem { Header = "Pin Expanded", IsCheckable = true };
+        _trayPinItem.Click += (_, _) => _viewModel.TogglePinCommand.Execute(null);
+
+        _trayHoverItem = new MenuItem { Header = "Expand on Hover", IsCheckable = true };
+        _trayHoverItem.Click += (_, _) => _viewModel.ToggleHoverExpandCommand.Execute(null);
+
+        _traySwitchDisplayItem = new MenuItem { Header = "Switch Display" };
+        _traySwitchDisplayItem.Click += (_, _) => _viewModel.SwitchDisplayCommand.Execute(null);
+
+        var recenterItem = new MenuItem { Header = "Recenter on Primary" };
+        recenterItem.Click += (_, _) => _viewModel.RecenterOnPrimaryCommand.Execute(null);
+
+        var exitItem = new MenuItem { Header = "Exit ISLAND" };
+        exitItem.Click += (_, _) => _viewModel.RequestExitCommand.Execute(null);
+
+        menu.Items.Add(_trayToggleExpandItem);
+        menu.Items.Add(_trayPinItem);
+        menu.Items.Add(_trayHoverItem);
+        menu.Items.Add(new Separator());
+        menu.Items.Add(_traySwitchDisplayItem);
+        menu.Items.Add(recenterItem);
+        menu.Items.Add(new Separator());
+        menu.Items.Add(exitItem);
+
+        menu.Closed += (_, _) => _windowInterop.SetAllowActivation(_hwnd, false);
+        return menu;
+    }
+}

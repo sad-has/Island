@@ -1,0 +1,58 @@
+# ISLAND Architecture
+
+**ISLAND** (*A smarter space on your desktop*) is structured as a modular, layered .NET 10 WPF desktop application built around strict separation of concerns, dependency injection, event-driven OS integrations, and zero UI-to-Win32 coupling.
+
+## Solution & Dependency Graph
+
+```text
+Island.App (Composition Root, Startup, Lifetime, Tray Wiring)
+ ├── Island.UI (WPF Island Window, Views, ViewModels, Animations, Converters)
+ │    ├── Island.Core
+ │    └── Island.Themes (Design Tokens, ResourceDictionaries, Theme Engine)
+ ├── Island.Infrastructure (Win32 Window Interop, Display/DPI, Settings Store, Tray)
+ │    └── Island.Core
+ └── Island.Modules.* (Feature Modules — Phase 3+)
+      └── Island.Core
+```
+
+### Layer Responsibilities
+
+1. **`Island.Core`** (`net10.0`, zero OS/UI dependencies)
+   - Domain models (`IslandVisualState`, `IslandSettings`, `DisplayMonitorInfo`, `IslandActivityItem`, `ModuleDescriptor`).
+   - Service interfaces (`ISettingsService`, `IDisplayService`, `IWindowInteropService`, `ITrayIconService`, `IIslandStateCoordinator`, `IActivityCoordinator`).
+   - Module lifecycle contracts (`IIslandModule`, `IModuleRegistry`, `ModuleLifecycleState`).
+   - Pure state transition and layout positioning calculators that can be unit-tested without a UI thread.
+
+2. **`Island.Infrastructure`** (`net10.0-windows`)
+   - Win32 P/Invoke implementations isolated behind `Island.Core` interfaces:
+     - `Win32DisplayService`: Multi-monitor enumeration via `EnumDisplayMonitors`, `GetMonitorInfo`, and per-monitor DPI via `GetDpiForMonitor` (`SHCore.dll`).
+     - `Win32WindowInteropService`: `WS_EX_NOACTIVATE`, `WS_EX_TOOLWINDOW`, `WM_MOUSEACTIVATE` (`MA_NOACTIVATE`), `HWND_TOPMOST` placement, and Windows 11 DWM integration with graceful Windows 10 fallbacks.
+     - `JsonSettingsService`: Atomic local JSON persistence under `%LocalAppData%\ISLAND\settings.json` with safe fallback and defaults reset.
+     - `Win32TrayIconService`: Lightweight native `Shell_NotifyIconW` system tray icon with no WinForms dependency.
+
+3. **`Island.Themes`** (`net10.0-windows`, `UseWPF=true`)
+   - Centralized design tokens (`Colors`, `Brushes`, `Typography`, `Radii`, `Spacing`).
+   - Dark-first Graphite & Charcoal default theme (`Themes/DarkTheme.xaml`) and Light theme foundation (`Themes/LightTheme.xaml`).
+   - Theme switching service (`IThemeService`) prepared for community JSON themes in Phase 4.
+
+4. **`Island.UI`** (`net10.0-windows`, `UseWPF=true`)
+   - `IslandWindow`: Transparent, non-activating, top-centered floating host window using a static outer surface bounds envelope so expansion/collapse animations run purely inside WPF's visual tree without per-frame Win32 `SetWindowPos` jitter.
+   - `IslandShellViewModel`: `CommunityToolkit.Mvvm` ViewModel managing collapsed, expanded, and focus/activity states, hover dwell delay, auto-collapse delay, pin state, display switching, and minute-aligned clock updates.
+   - Custom `CornerRadiusAnimation` for smooth capsule-to-card morphing while respecting OS reduced-motion preferences.
+
+5. **`Island.App`** (`net10.0-windows`, `UseWPF=true`)
+   - Single-instance mutex guard, unhandled exception recovery, `Microsoft.Extensions.DependencyInjection` container wiring, and graceful shutdown disposal.
+
+6. **`src/Island.Modules/`** (Phase 3+)
+   - Independent pluggable modules (`Clipboard`, `Weather`, `SystemMonitor`, `QuickActions`, `Notifications`) implementing `IIslandModule` and registering via `IModuleRegistry`.
+
+## Key Architectural Decisions
+
+### Non-Stealing Focus (`WS_EX_NOACTIVATE` + `WM_MOUSEACTIVATE`)
+Expanding or clicking buttons on the Dynamic Island must never pull keyboard focus away from the user's active game, IDE, or browser unless the user explicitly interacts with a text-entry control. `IslandWindow` sets `ShowActivated="False"` and applies `WS_EX_NOACTIVATE | WS_EX_TOOLWINDOW`, returning `MA_NOACTIVATE` on `WM_MOUSEACTIVATE` by default.
+
+### Animation Without `SetWindowPos` Jitter
+Animating an `HWND`'s Win32 bounds per frame causes flicker and heavy DWM recomposition on modest hardware. Instead, `IslandWindow` sizes its transparent layered host bounds to the current maximum expanded envelope plus shadow margin whenever layout settings or monitors change, while animating the inner `Border` width, height, corner radius, and opacity smoothly in WPF. Alpha-0 areas outside the rendered pill pass mouse input through to desktop windows underneath.
+
+### Per-Monitor DPI & Multi-Display Correctness
+`App.manifest` declares `PerMonitorV2` DPI awareness. Monitor bounds and work areas are resolved in physical pixels and divided by each monitor's exact effective DPI (`dpi / 96.0`) rather than relying on the primary screen or stale visual transforms.

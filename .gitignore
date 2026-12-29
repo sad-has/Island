@@ -1,0 +1,45 @@
+# Build outputs
+bin/
+obj/
+out/
+publish/
+artifacts/
+
+# IDE & Editor files
+.vs/
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json
+.idea/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+*.swp
+*~
+
+# Test results & coverage
+TestResults/
+coverage/
+*.trx
+*.coverage
+*.coveragexml
+
+# User data, logs & local runtime artifacts
+*.db
+*.db-shm
+*.db-wal
+*.sqlite
+*.log
+logs/
+appsettings.Development.json
+appsettings.Local.json
+settings.local.json
+*.secrets.json
+
+# OS files
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+$RECYCLE.BIN/
+.DS_Store
