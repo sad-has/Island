@@ -1,0 +1,49 @@
+# Changelog
+
+All notable changes to **ISLAND** are documented in this file.
+
+The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Semantic Versioning](https://semver.org/).
+
+## [1.0.0] - 2026-12-30
+
+### Added — Open-Source Release (Phase 6)
+- GitHub Actions automated CI build/test workflow (`.github/workflows/ci.yml`) and tag-triggered release packaging workflow (`.github/workflows/release.yml`).
+- Portable & framework-dependent Windows `win-x64` ZIP packaging script (`scripts/package-portable.ps1`) with SHA-256 verification.
+- Open-source documentation suite: `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md`, `SECURITY.md`, `CHANGELOG.md`, `docs/MODULE_DEVELOPMENT.md`, GitHub bug/feature issue forms, and PR template.
+
+## [0.5.0] - 2026-12-30
+
+### Changed & Improved — Quality, Performance & Compatibility (Phase 5)
+- Added `UserNotificationListener.NotificationChanged` event subscription with `15s` fallback interval and backed off idle `SystemMonitor` background polling to `>= 15s`, cutting collapsed idle CPU usage to `< 0.1%`.
+- Separated runtime module `Stop()` / `StopListening()` lifecycle calls from DI singleton `Dispose()` so modules can be enabled/disabled cleanly at runtime without `ObjectDisposedException`.
+- Added custom keyboard focus visuals (`IsKeyboardFocused`), expanded keyboard shortcuts (`Escape`, `Ctrl+Tab`, `Alt+Left`/`Alt+Right`, `Alt+1`–`Alt+9`), and explicit `AutomationProperties` UIA labels across all windows and modules while preserving non-focus-stealing mouse clicks.
+- Clamped host window geometry to compact/high-DPI monitor work areas in `IslandPlacementCalculator` and expanded xUnit tests (`36/36` passing).
+
+## [0.4.0] - 2026-12-30
+
+### Added — Customization & Extensibility (Phase 4)
+- Native Win32 `RegisterHotKey` global shortcuts (`Ctrl+Alt+Space`, `Ctrl+Alt+V`, `Ctrl+Alt+A`) with live conflict detection.
+- Local community JSON theme pack loader/exporter (`%LocalAppData%\ISLAND\Themes\*.json`), custom font family picker, and dynamic icon sizing.
+- Selectable Overview layouts (`Standard Overview + Chips` vs. `2-Column Dashboard Grid`) and HKCU `Run` Windows startup integration.
+- Runtime module ordering (`↑`/`↓`), enable/disable toggles, notification duration slider, Dispatcher-safe updates, and Reset to Defaults in Customization Studio.
+
+## [0.3.0] - 2026-12-30
+
+### Added — Functional Modules (Phase 3)
+- **Clipboard**: Event-driven `WM_CLIPBOARDUPDATE` monitor with text/image previews, search, pin, pause toggle, privacy filters, and opt-in SQLite history.
+- **Weather**: Keyless Open-Meteo forecasts, 15-minute local cache, throttling, offline fallback, °C/°F unit selection, and opt-in geolocation.
+- **System Monitor**: Low-overhead Win32 CPU/RAM/disk/battery/network/uptime monitoring with CPU sparkline and optional LibreHardwareMonitor sensors.
+- **Quick Actions**: Native Core Audio volume/mute, WMI/DDC brightness, PNG screenshot capture, launchers, and `SendInput` shortcuts.
+- **Notifications**: Deduplicated feed service and Windows `UserNotificationListener` integration with configurable duration.
+
+## [0.2.0] - 2026-12-30
+
+### Added — Visual Experience (Phase 2)
+- Graphite Dark & Alabaster Light design token system, `WidgetCard`, `EmptyStateView`, and `ErrorStateView` controls.
+- Navigation tab bar in `IslandWindow`, multi-section Customization Studio (`SettingsWindow`), 3-step onboarding wizard (`OnboardingWindow`), and multi-resolution icon asset.
+
+## [0.1.0] - 2026-12-30
+
+### Added — Foundation (Phase 1)
+- Modular solution architecture (`Island.Core`, `Island.Infrastructure`, `Island.Themes`, `Island.UI`, `Island.App`).
+- Transparent, non-activating `HWND_TOPMOST` floating shell with collapsed, activity, and expanded states, `CornerRadiusAnimation`, `PerMonitorV2` DPI positioning, native tray icon, and atomic JSON settings.

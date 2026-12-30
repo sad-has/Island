@@ -2,57 +2,134 @@
 
 **A smarter space on your desktop.**
 
-ISLAND is a lightweight, modular Dynamic Island control center for Windows 10 and Windows 11, built natively with C#, .NET 10, and WPF.
+ISLAND is a lightweight, modular Dynamic Island control center for **Windows 10** and **Windows 11**, built natively with C#, `.NET 10`, and WPF.
 
-## Current Milestone: Phase 5 — Quality, Performance & Compatibility
+Sitting unobtrusively near the top center of your display as a floating pill, ISLAND expands smoothly on hover, click, or global hotkey into a modular workspace for clipboard history, live weather, system telemetry, quick hardware actions, and deduplicated notifications—without stealing focus from your active apps or games.
 
-Phases 1–5 deliver the production shell, design system, all five native Windows modules, deep customization, and hardened quality/performance:
-- Floating top-centered pill (`Collapsed`, `CompactActivity`, and `Expanded` states) with smooth `CornerRadiusAnimation` and `< 0.1%` idle CPU footprint
-- Non-focus-stealing Win32 window behavior (`WS_EX_NOACTIVATE`, `WS_EX_TOOLWINDOW`, `HWND_TOPMOST`), on-demand search focus, full Studio keyboard navigation + `AutomationProperties` screen-reader metadata, and system reduced-motion support
-- Per-monitor `PerMonitorV2` DPI-aware placement with work-area clamping, multi-display switching, and configurable Overview layouts (`Standard` and `2-Column Dashboard Grid`)
-- **Clipboard**: Event-driven `WM_CLIPBOARDUPDATE` history with text/image previews, pin, search, pause toggle, sensitive-content filtering, and opt-in SQLite storage
-- **Weather**: Keyless Open-Meteo geocoding + hourly & 7-day forecasts, caching, throttling, offline fallback, and opt-in geolocation
-- **System Monitor**: Native CPU/RAM/disk/battery/network/uptime telemetry with adaptive polling and opt-in hardware sensors
-- **Quick Actions**: Native Core Audio volume/mute, WMI/DDC brightness, PNG screenshot capture, app/folder/`ms-settings:` launchers, and `SendInput` shortcuts
-- **Notifications**: Deduplicated temporary notification cards with Windows `UserNotificationListener` integration
-- Dedicated **Customization Studio** (`SettingsWindow`): runtime module ordering & enable/disable toggles, community JSON themes (`%LocalAppData%\ISLAND\Themes`), font/icon sizing, native `RegisterHotKey` global shortcuts, HKCU Windows startup registration, and Reset to Defaults
-- 3-step first-launch welcome wizard (`OnboardingWindow`)
+---
 
-See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), [docs/ROADMAP.md](docs/ROADMAP.md), and [docs/PROGRESS.md](docs/PROGRESS.md) for detailed architecture and roadmap status.
+## Showcase
+
+| Expanded Overview | System Monitor |
+| :---: | :---: |
+| ![ISLAND Expanded Overview](assets/screenshots/island-overview.png) | ![ISLAND System Monitor](assets/screenshots/island-system-monitor.png) |
+
+| Customization Studio — Appearance & Themes | Customization Studio — Modules & Ordering |
+| :---: | :---: |
+| ![Customization Studio Appearance](assets/screenshots/studio-appearance.png) | ![Customization Studio Modules](assets/screenshots/studio-modules.png) |
+
+---
+
+## Key Capabilities
+
+### Floating Shell & Multi-Display Experience
+- **Three Interaction States**: Compact idle pill (`Collapsed`), contextual live banner (`CompactActivity`), and modular expanded panel (`Expanded`) with synchronized `CornerRadiusAnimation`.
+- **Non-Focus-Stealing by Design**: Uses Win32 `WS_EX_NOACTIVATE`, `WS_EX_TOOLWINDOW`, and `WM_MOUSEACTIVATE` (`MA_NOACTIVATE`), acquiring keyboard focus only when you intentionally click a search box or open Customization Studio.
+- **Per-Monitor Mixed-DPI Precision**: Supports single and multi-monitor `PerMonitorV2` setups, top-left / top-center / top-right alignment, work-area boundary clamping, and tray display switching.
+- **Configurable Layouts & Low Idle Footprint**: Switch between `Standard Overview + Chips` and `2-Column Dashboard Grid` layouts; consumes `< 0.1%` idle CPU while collapsed.
+
+### Modular Built-In Integrations
+
+1. **Clipboard (`clipboard`)**
+   - Event-driven `WM_CLIPBOARDUPDATE` listener supporting text entries and bounded PNG image previews.
+   - Instant search, pin/unpin, copy-back, individual delete, clear unpinned, and one-click Pause Monitoring.
+   - Respects Windows `ExcludeClipboardContentFromMonitorProcessing` and `Clipboard Viewer Ignore` privacy flags; stores history in memory only by default with strictly opt-in local SQLite persistence (`%LocalAppData%\ISLAND\clipboard.db`).
+2. **Weather (`weather`)**
+   - Powered by Open-Meteo with zero API keys required: current conditions, hourly strip, 7-day forecast, sunrise/sunset, and `°C` / `°F` toggle.
+   - 15-minute local cache, manual refresh throttling, graceful offline state, and strict opt-in Windows geolocation.
+3. **System Monitor (`system-monitor`)**
+   - Native low-overhead Win32 telemetry for CPU utilization + sparkline history, RAM, system drive usage, battery status, network throughput (`↓`/`↑`), and uptime.
+   - Optional `LibreHardwareMonitorLib` GPU and temperature sensors that clearly report `Unavailable` when disabled or inaccessible without administrator elevation.
+4. **Quick Actions (`quick-actions`)**
+   - Native Core Audio master volume & mute, WMI/DDC display brightness where supported (`Unavailable on this display` otherwise), PNG screenshot capture (clipboard + `Pictures\ISLAND Screenshots\`), app/folder/`ms-settings:` launchers, and `SendInput` keyboard shortcuts.
+5. **Notifications (`notifications`)**
+   - Shared deduplicating notification feed + Windows `UserNotificationListener` integration (with automatic fallback when unpackaged or permission is denied), dismissal, and configurable display duration.
+
+### Customization Studio & Community Themes
+- **Appearance**: Built-in Graphite Dark, Matte Light, and Follow Windows palettes, custom `#RRGGBB` accent presets, background opacity, corner radius, font family, typography scale, and icon size.
+- **Community JSON Themes**: Import, export, and share JSON `ThemeDefinition` packs stored locally in `%LocalAppData%\ISLAND\Themes\*.json`.
+- **Behavior & Global Hotkeys**: Native Win32 `RegisterHotKey` global shortcuts (defaults: `Ctrl+Alt+Space` toggle island, `Ctrl+Alt+V` clipboard, `Ctrl+Alt+A` quick actions), hover dwell / auto-collapse timings, system reduced-motion awareness, non-elevated Windows startup (`HKCU\...\Run`), runtime module ordering (`↑`/`↓`) & toggles, and **Reset to Defaults**.
+
+---
+
+## Installation
+
+### Option 1: Portable Release (Recommended)
+1. Download `ISLAND-v1.0.0-win-x64-portable.zip` from [GitHub Releases](https://github.com/sad-has/Island/releases).
+2. Extract the archive to any folder (e.g., `Tools\ISLAND`).
+3. Run `ISLAND.exe` — no installer or separate `.NET` runtime required.
+
+### Option 2: Framework-Dependent Package
+If you already have the **.NET 10.0 Desktop Runtime** installed, download `ISLAND-v1.0.0-win-x64-framework-dependent.zip` (~9.6 MB), extract, and run `ISLAND.exe`.
+
+### Option 3: Build from Source
+
+Prerequisites:
+- Windows 10 (19041+) or Windows 11
+- [.NET 10.0 SDK](https://dotnet.microsoft.com/download/dotnet/10.0)
+
+```powershell
+git clone https://github.com/sad-has/Island.git
+cd Island
+dotnet restore
+dotnet build -c Release --no-restore
+dotnet test -c Release --no-build
+dotnet run --project src/Island.App/Island.App.csproj
+```
+
+To build distributable Windows release ZIP archives and SHA-256 checksums locally into `artifacts/`:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts/package-portable.ps1 -Version 1.0.0
+```
+
+---
+
+## Keyboard Shortcuts
+
+- `Ctrl+Alt+Space` — Toggle expanded Island anywhere (customizable in Studio)
+- `Ctrl+Alt+V` — Jump straight to Clipboard tab (customizable)
+- `Ctrl+Alt+A` — Jump straight to Quick Actions tab (customizable)
+- `Ctrl+Tab` / `Ctrl+Shift+Tab` or `Alt+Left` / `Alt+Right` — Cycle module tabs while expanded
+- `Alt+1`–`Alt+9` — Switch directly to Overview or module tab
+- `Escape` — Release search input focus and collapse Island
+
+---
+
+## Privacy & Security
+
+ISLAND never sends telemetry or clipboard data over the internet. Clipboard history persistence and automatic weather geolocation remain disabled until explicitly enabled in settings. Review [SECURITY.md](SECURITY.md) for full details and vulnerability reporting instructions.
+
+---
 
 ## Repository Structure
 
 ```text
 ISLAND/
+├── .github/                  # CI/release workflows, issue forms, PR template
+├── assets/                   # Application icon and showcase screenshots
+├── docs/                     # Architecture, module guide, roadmap, progress log
+├── scripts/                  # Portable & framework-dependent release packager
 ├── src/
-│   ├── Island.App/             # Composition root & app lifecycle
-│   ├── Island.Core/            # Domain models, interfaces, module registry, geometry math
-│   ├── Island.Infrastructure/  # Win32 display/DPI, hotkeys, startup, window interop, settings, tray
-│   ├── Island.Themes/          # Design tokens, community JSON themes, Dark/Light resource dictionaries
-│   ├── Island.UI/              # WPF shell window, animations, controls, Studio, ViewModels
-│   └── Island.Modules/         # Feature modules (Clipboard, Weather, SystemMonitor, QuickActions, Notifications)
-├── tests/
-│   ├── Island.Core.Tests/
-│   ├── Island.Infrastructure.Tests/
-│   └── Island.Modules.Tests/
-├── docs/
-├── assets/
-└── scripts/
+│   ├── Island.App/           # Composition root, single-instance lock, lifecycle
+│   ├── Island.Core/          # Contracts, models, module registry, geometry math
+│   ├── Island.Infrastructure/# Win32 display/DPI, hotkeys, startup, JSON settings, tray
+│   ├── Island.Themes/        # Design tokens, community JSON themes, Light/Dark resources
+│   ├── Island.UI/            # Floating shell, Customization Studio, Onboarding, controls
+│   └── Island.Modules/       # Clipboard, Weather, SystemMonitor, QuickActions, Notifications
+└── tests/
+    ├── Island.Core.Tests/
+    ├── Island.Infrastructure.Tests/
+    └── Island.Modules.Tests/
 ```
 
-## Build & Run
+## Documentation & Community
 
-Prerequisites:
-- Windows 10 or Windows 11
-- [.NET 10.0 SDK](https://dotnet.microsoft.com/)
-
-```powershell
-dotnet restore
-dotnet build
-dotnet test
-dotnet run --project src/Island.App/Island.App.csproj
-```
+- [Architecture Overview](docs/ARCHITECTURE.md)
+- [Module Development Guide](docs/MODULE_DEVELOPMENT.md)
+- [Development Roadmap](docs/ROADMAP.md) & [Progress Log](docs/PROGRESS.md)
+- [Contributing Guidelines](CONTRIBUTING.md) • [Code of Conduct](CODE_OF_CONDUCT.md) • [Security Policy](SECURITY.md) • [Changelog](CHANGELOG.md)
 
 ## License
 
-MIT — see [LICENSE](LICENSE).
+MIT License — see [LICENSE](LICENSE).

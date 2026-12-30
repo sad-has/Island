@@ -70,7 +70,14 @@
   - `dotnet test Island.sln --no-build` (both `Debug` and `Release`): `36/36` xUnit tests passed (`Island.Core.Tests`: 24, `Island.Infrastructure.Tests`: 5, `Island.Modules.Tests`: 7).
   - Live Windows 11 Release profiling (`ISLAND.exe`): `0.098%` idle CPU (`78.1 ms` CPU over 10s collapsed), stable private memory (`92.09 MB` post-stress -> `82.39 MB` after idle GC), 40/40 pointer tab-switch focus preservation checks passed, and Studio keyboard focusability verified.
 
-## Next Up: Phase 6 — Open-Source Release
-- Complete `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md`, `SECURITY.md`, `CHANGELOG.md`, `docs/MODULE_DEVELOPMENT.md`, and `README.md` release polish.
-- GitHub Issue & PR templates plus automated CI/CD workflows (build, test, portable release packaging).
-- Release screenshots and end-user installation guide.
+## Phase 6 — Open-Source Release (Completed)
+
+### Completed Phase 6 Deliverables
+- **Community Health & Governance Docs**: Added [CONTRIBUTING.md](../CONTRIBUTING.md), [CODE_OF_CONDUCT.md](../CODE_OF_CONDUCT.md), [SECURITY.md](../SECURITY.md), and [CHANGELOG.md](../CHANGELOG.md), and bumped solution metadata to `v1.0.0`.
+- **Module Developer Guide**: Added [docs/MODULE_DEVELOPMENT.md](MODULE_DEVELOPMENT.md) covering `IIslandModule`, `IModulePanelContributor`, `DataTemplate` registration, focus/activity notifications, and lifecycle rules, and updated `src/Island.Modules/README.md`.
+- **GitHub Issue/PR Templates & CI/CD Workflows**: Added YAML bug/feature issue templates and PR checklist under `.github/`, automated `Release` build & test CI (`.github/workflows/ci.yml`), and tag-driven GitHub release packaging (`.github/workflows/release.yml`).
+- **Portable Packaging & Showcase Assets**: Added `scripts/package-portable.ps1` (fixed single-file `IL3000` publish warning in `RegistryStartupService.cs`), generated & smoke-tested `ISLAND-v1.0.0-win-x64-portable.zip` (`65.64 MB` self-contained single-file) and `ISLAND-v1.0.0-win-x64-framework-dependent.zip` (`9.64 MB`) with SHA-256 checksums, captured clean showcase screenshots in `assets/screenshots/`, and finalized `README.md`.
+- **Verification**:
+  - `dotnet build Island.sln -c Release --no-restore`: `0 Warning(s)`, `0 Error(s)`.
+  - `dotnet test Island.sln -c Release --no-build`: `36/36` xUnit tests passed (`Island.Core.Tests`: 24, `Island.Infrastructure.Tests`: 5, `Island.Modules.Tests`: 7).
+  - Self-contained `ISLAND.exe` portable build launched cleanly without relying on `DOTNET_ROOT`, displaying `v1.0.0` in Customization Studio.

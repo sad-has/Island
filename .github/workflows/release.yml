@@ -1,0 +1,57 @@
+name: Release Packaging
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Release tag or label (e.g. v1.0.0)
+        required: false
+        default: v1.0.0
+
+permissions:
+  contents: write
+
+jobs:
+  package-release:
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup .NET 10 SDK
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Restore, build, and verify tests
+        shell: pwsh
+        run: |
+          dotnet restore Island.sln
+          dotnet build Island.sln -c Release --no-restore
+          dotnet test Island.sln -c Release --no-build --verbosity normal
+
+      - name: Package portable and framework-dependent ZIP archives
+        shell: pwsh
+        run: |
+          $ver = "${{ github.event.inputs.version }}"
+          if ([string]::IsNullOrWhiteSpace($ver)) { $ver = "${{ github.ref_name }}" }
+          ./scripts/package-portable.ps1 -Version $ver
+
+      - name: Upload workflow build artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: island-windows-packages
+          path: artifacts/*.zip
+
+      - name: Attach packages to GitHub Release
+        if: startsWith(github.ref, 'refs/tags/')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            artifacts/*.zip
+            artifacts/checksums.txt
+          generate_release_notes: true

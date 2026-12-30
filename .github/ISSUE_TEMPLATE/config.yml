@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Security & Privacy Policy
+    url: https://github.com/sad-has/Island/blob/main/SECURITY.md
+    about: Please review our security policy before reporting sensitive issues publicly.
+  - name: Architecture & Module Guide
+    url: https://github.com/sad-has/Island/blob/main/docs/MODULE_DEVELOPMENT.md
+    about: Read how modules and services are structured in ISLAND.

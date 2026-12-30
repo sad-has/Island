@@ -39,8 +39,8 @@
 - [x] Full keyboard navigation, screen reader (`AutomationProperties`), and reduced-motion accessibility
 - [x] Multi-monitor mixed-DPI verification & Windows 10/11 fallback verification
 
-## Phase 6 — Open-Source Release
-- [ ] Complete `README.md`, `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md`, `SECURITY.md`, `CHANGELOG.md`
-- [ ] Module Developer Guide (`docs/MODULE_DEVELOPMENT.md`)
-- [ ] GitHub Issue & PR templates + CI/CD GitHub Actions (build, test, portable release packaging)
-- [ ] Release assets, screenshots, and installation guide
+## Phase 6 — Open-Source Release *(Completed)*
+- [x] Complete `README.md`, `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md`, `SECURITY.md`, `CHANGELOG.md`
+- [x] Module Developer Guide (`docs/MODULE_DEVELOPMENT.md`)
+- [x] GitHub Issue & PR templates + CI/CD GitHub Actions (build, test, portable release packaging)
+- [x] Release assets, screenshots, and installation guide

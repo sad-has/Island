@@ -1,4 +1,3 @@
-using System.Reflection;
 using Island.Core.Interfaces;
 using Microsoft.Extensions.Logging;
 using Microsoft.Win32;
@@ -77,10 +76,10 @@ public sealed class RegistryStartupService : IStartupService
 
         if (processPath.EndsWith("dotnet.exe", StringComparison.OrdinalIgnoreCase))
         {
-            var entryLocation = Assembly.GetEntryAssembly()?.Location;
-            if (!string.IsNullOrWhiteSpace(entryLocation))
+            var entryDll = Environment.GetCommandLineArgs().FirstOrDefault();
+            if (!string.IsNullOrWhiteSpace(entryDll) && entryDll.EndsWith(".dll", StringComparison.OrdinalIgnoreCase))
             {
-                return $"\"{processPath}\" \"{entryLocation}\"";
+                return $"\"{processPath}\" \"{entryDll}\"";
             }
         }
 

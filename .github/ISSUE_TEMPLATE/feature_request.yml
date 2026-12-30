@@ -1,0 +1,26 @@
+name: Feature Request
+description: Propose a new module, customization option, or enhancement
+title: "[Feature]: "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem or Workflow Need
+      description: What desktop workflow or integration would this improve?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed Design / Behavior
+      description: How should it integrate with ISLAND's compact/expanded UI and privacy defaults?
+    validations:
+      required: true
+  - type: checkboxes
+    id: constraints
+    attributes:
+      label: Design Alignment
+      options:
+        - label: Can work offline / gracefully degrades on unsupported hardware
+        - label: Keeps idle resource usage minimal
