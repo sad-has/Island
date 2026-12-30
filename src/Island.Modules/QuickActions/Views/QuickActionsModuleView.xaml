@@ -36,6 +36,7 @@
             <Slider Grid.Column="1"
                     Style="{DynamicResource IslandSliderStyle}"
                     IsEnabled="{Binding IsAudioSupported}"
+                    AutomationProperties.Name="Master volume slider"
                     Minimum="0"
                     Maximum="100"
                     Value="{Binding VolumePercent}" />
@@ -51,6 +52,7 @@
                           Height="26"
                           Padding="8,0"
                           Margin="8,0,0,0"
+                          AutomationProperties.Name="Mute master audio"
                           IsEnabled="{Binding IsAudioSupported}"
                           IsChecked="{Binding IsMuted, Mode=OneWay}"
                           Command="{Binding ToggleMuteCommand}">
@@ -69,6 +71,7 @@
             <Slider Grid.Column="1"
                     Visibility="{Binding IsBrightnessSupported, Converter={StaticResource BoolToVis}}"
                     Style="{DynamicResource IslandSliderStyle}"
+                    AutomationProperties.Name="Display brightness slider"
                     Minimum="0"
                     Maximum="100"
                     Value="{Binding BrightnessPercent}" />
@@ -191,6 +194,7 @@
                         Background="Transparent"
                         Command="{Binding DataContext.RemoveShortcutCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
                         CommandParameter="{Binding}"
+                        AutomationProperties.Name="{Binding Label, StringFormat={}Remove shortcut {0}}"
                         ToolTip="Remove shortcut">
                   <Path Data="M 1,1 L 6,6 M 6,1 L 1,6"
                         Stroke="{DynamicResource IslandTextMutedBrush}"

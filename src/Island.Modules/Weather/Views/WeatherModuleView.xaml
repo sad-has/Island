@@ -53,6 +53,7 @@
               Height="30"
               Padding="9,0"
               Margin="0,0,5,0"
+              AutomationProperties.Name="Search city weather"
               Command="{Binding SearchCityCommand}">
         <TextBlock Text="Search" />
       </Button>
@@ -63,6 +64,7 @@
               Padding="9,0"
               Margin="0,0,5,0"
               Command="{Binding DetectLocationWithConsentCommand}"
+              AutomationProperties.Name="Detect current location"
               ToolTip="Detect device location (opt-in)">
         <TextBlock Text="Locate" />
       </Button>
@@ -73,6 +75,7 @@
               Padding="9,0"
               Margin="0,0,5,0"
               Command="{Binding ToggleUnitCommand}"
+              AutomationProperties.Name="Switch Celsius and Fahrenheit"
               ToolTip="Switch Celsius / Fahrenheit">
         <TextBlock>
           <TextBlock.Style>
@@ -93,6 +96,7 @@
               Height="30"
               Padding="9,0"
               Command="{Binding RefreshCommand}"
+              AutomationProperties.Name="Refresh weather forecast"
               ToolTip="Refresh forecast">
         <TextBlock Text="↻" />
       </Button>

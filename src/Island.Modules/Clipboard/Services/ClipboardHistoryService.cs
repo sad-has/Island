@@ -6,6 +6,7 @@ using System.Windows;
 using System.Windows.Interop;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
+using System.Windows.Threading;
 using Island.Core.Interfaces;
 using Island.Core.Models;
 using Island.Modules.Clipboard.Models;
@@ -30,6 +31,7 @@ public sealed class ClipboardHistoryService : IClipboardHistoryService
     private readonly ISettingsService _settingsService;
     private readonly IClipboardStorageService _storage;
     private readonly ILogger<ClipboardHistoryService> _logger;
+    private readonly Dispatcher? _staDispatcher;
     private readonly List<ClipboardEntry> _entries = [];
     private readonly Lock _gate = new();
 
@@ -63,6 +65,9 @@ public sealed class ClipboardHistoryService : IClipboardHistoryService
         _settingsService = settingsService;
         _storage = storage;
         _logger = logger;
+        _staDispatcher = Thread.CurrentThread.GetApartmentState() == ApartmentState.STA
+            ? Dispatcher.CurrentDispatcher
+            : null;
         _settingsService.SettingsChanged += OnSettingsChanged;
     }
 
@@ -501,12 +506,17 @@ public sealed class ClipboardHistoryService : IClipboardHistoryService
 
     private static string ComputeSha256(byte[] data) => Convert.ToHexString(SHA256.HashData(data));
 
-    private static Task RunOnUiThreadAsync(Action action)
+    private Task RunOnUiThreadAsync(Action action)
     {
-        var dispatcher = Application.Current?.Dispatcher;
+        var dispatcher = Application.Current?.Dispatcher ?? _staDispatcher;
         if (dispatcher is null || dispatcher.CheckAccess())
         {
             action();
+            return Task.CompletedTask;
+        }
+
+        if (dispatcher.HasShutdownStarted || dispatcher.HasShutdownFinished)
+        {
             return Task.CompletedTask;
         }
 
@@ -526,6 +536,37 @@ public sealed class ClipboardHistoryService : IClipboardHistoryService
     [return: MarshalAs(UnmanagedType.Bool)]
     private static extern bool RemoveClipboardFormatListener(nint hwnd);
 
+    public void StopListening()
+    {
+        if (_listenerHwndSource is not { } source)
+        {
+            return;
+        }
+
+        var handle = source.Handle;
+        void Cleanup()
+        {
+            if (handle != nint.Zero)
+            {
+                RemoveClipboardFormatListener(handle);
+            }
+
+            source.RemoveHook(WndProc);
+            source.Dispose();
+        }
+
+        if (source.Dispatcher.CheckAccess())
+        {
+            Cleanup();
+        }
+        else
+        {
+            source.Dispatcher.BeginInvoke(Cleanup);
+        }
+
+        _listenerHwndSource = null;
+    }
+
     public void Dispose()
     {
         if (_disposed)
@@ -535,31 +576,6 @@ public sealed class ClipboardHistoryService : IClipboardHistoryService
 
         _disposed = true;
         _settingsService.SettingsChanged -= OnSettingsChanged;
-
-        if (_listenerHwndSource is { } source)
-        {
-            var handle = source.Handle;
-            void Cleanup()
-            {
-                if (handle != nint.Zero)
-                {
-                    RemoveClipboardFormatListener(handle);
-                }
-
-                source.RemoveHook(WndProc);
-                source.Dispose();
-            }
-
-            if (source.Dispatcher.CheckAccess())
-            {
-                Cleanup();
-            }
-            else
-            {
-                source.Dispatcher.BeginInvoke(Cleanup);
-            }
-
-            _listenerHwndSource = null;
-        }
+        StopListening();
     }
 }

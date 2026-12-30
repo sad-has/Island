@@ -314,15 +314,57 @@ public partial class IslandWindow : Window
     {
         if (e.Key == Key.Escape && _viewModel.VisualState == IslandVisualState.Expanded)
         {
+            ReleaseTextInputFocus();
             _viewModel.CollapseCommand.Execute(null);
             e.Handled = true;
+            return;
         }
-        else if (e.Key == Key.Tab && (Keyboard.Modifiers & ModifierKeys.Control) == ModifierKeys.Control && _viewModel.VisualState == IslandVisualState.Expanded)
+
+        if (_viewModel.VisualState != IslandVisualState.Expanded)
+        {
+            return;
+        }
+
+        if (e.Key == Key.Tab && (Keyboard.Modifiers & ModifierKeys.Control) == ModifierKeys.Control)
         {
             var direction = (Keyboard.Modifiers & ModifierKeys.Shift) == ModifierKeys.Shift ? -1 : 1;
             _viewModel.CycleNavigationTab(direction);
             e.Handled = true;
+            return;
         }
+
+        if ((Keyboard.Modifiers & ModifierKeys.Alt) == ModifierKeys.Alt)
+        {
+            var key = e.Key == Key.System ? e.SystemKey : e.Key;
+            if (key == Key.Left)
+            {
+                _viewModel.CycleNavigationTab(-1);
+                e.Handled = true;
+            }
+            else if (key == Key.Right)
+            {
+                _viewModel.CycleNavigationTab(1);
+                e.Handled = true;
+            }
+            else if (key is >= Key.D1 and <= Key.D9)
+            {
+                _viewModel.SelectTabAtIndex(key - Key.D1);
+                e.Handled = true;
+            }
+        }
+    }
+
+    protected override void OnPreviewGotKeyboardFocus(KeyboardFocusChangedEventArgs e)
+    {
+        if (!_isTextInputFocused &&
+            e.NewFocus is DependencyObject dep &&
+            FindAncestor<TextBoxBase>(dep) is null)
+        {
+            e.Handled = true;
+            return;
+        }
+
+        base.OnPreviewGotKeyboardFocus(e);
     }
 
     private void OnHoverExpandTimerTick(object? sender, EventArgs e)

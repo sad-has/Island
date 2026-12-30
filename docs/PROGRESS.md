@@ -51,7 +51,26 @@
   - `dotnet test Island.sln --no-build`: 32/32 xUnit tests passed (`Island.Core.Tests`: 22, `Island.Infrastructure.Tests`: 5, `Island.Modules.Tests`: 5).
   - Live Windows 11 UIAutomation verification confirmed `3 global shortcut(s) active`, community theme JSON export, `2-Column Dashboard Grid` overview layout rendering, live module reordering and enable/disable toggling, and clean Reset to Defaults with zero save errors.
 
-## Next Up: Phase 5 — Quality, Performance & Compatibility
-- Comprehensive unit and integration test suites & multi-monitor mixed-DPI verification.
-- Idle CPU & memory profiling across long-running sessions.
-- Keyboard navigation, screen reader (`AutomationProperties`), reduced-motion accessibility, and Windows 10/11 compatibility checks.
+## Phase 5 — Quality, Performance & Compatibility (Completed)
+
+### Completed Phase 5 Deliverables
+- **Idle Performance & Lifecycle Resilience**:
+  - Updated `WindowsNotificationBridge` to attach Windows `UserNotificationListener.NotificationChanged` events and increase fallback sync interval to `15s`.
+  - Updated `NativeSystemMetricsService` to back off idle polling to `>= 15s` when hidden and sample immediately when the panel becomes active.
+  - Added reversible `Stop()` / `StopListening()` lifecycle methods (`ISystemMetricsService`, `IClipboardHistoryService`, `IWindowsNotificationBridge`) and removed premature singleton disposal in `WeatherModule.ShutdownAsync`, enabling reliable runtime disable/re-enable toggles without `ObjectDisposedException`.
+  - Coalesced startup `Initializing` updates in `IslandShellViewModel` and restricted `OverviewBadges` refreshes to expanded state.
+- **Accessibility & Keyboard Interaction**:
+  - Removed blocking `Focusable="False"` setters from shared button/chip/toggle styles in `IslandControls.xaml` and added custom `IsKeyboardFocused` accent borders across `SettingsWindow` and `OnboardingWindow`.
+  - Preserved strict non-focus-stealing mouse interaction in `IslandWindow` (`OnPreviewGotKeyboardFocus` + `WS_EX_NOACTIVATE`) while adding keyboard navigation shortcuts (`Escape`, `Ctrl+Tab`, `Alt+Left`/`Alt+Right`, `Alt+1`–`Alt+9`) and explicit `AutomationProperties.Name` / `LiveSetting="Polite"` metadata across the shell, Studio, Onboarding, and all five modules.
+- **Multi-Monitor Work-Area Safety & Integration Testing**:
+  - Clamped host window geometry safely inside compact or high-DPI secondary monitor work areas in `IslandPlacementCalculator`.
+  - Added mixed-DPI clamping unit tests (`IslandPlacementCalculatorTests`) plus end-to-end STA dispatcher integration tests (`Phase5IntegrationTests`) exercising full 5-module startup, runtime disable/re-enable cycles, bounded notification capacity (`50` max), and clean disposal.
+- **Verification**:
+  - `dotnet build Island.sln -c Debug --no-restore` & `dotnet build Island.sln -c Release --no-restore`: `0 Warning(s)`, `0 Error(s)` across all 13 projects (`v0.5.0`).
+  - `dotnet test Island.sln --no-build` (both `Debug` and `Release`): `36/36` xUnit tests passed (`Island.Core.Tests`: 24, `Island.Infrastructure.Tests`: 5, `Island.Modules.Tests`: 7).
+  - Live Windows 11 Release profiling (`ISLAND.exe`): `0.098%` idle CPU (`78.1 ms` CPU over 10s collapsed), stable private memory (`92.09 MB` post-stress -> `82.39 MB` after idle GC), 40/40 pointer tab-switch focus preservation checks passed, and Studio keyboard focusability verified.
+
+## Next Up: Phase 6 — Open-Source Release
+- Complete `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md`, `SECURITY.md`, `CHANGELOG.md`, `docs/MODULE_DEVELOPMENT.md`, and `README.md` release polish.
+- GitHub Issue & PR templates plus automated CI/CD workflows (build, test, portable release packaging).
+- Release screenshots and end-user installation guide.

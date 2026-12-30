@@ -21,9 +21,23 @@ public static class IslandPlacementCalculator
         ArgumentNullException.ThrowIfNull(settings);
 
         var scale = monitor.ScaleFactor > 0 ? monitor.ScaleFactor : 1.0;
+        var workArea = monitor.WorkArea;
 
         var maxContentWidthDip = Math.Max(settings.CollapsedWidth, settings.ExpandedWidth);
         var maxContentHeightDip = Math.Max(settings.CollapsedHeight, settings.ExpandedHeight);
+
+        // On compact displays or high DPI scales, clamp envelope within available monitor work area.
+        if (workArea.Width > 0)
+        {
+            var maxWorkWidthDip = Math.Max(120.0, (workArea.Width / scale) - (HorizontalPaddingDip * 2));
+            maxContentWidthDip = Math.Min(maxContentWidthDip, maxWorkWidthDip);
+        }
+
+        if (workArea.Height > 0)
+        {
+            var maxWorkHeightDip = Math.Max(60.0, (workArea.Height / scale) - (TopPaddingDip + BottomPaddingDip + Math.Max(0, settings.TopMargin)));
+            maxContentHeightDip = Math.Min(maxContentHeightDip, maxWorkHeightDip);
+        }
 
         var dipWidth = maxContentWidthDip + HorizontalPaddingDip * 2;
         var dipHeight = maxContentHeightDip + TopPaddingDip + BottomPaddingDip;
@@ -34,7 +48,6 @@ public static class IslandPlacementCalculator
         var physicalHorizPad = (int)Math.Round(HorizontalPaddingDip * scale);
         var physicalTopPad = (int)Math.Round(TopPaddingDip * scale);
 
-        var workArea = monitor.WorkArea;
         var physicalX = settings.PositionMode switch
         {
             IslandPositionMode.TopLeft => workArea.Left + physicalTopMargin - physicalHorizPad,
@@ -44,11 +57,21 @@ public static class IslandPlacementCalculator
 
         var physicalY = workArea.Top + physicalTopMargin - physicalTopPad;
 
-        if (physicalWidth <= workArea.Width)
+        if (workArea.Width > 0 && physicalWidth <= workArea.Width + physicalHorizPad * 2)
         {
             var minX = workArea.Left - physicalHorizPad;
             var maxX = workArea.Right - physicalWidth + physicalHorizPad;
-            physicalX = Math.Clamp(physicalX, minX, maxX);
+            if (minX <= maxX)
+            {
+                physicalX = Math.Clamp(physicalX, minX, maxX);
+            }
+        }
+
+        if (workArea.Height > 0)
+        {
+            var minY = workArea.Top - physicalTopPad;
+            var maxY = Math.Max(minY, workArea.Bottom - physicalHeight + (int)Math.Round(BottomPaddingDip * scale));
+            physicalY = Math.Clamp(physicalY, minY, maxY);
         }
 
         return new IslandWindowPlacement(

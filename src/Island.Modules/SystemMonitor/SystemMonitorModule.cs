@@ -47,7 +47,7 @@ public sealed class SystemMonitorModule : IIslandModule, IModulePanelContributor
 
     public Task ShutdownAsync(CancellationToken cancellationToken = default)
     {
-        _metricsService?.Dispose();
+        _metricsService?.Stop();
         return Task.CompletedTask;
     }
 

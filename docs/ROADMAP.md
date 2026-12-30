@@ -33,11 +33,11 @@
 - [x] Global keyboard shortcuts (`RegisterHotKey`)
 - [x] Full local persistence + Reset to Default
 
-## Phase 5 — Quality, Performance & Compatibility
-- [ ] Comprehensive unit and integration test suites
-- [ ] Idle CPU (<1%) and memory leak profiling across long-running sessions
-- [ ] Full keyboard navigation, screen reader (`AutomationProperties`), and reduced-motion accessibility
-- [ ] Multi-monitor mixed-DPI verification & Windows 10/11 fallback verification
+## Phase 5 — Quality, Performance & Compatibility *(Completed)*
+- [x] Comprehensive unit and integration test suites
+- [x] Idle CPU (<1%) and memory leak profiling across long-running sessions
+- [x] Full keyboard navigation, screen reader (`AutomationProperties`), and reduced-motion accessibility
+- [x] Multi-monitor mixed-DPI verification & Windows 10/11 fallback verification
 
 ## Phase 6 — Open-Source Release
 - [ ] Complete `README.md`, `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md`, `SECURITY.md`, `CHANGELOG.md`

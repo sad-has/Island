@@ -16,6 +16,7 @@ public interface IWindowsNotificationBridge : IDisposable
     NotificationBridgeStatus Status { get; }
     string StatusMessage { get; }
     Task InitializeAsync(CancellationToken cancellationToken = default);
+    void Stop();
     Task<NotificationBridgeStatus> RequestAccessAndSyncAsync(CancellationToken cancellationToken = default);
     void DismissSystemNotification(string feedItemId);
     event EventHandler? StatusChanged;

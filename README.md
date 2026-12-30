@@ -4,12 +4,12 @@
 
 ISLAND is a lightweight, modular Dynamic Island control center for Windows 10 and Windows 11, built natively with C#, .NET 10, and WPF.
 
-## Current Milestone: Phase 4 — Customization & Extensibility
+## Current Milestone: Phase 5 — Quality, Performance & Compatibility
 
-Phases 1–4 deliver the floating shell, visual design system, all five native Windows modules, and full user customization:
-- Floating top-centered pill (`Collapsed`, `CompactActivity`, and `Expanded` states) with smooth `CornerRadiusAnimation`
-- Non-focus-stealing Win32 window behavior (`WS_EX_NOACTIVATE`, `WS_EX_TOOLWINDOW`, `HWND_TOPMOST`) with on-demand keyboard focus for search inputs
-- Per-monitor `PerMonitorV2` DPI-aware placement, multi-display switching, and configurable Overview layouts (`Standard` and `2-Column Dashboard Grid`)
+Phases 1–5 deliver the production shell, design system, all five native Windows modules, deep customization, and hardened quality/performance:
+- Floating top-centered pill (`Collapsed`, `CompactActivity`, and `Expanded` states) with smooth `CornerRadiusAnimation` and `< 0.1%` idle CPU footprint
+- Non-focus-stealing Win32 window behavior (`WS_EX_NOACTIVATE`, `WS_EX_TOOLWINDOW`, `HWND_TOPMOST`), on-demand search focus, full Studio keyboard navigation + `AutomationProperties` screen-reader metadata, and system reduced-motion support
+- Per-monitor `PerMonitorV2` DPI-aware placement with work-area clamping, multi-display switching, and configurable Overview layouts (`Standard` and `2-Column Dashboard Grid`)
 - **Clipboard**: Event-driven `WM_CLIPBOARDUPDATE` history with text/image previews, pin, search, pause toggle, sensitive-content filtering, and opt-in SQLite storage
 - **Weather**: Keyless Open-Meteo geocoding + hourly & 7-day forecasts, caching, throttling, offline fallback, and opt-in geolocation
 - **System Monitor**: Native CPU/RAM/disk/battery/network/uptime telemetry with adaptive polling and opt-in hardware sensors

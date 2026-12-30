@@ -95,4 +95,48 @@ public sealed class IslandPlacementCalculatorTests
         var rightPlacement = IslandPlacementCalculator.Calculate(monitor, rightSettings);
         Assert.Equal(1920 - rightPlacement.PhysicalWidth - (int)rightSettings.TopMargin + (int)IslandPlacementCalculator.HorizontalPaddingDip, rightPlacement.PhysicalX);
     }
+
+    [Fact]
+    public void Calculate_SmallMonitorAt200PercentDpi_ClampsEnvelopeInsideWorkArea()
+    {
+        var monitor = new DisplayMonitorInfo(
+            "\\\\.\\DISPLAY2",
+            "Compact Laptop",
+            false,
+            new PixelRect(0, 0, 1280, 720),
+            new PixelRect(0, 0, 1280, 672),
+            192,
+            192);
+        var settings = IslandSettings.CreateDefault();
+        settings.ExpandedWidth = 760;
+        settings.ExpandedHeight = 560;
+
+        var placement = IslandPlacementCalculator.Calculate(monitor, settings);
+
+        Assert.Equal(2.0, placement.ScaleFactor, precision: 3);
+        Assert.True(placement.PhysicalWidth <= monitor.WorkArea.Width);
+        Assert.True(placement.PhysicalHeight <= monitor.WorkArea.Height);
+        Assert.True(placement.PhysicalX >= monitor.WorkArea.Left);
+    }
+
+    [Fact]
+    public void Calculate_LeftDockedTaskbarAt125Percent_RespectsWorkAreaOffset()
+    {
+        var monitor = new DisplayMonitorInfo(
+            "\\\\.\\DISPLAY1",
+            "Ultrawide",
+            true,
+            new PixelRect(0, 0, 2560, 1440),
+            new PixelRect(80, 0, 2480, 1440),
+            120,
+            120);
+        var settings = IslandSettings.CreateDefault();
+        settings.PositionMode = IslandPositionMode.TopLeft;
+
+        var placement = IslandPlacementCalculator.Calculate(monitor, settings);
+
+        Assert.Equal(1.25, placement.ScaleFactor, precision: 3);
+        var expectedX = 80 + (int)Math.Round(settings.TopMargin * 1.25) - (int)Math.Round(IslandPlacementCalculator.HorizontalPaddingDip * 1.25);
+        Assert.Equal(expectedX, placement.PhysicalX);
+    }
 }

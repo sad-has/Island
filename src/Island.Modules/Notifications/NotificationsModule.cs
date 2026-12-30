@@ -49,7 +49,7 @@ public sealed class NotificationsModule : IIslandModule, IModulePanelContributor
 
     public Task ShutdownAsync(CancellationToken cancellationToken = default)
     {
-        _bridge?.Dispose();
+        _bridge?.Stop();
         return Task.CompletedTask;
     }
 

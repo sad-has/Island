@@ -9,6 +9,7 @@ public interface ISystemMetricsService : IDisposable
 {
     SystemMetricsSnapshot? Latest { get; }
     void Start();
+    void Stop();
     void SetActivePollingRate(bool highFrequency);
     Task<SystemMetricsSnapshot> SampleNowAsync(CancellationToken cancellationToken = default);
     event EventHandler<SystemMetricsSnapshot>? MetricsUpdated;

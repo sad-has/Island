@@ -217,6 +217,7 @@
                     <ItemsControl.ItemTemplate>
                       <DataTemplate>
                         <Button Width="26" Height="26" Margin="0,0,8,0" Cursor="Hand" ToolTip="{Binding Name}"
+                                AutomationProperties.Name="{Binding Name, StringFormat={}Select accent color {0}}"
                                 Command="{Binding DataContext.SelectAccentCommand, RelativeSource={RelativeSource AncestorType=Window}}"
                                 CommandParameter="{Binding Hex}">
                           <Button.Template>
@@ -371,7 +372,7 @@
                     <TextBlock Text="Start with Windows" FontSize="{DynamicResource IslandFontSizeSmall}" FontWeight="Medium" />
                     <TextBlock Text="Registers ISLAND in HKCU Run for automatic sign-in launch" FontSize="{DynamicResource IslandFontSizeMicro}" Foreground="{DynamicResource IslandTextMutedBrush}" />
                   </StackPanel>
-                  <ToggleButton HorizontalAlignment="Right" Style="{StaticResource IslandSwitchToggleStyle}" IsChecked="{Binding StartWithWindows}" />
+                  <ToggleButton HorizontalAlignment="Right" Style="{StaticResource IslandSwitchToggleStyle}" AutomationProperties.Name="Start with Windows" IsChecked="{Binding StartWithWindows}" />
                 </Grid>
 
                 <Grid Margin="0,0,0,12">
@@ -379,7 +380,7 @@
                     <TextBlock Text="Expand on Pointer Hover" FontSize="{DynamicResource IslandFontSizeSmall}" FontWeight="Medium" />
                     <TextBlock Text="Automatically expand when hovering the collapsed pill" FontSize="{DynamicResource IslandFontSizeMicro}" Foreground="{DynamicResource IslandTextMutedBrush}" />
                   </StackPanel>
-                  <ToggleButton HorizontalAlignment="Right" Style="{StaticResource IslandSwitchToggleStyle}" IsChecked="{Binding ExpandOnHover}" />
+                  <ToggleButton HorizontalAlignment="Right" Style="{StaticResource IslandSwitchToggleStyle}" AutomationProperties.Name="Expand on pointer hover" IsChecked="{Binding ExpandOnHover}" />
                 </Grid>
 
                 <Grid Margin="0,0,0,12">
@@ -387,7 +388,7 @@
                     <TextBlock Text="Show Seconds in Clock" FontSize="{DynamicResource IslandFontSizeSmall}" FontWeight="Medium" />
                     <TextBlock Text="Uses minute-aligned idle wakeups when disabled" FontSize="{DynamicResource IslandFontSizeMicro}" Foreground="{DynamicResource IslandTextMutedBrush}" />
                   </StackPanel>
-                  <ToggleButton HorizontalAlignment="Right" Style="{StaticResource IslandSwitchToggleStyle}" IsChecked="{Binding ShowSecondsInClock}" />
+                  <ToggleButton HorizontalAlignment="Right" Style="{StaticResource IslandSwitchToggleStyle}" AutomationProperties.Name="Show seconds in clock" IsChecked="{Binding ShowSecondsInClock}" />
                 </Grid>
 
                 <Grid Margin="0,0,0,12">
@@ -542,38 +543,38 @@
 
                 <Grid Margin="0,0,0,10">
                   <TextBlock VerticalAlignment="Center" Text="Persist Clipboard History to Local SQLite" FontSize="{DynamicResource IslandFontSizeSmall}" />
-                  <ToggleButton HorizontalAlignment="Right" Style="{StaticResource IslandSwitchToggleStyle}" IsChecked="{Binding PersistClipboardHistory}" />
+                  <ToggleButton HorizontalAlignment="Right" Style="{StaticResource IslandSwitchToggleStyle}" AutomationProperties.Name="Persist clipboard history to SQLite" IsChecked="{Binding PersistClipboardHistory}" />
                 </Grid>
 
                 <Grid Margin="0,0,0,10">
                   <TextBlock VerticalAlignment="Center" Text="Pause Clipboard Monitoring" FontSize="{DynamicResource IslandFontSizeSmall}" />
-                  <ToggleButton HorizontalAlignment="Right" Style="{StaticResource IslandSwitchToggleStyle}" IsChecked="{Binding PauseClipboardMonitoring}" />
+                  <ToggleButton HorizontalAlignment="Right" Style="{StaticResource IslandSwitchToggleStyle}" AutomationProperties.Name="Pause clipboard monitoring" IsChecked="{Binding PauseClipboardMonitoring}" />
                 </Grid>
 
                 <Grid Margin="0,0,0,10">
                   <TextBlock VerticalAlignment="Center" Text="Use Fahrenheit (°F) in Weather" FontSize="{DynamicResource IslandFontSizeSmall}" />
-                  <ToggleButton HorizontalAlignment="Right" Style="{StaticResource IslandSwitchToggleStyle}" IsChecked="{Binding WeatherUseFahrenheit}" />
+                  <ToggleButton HorizontalAlignment="Right" Style="{StaticResource IslandSwitchToggleStyle}" AutomationProperties.Name="Use Fahrenheit in weather" IsChecked="{Binding WeatherUseFahrenheit}" />
                 </Grid>
 
                 <Grid Margin="0,0,0,10">
                   <TextBlock VerticalAlignment="Center" Text="Allow Automatic Weather Geolocation" FontSize="{DynamicResource IslandFontSizeSmall}" />
-                  <ToggleButton HorizontalAlignment="Right" Style="{StaticResource IslandSwitchToggleStyle}" IsChecked="{Binding AllowAutomaticLocation}" />
+                  <ToggleButton HorizontalAlignment="Right" Style="{StaticResource IslandSwitchToggleStyle}" AutomationProperties.Name="Allow automatic weather geolocation" IsChecked="{Binding AllowAutomaticLocation}" />
                 </Grid>
 
                 <Grid Margin="0,0,0,6">
                   <TextBlock Text="System Monitor Active Refresh Interval" FontSize="{DynamicResource IslandFontSizeSmall}" />
                   <TextBlock HorizontalAlignment="Right" Text="{Binding SystemMonitorRefreshSeconds, StringFormat={}{0} s}" Foreground="{DynamicResource IslandTextSecondaryBrush}" />
                 </Grid>
-                <Slider Style="{StaticResource IslandSliderStyle}" Minimum="1" Maximum="30" TickFrequency="1" IsSnapToTickEnabled="True" Value="{Binding SystemMonitorRefreshSeconds}" Margin="0,0,0,10" />
+                <Slider Style="{StaticResource IslandSliderStyle}" Minimum="1" Maximum="30" TickFrequency="1" IsSnapToTickEnabled="True" AutomationProperties.Name="System monitor active refresh interval seconds" Value="{Binding SystemMonitorRefreshSeconds}" Margin="0,0,0,10" />
 
                 <Grid Margin="0,0,0,10">
                   <TextBlock VerticalAlignment="Center" Text="Enable LibreHardwareMonitor GPU &amp; Temp Sensors" FontSize="{DynamicResource IslandFontSizeSmall}" />
-                  <ToggleButton HorizontalAlignment="Right" Style="{StaticResource IslandSwitchToggleStyle}" IsChecked="{Binding EnableHardwareSensors}" />
+                  <ToggleButton HorizontalAlignment="Right" Style="{StaticResource IslandSwitchToggleStyle}" AutomationProperties.Name="Enable hardware temperature and GPU sensors" IsChecked="{Binding EnableHardwareSensors}" />
                 </Grid>
 
                 <Grid>
                   <TextBlock VerticalAlignment="Center" Text="Mirror Windows Toast Notifications" FontSize="{DynamicResource IslandFontSizeSmall}" />
-                  <ToggleButton HorizontalAlignment="Right" Style="{StaticResource IslandSwitchToggleStyle}" IsChecked="{Binding EnableSystemNotificationListener}" />
+                  <ToggleButton HorizontalAlignment="Right" Style="{StaticResource IslandSwitchToggleStyle}" AutomationProperties.Name="Mirror Windows toast notifications" IsChecked="{Binding EnableSystemNotificationListener}" />
                 </Grid>
               </StackPanel>
             </controls:WidgetCard>

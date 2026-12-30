@@ -49,11 +49,7 @@ public sealed class WeatherModule : IIslandModule, IModulePanelContributor
         await _weatherService.InitializeAsync(cancellationToken).ConfigureAwait(false);
     }
 
-    public Task ShutdownAsync(CancellationToken cancellationToken = default)
-    {
-        _weatherService?.Dispose();
-        return Task.CompletedTask;
-    }
+    public Task ShutdownAsync(CancellationToken cancellationToken = default) => Task.CompletedTask;
 
     public object CreatePanelViewModel(IServiceProvider serviceProvider) =>
         serviceProvider.GetRequiredService<WeatherModuleViewModel>();

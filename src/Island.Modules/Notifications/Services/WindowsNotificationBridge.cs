@@ -22,6 +22,7 @@ public sealed class WindowsNotificationBridge : IWindowsNotificationBridge
     private PeriodicTimer? _syncTimer;
     private CancellationTokenSource? _loopCts;
     private Task? _loopTask;
+    private UserNotificationListener? _attachedListener;
     private bool _disposed;
 
     public NotificationBridgeStatus Status { get; private set; } = NotificationBridgeStatus.Disabled;
@@ -138,8 +139,18 @@ public sealed class WindowsNotificationBridge : IWindowsNotificationBridge
             return;
         }
 
+        try
+        {
+            _attachedListener = listener;
+            listener.NotificationChanged += OnOsNotificationChanged;
+        }
+        catch
+        {
+            // Fallback gracefully to periodic check if event registration is restricted.
+        }
+
         _loopCts = new CancellationTokenSource();
-        _syncTimer = new PeriodicTimer(TimeSpan.FromSeconds(3));
+        _syncTimer = new PeriodicTimer(TimeSpan.FromSeconds(15));
         var token = _loopCts.Token;
 
         _loopTask = Task.Run(async () =>
@@ -156,6 +167,15 @@ public sealed class WindowsNotificationBridge : IWindowsNotificationBridge
                 // Graceful stop.
             }
         }, token);
+    }
+
+    private void OnOsNotificationChanged(UserNotificationListener sender, UserNotificationChangedEventArgs args)
+    {
+        var token = _loopCts?.Token ?? CancellationToken.None;
+        if (!token.IsCancellationRequested && !_disposed)
+        {
+            _ = SyncFromListenerAsync(sender, token);
+        }
     }
 
     private async Task SyncFromListenerAsync(UserNotificationListener listener, CancellationToken cancellationToken)
@@ -218,12 +238,32 @@ public sealed class WindowsNotificationBridge : IWindowsNotificationBridge
 
     private void StopSyncLoop()
     {
+        if (_attachedListener is { } attached)
+        {
+            try
+            {
+                attached.NotificationChanged -= OnOsNotificationChanged;
+            }
+            catch
+            {
+                // Ignore COM cleanup errors on shutdown.
+            }
+
+            _attachedListener = null;
+        }
+
         _loopCts?.Cancel();
         _syncTimer?.Dispose();
         _loopCts?.Dispose();
         _loopCts = null;
         _syncTimer = null;
         _loopTask = null;
+    }
+
+    public void Stop()
+    {
+        StopSyncLoop();
+        UpdateStatus(NotificationBridgeStatus.Disabled, "Notifications module stopped.");
     }
 
     public void Dispose()

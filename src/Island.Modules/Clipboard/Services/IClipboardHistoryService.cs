@@ -13,6 +13,7 @@ public interface IClipboardHistoryService : IDisposable
     string? LastError { get; }
 
     Task InitializeAsync(CancellationToken cancellationToken = default);
+    void StopListening();
     Task CopyToClipboardAsync(ClipboardEntry entry);
     Task TogglePinAsync(string id);
     Task DeleteAsync(string id);

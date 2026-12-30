@@ -373,6 +373,14 @@ public sealed partial class IslandShellViewModel : ObservableObject, IDisposable
         SelectTab(NavigationTabs[nextIndex].Id);
     }
 
+    public void SelectTabAtIndex(int index)
+    {
+        if (index >= 0 && index < NavigationTabs.Count)
+        {
+            SelectTab(NavigationTabs[index].Id);
+        }
+    }
+
     [RelayCommand]
     private void ToggleExpand() => _stateCoordinator.ToggleExpanded();
 
@@ -551,6 +559,11 @@ public sealed partial class IslandShellViewModel : ObservableObject, IDisposable
     private void RefreshModuleStatusAndTabs()
     {
         var entries = _moduleRegistry.Entries;
+        if (entries.Any(e => e.State == ModuleLifecycleState.Initializing))
+        {
+            return;
+        }
+
         Modules.Clear();
         var activeIds = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
 
@@ -588,7 +601,10 @@ public sealed partial class IslandShellViewModel : ObservableObject, IDisposable
         }
 
         RebuildNavigationTabs(activeIds);
-        RefreshOverviewBadges();
+        if (IsExpanded)
+        {
+            RefreshOverviewBadges();
+        }
     }
 
     private void RebuildNavigationTabs(HashSet<string> activeModuleIds)

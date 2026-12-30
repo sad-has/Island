@@ -151,6 +151,7 @@
                           Margin="0,0,8,0"
                           Cursor="Hand"
                           ToolTip="{Binding Name}"
+                          AutomationProperties.Name="{Binding Name, StringFormat={}Select accent color {0}}"
                           Command="{Binding DataContext.SelectAccentCommand, RelativeSource={RelativeSource AncestorType=Window}}"
                           CommandParameter="{Binding Hex}">
                     <Button.Template>
@@ -176,6 +177,7 @@
               <TextBlock VerticalAlignment="Center" Text="Expand automatically on hover" FontSize="{DynamicResource IslandFontSizeSmall}" />
               <ToggleButton Grid.Column="1"
                             Style="{StaticResource IslandSwitchToggleStyle}"
+                            AutomationProperties.Name="Expand automatically on hover"
                             IsChecked="{Binding ExpandOnHover}" />
             </Grid>
           </StackPanel>

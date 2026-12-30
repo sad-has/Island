@@ -134,6 +134,7 @@
 
           <TextBlock Grid.Column="1"
                      Text="{Binding ActivityTitle}"
+                     AutomationProperties.LiveSetting="Polite"
                      VerticalAlignment="Center"
                      TextTrimming="CharacterEllipsis"
                      FontFamily="{DynamicResource IslandTextFontFamily}"

@@ -49,7 +49,12 @@ Island.App (Composition Root, Startup, Lifetime, Tray Wiring)
 6. **`src/Island.Modules/`** (Phase 3+)
    - Independent pluggable modules (`Clipboard`, `Weather`, `SystemMonitor`, `QuickActions`, `Notifications`) implementing `IIslandModule` and `IModulePanelContributor`, registering their own services, ViewModels, and `DataTemplate` ResourceDictionaries via `IModuleRegistry`.
 
+   - `Island.Core.Tests`, `Island.Infrastructure.Tests`, and `Island.Modules.Tests` cover domain invariants, placement clamping, persistence, Win32 services, STA module stop/restart integration, and bounded resource disposal (`36` automated xUnit tests).
+
 ## Key Architectural Decisions
+
+### Reversible Module Lifecycles vs. DI Container Ownership
+Modules can be disabled and re-enabled at runtime inside Customization Studio without restarting ISLAND. Accordingly, `ShutdownAsync` detaches event listeners and stops background loops via `Stop()` / `StopListening()` while preserving DI-owned singleton lifetimes (`HttpClient`, `SemaphoreSlim`, locks) until final `ServiceProvider.DisposeAsync()` on application exit.
 
 ### Non-Stealing Focus (`WS_EX_NOACTIVATE` + `WM_MOUSEACTIVATE`)
 Expanding or clicking buttons on the Dynamic Island must never pull keyboard focus away from the user's active game, IDE, or browser unless the user explicitly interacts with a text-entry control. `IslandWindow` sets `ShowActivated="False"` and applies `WS_EX_NOACTIVATE | WS_EX_TOOLWINDOW`, returning `MA_NOACTIVATE` on `WM_MOUSEACTIVATE` by default.

@@ -47,7 +47,7 @@ public sealed class ClipboardModule : IIslandModule, IModulePanelContributor
 
     public Task ShutdownAsync(CancellationToken cancellationToken = default)
     {
-        _historyService?.Dispose();
+        _historyService?.StopListening();
         return Task.CompletedTask;
     }
 

@@ -68,7 +68,7 @@ public sealed class NativeSystemMetricsService : ISystemMetricsService
                 var baseSeconds = Math.Clamp(_settingsService.Current.SystemMonitorRefreshSeconds, 1, 30);
                 var interval = _highFrequency
                     ? TimeSpan.FromSeconds(baseSeconds)
-                    : TimeSpan.FromSeconds(Math.Max(baseSeconds * 3, 8));
+                    : TimeSpan.FromSeconds(Math.Max(baseSeconds * 6, 15));
 
                 try
                 {
@@ -90,7 +90,35 @@ public sealed class NativeSystemMetricsService : ISystemMetricsService
 
     public void SetActivePollingRate(bool highFrequency)
     {
+        var changedToActive = !_highFrequency && highFrequency;
         _highFrequency = highFrequency;
+        if (changedToActive && !_disposed)
+        {
+            _ = Task.Run(async () =>
+            {
+                try
+                {
+                    var sample = await SampleNowAsync().ConfigureAwait(false);
+                    MetricsUpdated?.Invoke(this, sample);
+                }
+                catch
+                {
+                    // Ignore transient cancellation on shutdown.
+                }
+            });
+        }
+    }
+
+    public void Stop()
+    {
+        _loopCts?.Cancel();
+        _loopCts?.Dispose();
+        _loopCts = null;
+        _loopTask = null;
+        lock (_sampleGate)
+        {
+            CloseHardwareComputer();
+        }
     }
 
     public Task<SystemMetricsSnapshot> SampleNowAsync(CancellationToken cancellationToken = default)
@@ -432,11 +460,6 @@ public sealed class NativeSystemMetricsService : ISystemMetricsService
 
         _disposed = true;
         _settingsService.SettingsChanged -= OnSettingsChanged;
-        _loopCts?.Cancel();
-        _loopCts?.Dispose();
-        lock (_sampleGate)
-        {
-            CloseHardwareComputer();
-        }
+        Stop();
     }
 }
