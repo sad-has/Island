@@ -225,6 +225,15 @@ public sealed partial class SettingsViewModel : ObservableObject, IDisposable
     [ObservableProperty]
     private bool _isDarkResolved = true;
 
+    [ObservableProperty]
+    private string _positionModeLabel = "Center";
+
+    [ObservableProperty]
+    private bool _hasMultipleMonitors;
+
+    [ObservableProperty]
+    private string _displayButtonLabel = "1 Display";
+
     public IReadOnlyList<AccentPreset> AccentPresets => ThemePresets.Accents;
 
     public IReadOnlyList<EnumOption<IslandThemeMode>> ThemeOptions { get; } =
@@ -447,11 +456,36 @@ public sealed partial class SettingsViewModel : ObservableObject, IDisposable
             SelectedMonitor = AvailableMonitors.FirstOrDefault(o =>
                 string.Equals(o.DeviceName, previousDevice, StringComparison.OrdinalIgnoreCase))
                 ?? primaryDefault;
+            UpdateMonitorQuickStatus(monitors);
         }
         finally
         {
             _suppressSave = false;
         }
+    }
+
+    private void UpdateMonitorQuickStatus(IReadOnlyList<DisplayMonitorInfo>? cachedMonitors = null)
+    {
+        var monitors = cachedMonitors ?? _displayService.GetMonitors();
+        HasMultipleMonitors = monitors.Count > 1;
+        if (!HasMultipleMonitors)
+        {
+            DisplayButtonLabel = "1 Display";
+            return;
+        }
+
+        var target = _displayService.GetTargetMonitor(SelectedMonitor?.DeviceName);
+        var idx = 1;
+        for (var i = 0; i < monitors.Count; i++)
+        {
+            if (string.Equals(monitors[i].DeviceName, target.DeviceName, StringComparison.OrdinalIgnoreCase))
+            {
+                idx = i + 1;
+                break;
+            }
+        }
+
+        DisplayButtonLabel = $"Display {idx}";
     }
 
     [RelayCommand]
@@ -550,6 +584,53 @@ public sealed partial class SettingsViewModel : ObservableObject, IDisposable
     private void PreviewIsland()
     {
         _stateCoordinator.ToggleExpanded();
+    }
+
+    [RelayCommand]
+    private void ToggleQuickTheme()
+    {
+        var next = _themeService.CurrentTheme == IslandThemeMode.Dark
+            ? IslandThemeMode.Light
+            : IslandThemeMode.Dark;
+        SelectedTheme = next;
+        IsDarkResolved = next == IslandThemeMode.Dark;
+        StatusBannerMessage = next == IslandThemeMode.Dark ? "Switched to Dark Graphite theme" : "Switched to Matte Light theme";
+    }
+
+    [RelayCommand]
+    private void CycleQuickPosition()
+    {
+        PositionMode = PositionMode switch
+        {
+            IslandPositionMode.TopCenter => IslandPositionMode.TopRight,
+            IslandPositionMode.TopRight => IslandPositionMode.TopLeft,
+            _ => IslandPositionMode.TopCenter
+        };
+        StatusBannerMessage = $"Aligned to {PositionModeLabel}";
+    }
+
+    [RelayCommand]
+    private void SwitchQuickDisplay()
+    {
+        var next = _displayService.GetNextMonitor(SelectedMonitor?.DeviceName);
+        if (next is null)
+        {
+            return;
+        }
+
+        var matched = AvailableMonitors.FirstOrDefault(m =>
+            string.Equals(m.DeviceName, next.DeviceName, StringComparison.OrdinalIgnoreCase));
+        if (matched is not null)
+        {
+            SelectedMonitor = matched;
+            StatusBannerMessage = $"Moved to {next.FriendlyName}";
+        }
+    }
+
+    [RelayCommand]
+    private void ExitApplication()
+    {
+        System.Windows.Application.Current?.Shutdown();
     }
 
     [RelayCommand]
@@ -739,8 +820,22 @@ public sealed partial class SettingsViewModel : ObservableObject, IDisposable
     partial void OnExpandedWidthChanged(double value) => SchedulePersist();
     partial void OnExpandedHeightChanged(double value) => SchedulePersist();
     partial void OnTopMarginChanged(double value) => SchedulePersist();
-    partial void OnPositionModeChanged(IslandPositionMode value) => SchedulePersist();
-    partial void OnSelectedMonitorChanged(MonitorOption? value) => SchedulePersist();
+    partial void OnPositionModeChanged(IslandPositionMode value)
+    {
+        PositionModeLabel = value switch
+        {
+            IslandPositionMode.TopLeft => "Left",
+            IslandPositionMode.TopRight => "Right",
+            _ => "Center"
+        };
+        SchedulePersist();
+    }
+
+    partial void OnSelectedMonitorChanged(MonitorOption? value)
+    {
+        UpdateMonitorQuickStatus();
+        SchedulePersist();
+    }
     partial void OnExpandOnHoverChanged(bool value) => SchedulePersist();
     partial void OnHoverExpandDelayMsChanged(int value) => SchedulePersist();
     partial void OnAutoCollapseDelayMsChanged(int value) => SchedulePersist();

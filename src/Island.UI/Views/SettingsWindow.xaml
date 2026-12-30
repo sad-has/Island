@@ -93,13 +93,103 @@
                        Content="About &amp; Credits" />
         </StackPanel>
 
-        <Button Grid.Row="2"
-                Style="{StaticResource IslandChipButtonStyle}"
-                Height="34"
-                Command="{Binding PreviewIslandCommand}"
-                ToolTip="Expand or collapse the floating island on your desktop">
-          <TextBlock Text="Toggle Live Island" />
-        </Button>
+        <StackPanel Grid.Row="2">
+          <Border BorderBrush="{DynamicResource IslandDividerBrush}"
+                  BorderThickness="0,1,0,0"
+                  Padding="0,12,0,10">
+            <StackPanel>
+              <TextBlock Text="QUICK CONTROLS"
+                         Margin="2,0,0,8"
+                         FontSize="10"
+                         FontWeight="SemiBold"
+                         Foreground="{DynamicResource IslandTextMutedBrush}" />
+
+              <WrapPanel>
+                <ToggleButton Style="{StaticResource IslandToggleChipStyle}"
+                              Height="28"
+                              Padding="9,0"
+                              Margin="0,0,6,6"
+                              IsChecked="{Binding ExpandOnHover, Mode=TwoWay}"
+                              ToolTip="Toggle expand on pointer hover"
+                              AutomationProperties.Name="Hover expand toggle">
+                  <TextBlock Text="Hover" FontSize="{DynamicResource IslandFontSizeMicro}" />
+                </ToggleButton>
+
+                <Button Style="{StaticResource IslandChipButtonStyle}"
+                        Height="28"
+                        Padding="9,0"
+                        Margin="0,0,6,6"
+                        Command="{Binding ToggleQuickThemeCommand}"
+                        ToolTip="Switch dark or light theme"
+                        AutomationProperties.Name="Toggle theme">
+                  <TextBlock FontSize="{DynamicResource IslandFontSizeMicro}">
+                    <TextBlock.Style>
+                      <Style TargetType="TextBlock">
+                        <Setter Property="Text" Value="Light" />
+                        <Style.Triggers>
+                          <DataTrigger Binding="{Binding IsDarkResolved}" Value="True">
+                            <Setter Property="Text" Value="Dark" />
+                          </DataTrigger>
+                        </Style.Triggers>
+                      </Style>
+                    </TextBlock.Style>
+                  </TextBlock>
+                </Button>
+
+                <Button Style="{StaticResource IslandChipButtonStyle}"
+                        Height="28"
+                        Padding="9,0"
+                        Margin="0,0,6,6"
+                        Command="{Binding CycleQuickPositionCommand}"
+                        ToolTip="Cycle top-edge horizontal alignment"
+                        AutomationProperties.Name="Cycle position alignment">
+                  <TextBlock Text="{Binding PositionModeLabel}" FontSize="{DynamicResource IslandFontSizeMicro}" />
+                </Button>
+
+                <Button Style="{StaticResource IslandChipButtonStyle}"
+                        Height="28"
+                        Padding="9,0"
+                        Margin="0,0,0,6"
+                        IsEnabled="{Binding HasMultipleMonitors}"
+                        Command="{Binding SwitchQuickDisplayCommand}"
+                        ToolTip="Move island to next display"
+                        AutomationProperties.Name="Switch display">
+                  <TextBlock Text="{Binding DisplayButtonLabel}" FontSize="{DynamicResource IslandFontSizeMicro}" />
+                </Button>
+              </WrapPanel>
+            </StackPanel>
+          </Border>
+
+          <Grid>
+            <Grid.ColumnDefinitions>
+              <ColumnDefinition Width="*" />
+              <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+
+            <Button Grid.Column="0"
+                    Style="{StaticResource IslandChipButtonStyle}"
+                    Height="34"
+                    Command="{Binding PreviewIslandCommand}"
+                    ToolTip="Expand or collapse the floating island on your desktop">
+              <TextBlock Text="Toggle Live Island" />
+            </Button>
+
+            <Button Grid.Column="1"
+                    Style="{StaticResource IslandIconButtonStyle}"
+                    Width="34"
+                    Height="34"
+                    Margin="6,0,0,0"
+                    Command="{Binding ExitApplicationCommand}"
+                    ToolTip="Exit ISLAND"
+                    AutomationProperties.Name="Exit ISLAND">
+              <Path Data="M 1.5,1.5 L 8.5,8.5 M 8.5,1.5 L 1.5,8.5"
+                    Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
+                    StrokeThickness="1.5"
+                    StrokeStartLineCap="Round"
+                    StrokeEndLineCap="Round" />
+            </Button>
+          </Grid>
+        </StackPanel>
       </Grid>
     </Border>
 
