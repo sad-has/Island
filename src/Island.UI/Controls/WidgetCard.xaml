@@ -1,0 +1,50 @@
+<UserControl x:Class="Island.UI.Controls.WidgetCard"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Name="Root">
+  <Border Background="{DynamicResource IslandCardBrush}"
+          BorderBrush="{DynamicResource IslandBorderBrush}"
+          BorderThickness="1"
+          CornerRadius="{DynamicResource IslandCardRadius}"
+          Padding="{Binding CardPadding, ElementName=Root}"
+          SnapsToDevicePixels="True">
+    <Grid>
+      <Grid.RowDefinitions>
+        <RowDefinition Height="Auto" />
+        <RowDefinition Height="*" />
+      </Grid.RowDefinitions>
+
+      <Grid Grid.Row="0" x:Name="HeaderRow">
+        <Grid.ColumnDefinitions>
+          <ColumnDefinition Width="*" />
+          <ColumnDefinition Width="Auto" />
+        </Grid.ColumnDefinitions>
+
+        <StackPanel Grid.Column="0" Orientation="Vertical">
+          <TextBlock Text="{Binding Title, ElementName=Root}"
+                     TextTrimming="CharacterEllipsis"
+                     FontFamily="{DynamicResource IslandTextFontFamily}"
+                     FontSize="{DynamicResource IslandFontSizeSmall}"
+                     FontWeight="SemiBold"
+                     Foreground="{DynamicResource IslandTextPrimaryBrush}" />
+          <TextBlock x:Name="SubtitleText"
+                     Text="{Binding Subtitle, ElementName=Root}"
+                     Margin="0,2,0,0"
+                     TextTrimming="CharacterEllipsis"
+                     FontFamily="{DynamicResource IslandTextFontFamily}"
+                     FontSize="{DynamicResource IslandFontSizeMicro}"
+                     Foreground="{DynamicResource IslandTextMutedBrush}" />
+        </StackPanel>
+
+        <ContentPresenter Grid.Column="1"
+                          Margin="10,0,0,0"
+                          VerticalAlignment="Center"
+                          Content="{Binding HeaderAccessory, ElementName=Root}" />
+      </Grid>
+
+      <ContentPresenter Grid.Row="1"
+                        Margin="0,8,0,0"
+                        Content="{Binding CardContent, ElementName=Root}" />
+    </Grid>
+  </Border>
+</UserControl>

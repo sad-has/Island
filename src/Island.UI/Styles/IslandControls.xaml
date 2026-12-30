@@ -44,7 +44,7 @@
   <!-- Compact Interactive Pill Chip Button -->
   <Style x:Key="IslandChipButtonStyle" TargetType="Button">
     <Setter Property="Focusable" Value="False" />
-    <Setter Property="Height" Value="32" />
+    <Setter Property="Height" Value="30" />
     <Setter Property="Padding" Value="11,0" />
     <Setter Property="Cursor" Value="Hand" />
     <Setter Property="FontFamily" Value="{DynamicResource IslandTextFontFamily}" />
@@ -84,10 +84,48 @@
     </Setter>
   </Style>
 
+  <!-- Accent Primary CTA Button (Studio / Dialogs) -->
+  <Style x:Key="IslandPrimaryButtonStyle" TargetType="Button">
+    <Setter Property="Height" Value="34" />
+    <Setter Property="Padding" Value="16,0" />
+    <Setter Property="Cursor" Value="Hand" />
+    <Setter Property="FontFamily" Value="{DynamicResource IslandTextFontFamily}" />
+    <Setter Property="FontSize" Value="{DynamicResource IslandFontSizeSmall}" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+    <Setter Property="Foreground" Value="#FFFFFF" />
+    <Setter Property="Background" Value="{DynamicResource IslandAccentBrush}" />
+    <Setter Property="BorderThickness" Value="0" />
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="Button">
+          <Border x:Name="Chrome"
+                  Background="{TemplateBinding Background}"
+                  CornerRadius="9"
+                  Padding="{TemplateBinding Padding}"
+                  SnapsToDevicePixels="True">
+            <ContentPresenter HorizontalAlignment="Center"
+                              VerticalAlignment="Center" />
+          </Border>
+          <ControlTemplate.Triggers>
+            <Trigger Property="IsMouseOver" Value="True">
+              <Setter TargetName="Chrome" Property="Opacity" Value="0.90" />
+            </Trigger>
+            <Trigger Property="IsPressed" Value="True">
+              <Setter TargetName="Chrome" Property="Opacity" Value="0.78" />
+            </Trigger>
+            <Trigger Property="IsEnabled" Value="False">
+              <Setter Property="Opacity" Value="0.45" />
+            </Trigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+
   <!-- Toggle Chip Button with Subtle Accent Active State -->
   <Style x:Key="IslandToggleChipStyle" TargetType="ToggleButton">
     <Setter Property="Focusable" Value="False" />
-    <Setter Property="Height" Value="32" />
+    <Setter Property="Height" Value="30" />
     <Setter Property="Padding" Value="11,0" />
     <Setter Property="Cursor" Value="Hand" />
     <Setter Property="FontFamily" Value="{DynamicResource IslandTextFontFamily}" />
@@ -121,6 +159,353 @@
               <Setter Property="Foreground" Value="{DynamicResource IslandTextPrimaryBrush}" />
             </Trigger>
           </ControlTemplate.Triggers>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+
+  <!-- Navigation Pill Radio Button (Module Bar & Studio Sidebar) -->
+  <Style x:Key="IslandNavPillRadioStyle" TargetType="RadioButton">
+    <Setter Property="Focusable" Value="False" />
+    <Setter Property="Height" Value="26" />
+    <Setter Property="Padding" Value="10,0" />
+    <Setter Property="Cursor" Value="Hand" />
+    <Setter Property="FontFamily" Value="{DynamicResource IslandTextFontFamily}" />
+    <Setter Property="FontSize" Value="{DynamicResource IslandFontSizeMicro}" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+    <Setter Property="Foreground" Value="{DynamicResource IslandTextSecondaryBrush}" />
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderBrush" Value="Transparent" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="RadioButton">
+          <Border x:Name="Chrome"
+                  Background="{TemplateBinding Background}"
+                  BorderBrush="{TemplateBinding BorderBrush}"
+                  BorderThickness="{TemplateBinding BorderThickness}"
+                  CornerRadius="{DynamicResource IslandNavPillRadius}"
+                  Padding="{TemplateBinding Padding}"
+                  SnapsToDevicePixels="True">
+            <ContentPresenter HorizontalAlignment="Center"
+                              VerticalAlignment="Center" />
+          </Border>
+          <ControlTemplate.Triggers>
+            <Trigger Property="IsMouseOver" Value="True">
+              <Setter TargetName="Chrome" Property="Background" Value="{DynamicResource IslandChipBrush}" />
+              <Setter Property="Foreground" Value="{DynamicResource IslandTextPrimaryBrush}" />
+            </Trigger>
+            <Trigger Property="IsChecked" Value="True">
+              <Setter TargetName="Chrome" Property="Background" Value="{DynamicResource IslandAccentSubtleBrush}" />
+              <Setter TargetName="Chrome" Property="BorderBrush" Value="{DynamicResource IslandAccentBrush}" />
+              <Setter Property="Foreground" Value="{DynamicResource IslandTextPrimaryBrush}" />
+            </Trigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+
+  <!-- Studio Sidebar Navigation Radio Button -->
+  <Style x:Key="IslandSidebarNavStyle" TargetType="RadioButton">
+    <Setter Property="Height" Value="36" />
+    <Setter Property="Padding" Value="12,0" />
+    <Setter Property="Margin" Value="0,0,0,4" />
+    <Setter Property="Cursor" Value="Hand" />
+    <Setter Property="HorizontalContentAlignment" Value="Left" />
+    <Setter Property="FontFamily" Value="{DynamicResource IslandTextFontFamily}" />
+    <Setter Property="FontSize" Value="{DynamicResource IslandFontSizeSmall}" />
+    <Setter Property="FontWeight" Value="Medium" />
+    <Setter Property="Foreground" Value="{DynamicResource IslandTextSecondaryBrush}" />
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderBrush" Value="Transparent" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="RadioButton">
+          <Border x:Name="Chrome"
+                  Background="{TemplateBinding Background}"
+                  BorderBrush="{TemplateBinding BorderBrush}"
+                  BorderThickness="{TemplateBinding BorderThickness}"
+                  CornerRadius="9"
+                  Padding="{TemplateBinding Padding}"
+                  SnapsToDevicePixels="True">
+            <Grid>
+              <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="*" />
+              </Grid.ColumnDefinitions>
+              <Border x:Name="Indicator"
+                      Width="3"
+                      Height="16"
+                      CornerRadius="1.5"
+                      Margin="0,0,10,0"
+                      Background="{DynamicResource IslandAccentBrush}"
+                      Visibility="Collapsed" />
+              <ContentPresenter Grid.Column="1"
+                                HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                VerticalAlignment="Center" />
+            </Grid>
+          </Border>
+          <ControlTemplate.Triggers>
+            <Trigger Property="IsMouseOver" Value="True">
+              <Setter TargetName="Chrome" Property="Background" Value="{DynamicResource IslandChipBrush}" />
+              <Setter Property="Foreground" Value="{DynamicResource IslandTextPrimaryBrush}" />
+            </Trigger>
+            <Trigger Property="IsChecked" Value="True">
+              <Setter TargetName="Chrome" Property="Background" Value="{DynamicResource IslandCardBrush}" />
+              <Setter TargetName="Chrome" Property="BorderBrush" Value="{DynamicResource IslandBorderBrush}" />
+              <Setter TargetName="Indicator" Property="Visibility" Value="Visible" />
+              <Setter Property="Foreground" Value="{DynamicResource IslandTextPrimaryBrush}" />
+              <Setter Property="FontWeight" Value="SemiBold" />
+            </Trigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+
+  <!-- Modern Pill Switch ToggleButton -->
+  <Style x:Key="IslandSwitchToggleStyle" TargetType="ToggleButton">
+    <Setter Property="Width" Value="42" />
+    <Setter Property="Height" Value="24" />
+    <Setter Property="Cursor" Value="Hand" />
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="ToggleButton">
+          <Border x:Name="Track"
+                  Width="42"
+                  Height="24"
+                  CornerRadius="12"
+                  Background="{DynamicResource IslandChipBrush}"
+                  BorderBrush="{DynamicResource IslandBorderBrush}"
+                  BorderThickness="1"
+                  SnapsToDevicePixels="True">
+            <Border x:Name="Thumb"
+                    Width="16"
+                    Height="16"
+                    CornerRadius="8"
+                    Margin="3,0"
+                    HorizontalAlignment="Left"
+                    VerticalAlignment="Center"
+                    Background="{DynamicResource IslandTextSecondaryBrush}" />
+          </Border>
+          <ControlTemplate.Triggers>
+            <Trigger Property="IsChecked" Value="True">
+              <Setter TargetName="Track" Property="Background" Value="{DynamicResource IslandAccentBrush}" />
+              <Setter TargetName="Track" Property="BorderBrush" Value="{DynamicResource IslandAccentBrush}" />
+              <Setter TargetName="Thumb" Property="HorizontalAlignment" Value="Right" />
+              <Setter TargetName="Thumb" Property="Background" Value="#FFFFFF" />
+            </Trigger>
+            <Trigger Property="IsMouseOver" Value="True">
+              <Setter TargetName="Track" Property="BorderBrush" Value="{DynamicResource IslandBorderHoverBrush}" />
+            </Trigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+
+  <!-- Clean Minimal Slider -->
+  <Style x:Key="IslandSliderStyle" TargetType="Slider">
+    <Setter Property="Height" Value="24" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+    <Setter Property="IsMoveToPointEnabled" Value="True" />
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="Slider">
+          <Grid VerticalAlignment="Center" SnapsToDevicePixels="True">
+            <Border Height="4"
+                    CornerRadius="2"
+                    Background="{DynamicResource IslandChipBrush}"
+                    BorderBrush="{DynamicResource IslandBorderBrush}"
+                    BorderThickness="0.5"
+                    VerticalAlignment="Center" />
+            <Track x:Name="PART_Track">
+              <Track.DecreaseRepeatButton>
+                <RepeatButton Command="Slider.DecreaseLarge">
+                  <RepeatButton.Template>
+                    <ControlTemplate TargetType="RepeatButton">
+                      <Border Height="4" CornerRadius="2" Background="{DynamicResource IslandAccentBrush}" />
+                    </ControlTemplate>
+                  </RepeatButton.Template>
+                </RepeatButton>
+              </Track.DecreaseRepeatButton>
+              <Track.IncreaseRepeatButton>
+                <RepeatButton Command="Slider.IncreaseLarge">
+                  <RepeatButton.Template>
+                    <ControlTemplate TargetType="RepeatButton">
+                      <Border Height="4" Background="Transparent" />
+                    </ControlTemplate>
+                  </RepeatButton.Template>
+                </RepeatButton>
+              </Track.IncreaseRepeatButton>
+              <Track.Thumb>
+                <Thumb Width="15" Height="15" Cursor="Hand">
+                  <Thumb.Template>
+                    <ControlTemplate TargetType="Thumb">
+                      <Border Background="#FFFFFF"
+                              BorderBrush="{DynamicResource IslandAccentBrush}"
+                              BorderThickness="2"
+                              CornerRadius="7.5" />
+                    </ControlTemplate>
+                  </Thumb.Template>
+                </Thumb>
+              </Track.Thumb>
+            </Track>
+          </Grid>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+
+  <!-- Clean TextBox -->
+  <Style x:Key="IslandTextBoxStyle" TargetType="TextBox">
+    <Setter Property="Height" Value="32" />
+    <Setter Property="Padding" Value="10,0" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+    <Setter Property="FontFamily" Value="{DynamicResource IslandMonoFontFamily}" />
+    <Setter Property="FontSize" Value="{DynamicResource IslandFontSizeSmall}" />
+    <Setter Property="Foreground" Value="{DynamicResource IslandTextPrimaryBrush}" />
+    <Setter Property="CaretBrush" Value="{DynamicResource IslandAccentBrush}" />
+    <Setter Property="Background" Value="{DynamicResource IslandChipBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource IslandBorderBrush}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="TextBox">
+          <Border x:Name="Chrome"
+                  Background="{TemplateBinding Background}"
+                  BorderBrush="{TemplateBinding BorderBrush}"
+                  BorderThickness="{TemplateBinding BorderThickness}"
+                  CornerRadius="{DynamicResource IslandInputRadius}"
+                  SnapsToDevicePixels="True">
+            <ScrollViewer x:Name="PART_ContentHost"
+                          Margin="2,0"
+                          VerticalAlignment="Center" />
+          </Border>
+          <ControlTemplate.Triggers>
+            <Trigger Property="IsKeyboardFocused" Value="True">
+              <Setter TargetName="Chrome" Property="BorderBrush" Value="{DynamicResource IslandAccentBrush}" />
+            </Trigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+
+  <!-- Clean Styled ComboBox -->
+  <Style x:Key="IslandComboBoxStyle" TargetType="ComboBox">
+    <Setter Property="Height" Value="32" />
+    <Setter Property="Padding" Value="10,0,28,0" />
+    <Setter Property="Cursor" Value="Hand" />
+    <Setter Property="FontFamily" Value="{DynamicResource IslandTextFontFamily}" />
+    <Setter Property="FontSize" Value="{DynamicResource IslandFontSizeSmall}" />
+    <Setter Property="Foreground" Value="{DynamicResource IslandTextPrimaryBrush}" />
+    <Setter Property="Background" Value="{DynamicResource IslandChipBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource IslandBorderBrush}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="ItemTemplate">
+      <Setter.Value>
+        <DataTemplate>
+          <TextBlock Text="{Binding Label}" VerticalAlignment="Center" />
+        </DataTemplate>
+      </Setter.Value>
+    </Setter>
+    <Setter Property="ItemContainerStyle">
+      <Setter.Value>
+        <Style TargetType="ComboBoxItem">
+          <Setter Property="Foreground" Value="{DynamicResource IslandTextPrimaryBrush}" />
+          <Setter Property="Background" Value="Transparent" />
+          <Setter Property="Padding" Value="10,7" />
+          <Setter Property="Cursor" Value="Hand" />
+          <Setter Property="Template">
+            <Setter.Value>
+              <ControlTemplate TargetType="ComboBoxItem">
+                <Border x:Name="Bd"
+                        Background="{TemplateBinding Background}"
+                        CornerRadius="6"
+                        Margin="3,1"
+                        Padding="{TemplateBinding Padding}">
+                  <ContentPresenter />
+                </Border>
+                <ControlTemplate.Triggers>
+                  <Trigger Property="IsHighlighted" Value="True">
+                    <Setter TargetName="Bd" Property="Background" Value="{DynamicResource IslandChipHoverBrush}" />
+                  </Trigger>
+                  <Trigger Property="IsSelected" Value="True">
+                    <Setter TargetName="Bd" Property="Background" Value="{DynamicResource IslandAccentSubtleBrush}" />
+                  </Trigger>
+                </ControlTemplate.Triggers>
+              </ControlTemplate>
+            </Setter.Value>
+          </Setter>
+        </Style>
+      </Setter.Value>
+    </Setter>
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="ComboBox">
+          <Grid SnapsToDevicePixels="True">
+            <ToggleButton x:Name="ToggleButton"
+                          Focusable="False"
+                          IsChecked="{Binding IsDropDownOpen, Mode=TwoWay, RelativeSource={RelativeSource TemplatedParent}}"
+                          ClickMode="Press">
+              <ToggleButton.Template>
+                <ControlTemplate TargetType="ToggleButton">
+                  <Border x:Name="Bd"
+                          Background="{DynamicResource IslandChipBrush}"
+                          BorderBrush="{DynamicResource IslandBorderBrush}"
+                          BorderThickness="1"
+                          CornerRadius="{DynamicResource IslandInputRadius}">
+                    <Path Data="M 0,0 L 4,4 L 8,0"
+                          HorizontalAlignment="Right"
+                          VerticalAlignment="Center"
+                          Margin="0,1,11,0"
+                          Stroke="{DynamicResource IslandTextSecondaryBrush}"
+                          StrokeThickness="1.5"
+                          StrokeStartLineCap="Round"
+                          StrokeEndLineCap="Round"
+                          StrokeLineJoin="Round" />
+                  </Border>
+                  <ControlTemplate.Triggers>
+                    <Trigger Property="IsMouseOver" Value="True">
+                      <Setter TargetName="Bd" Property="Background" Value="{DynamicResource IslandChipHoverBrush}" />
+                      <Setter TargetName="Bd" Property="BorderBrush" Value="{DynamicResource IslandBorderHoverBrush}" />
+                    </Trigger>
+                  </ControlTemplate.Triggers>
+                </ControlTemplate>
+              </ToggleButton.Template>
+            </ToggleButton>
+
+            <ContentPresenter x:Name="ContentSite"
+                              IsHitTestVisible="False"
+                              Content="{TemplateBinding SelectionBoxItem}"
+                              ContentTemplate="{TemplateBinding ItemTemplate}"
+                              Margin="11,0,28,0"
+                              VerticalAlignment="Center"
+                              HorizontalAlignment="Left" />
+
+            <Popup x:Name="Popup"
+                   Placement="Bottom"
+                   IsOpen="{TemplateBinding IsDropDownOpen}"
+                   AllowsTransparency="True"
+                   Focusable="False"
+                   PopupAnimation="Fade">
+              <Grid MinWidth="{TemplateBinding ActualWidth}" MaxHeight="{TemplateBinding MaxDropDownHeight}">
+                <Border Background="{DynamicResource IslandMenuBackgroundBrush}"
+                        BorderBrush="{DynamicResource IslandBorderBrush}"
+                        BorderThickness="1"
+                        CornerRadius="10"
+                        Margin="0,4,0,0"
+                        Padding="2,4">
+                  <ScrollViewer SnapsToDevicePixels="True">
+                    <StackPanel IsItemsHost="True" KeyboardNavigation.DirectionalNavigation="Contained" />
+                  </ScrollViewer>
+                </Border>
+              </Grid>
+            </Popup>
+          </Grid>
         </ControlTemplate>
       </Setter.Value>
     </Setter>
@@ -198,7 +583,7 @@
                   BorderThickness="1"
                   CornerRadius="12"
                   Padding="4,6"
-                  MinWidth="196"
+                  MinWidth="206"
                   SnapsToDevicePixels="True">
             <StackPanel IsItemsHost="True" KeyboardNavigation.DirectionalNavigation="Cycle" />
           </Border>
@@ -226,6 +611,42 @@
                   SnapsToDevicePixels="True">
             <ContentPresenter />
           </Border>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+
+  <!-- Minimal Sleek ScrollBar -->
+  <Style TargetType="ScrollBar">
+    <Setter Property="OverridesDefaultStyle" Value="True" />
+    <Setter Property="Width" Value="8" />
+    <Setter Property="MinWidth" Value="8" />
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="ScrollBar">
+          <Grid Background="Transparent" Margin="1,4">
+            <Track x:Name="PART_Track" IsDirectionReversed="True">
+              <Track.DecreaseRepeatButton>
+                <RepeatButton Command="ScrollBar.PageUpCommand" Opacity="0" IsHitTestVisible="False" />
+              </Track.DecreaseRepeatButton>
+              <Track.IncreaseRepeatButton>
+                <RepeatButton Command="ScrollBar.PageDownCommand" Opacity="0" IsHitTestVisible="False" />
+              </Track.IncreaseRepeatButton>
+              <Track.Thumb>
+                <Thumb Cursor="Hand">
+                  <Thumb.Template>
+                    <ControlTemplate TargetType="Thumb">
+                      <Border Background="{DynamicResource IslandBorderHoverBrush}"
+                              CornerRadius="3"
+                              Margin="1,0"
+                              Opacity="0.7" />
+                    </ControlTemplate>
+                  </Thumb.Template>
+                </Thumb>
+              </Track.Thumb>
+            </Track>
+          </Grid>
         </ControlTemplate>
       </Setter.Value>
     </Setter>

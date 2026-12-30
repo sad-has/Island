@@ -4,16 +4,16 @@
 
 ISLAND is a lightweight, modular Dynamic Island control center for Windows 10 and Windows 11, built natively with C#, .NET 10, and WPF.
 
-## Current Milestone: Phase 1 — Foundation
+## Current Milestone: Phase 2 — Visual Experience
 
-Phase 1 delivers the core desktop shell and infrastructure:
-- Floating top-centered pill (`Collapsed`, `CompactActivity`, and `Expanded` states)
-- Smooth width, height, corner radius, and layer transitions (`CornerRadiusAnimation`) respecting reduced-motion settings
+Phases 1 and 2 deliver the core floating shell and visual experience:
+- Floating top-centered pill (`Collapsed`, `CompactActivity`, and `Expanded` states) with smooth `CornerRadiusAnimation`
 - Non-focus-stealing Win32 window behavior (`WS_EX_NOACTIVATE`, `WS_EX_TOOLWINDOW`, `HWND_TOPMOST`)
 - Per-monitor `PerMonitorV2` DPI-aware placement and multi-display switching
-- Hover dwell and click interactions, pin-open mode, Dark/Light theme toggle, and top-edge alignment switching
-- Native Win32 system tray icon with styled context menu and single-instance lifecycle
-- Atomic JSON settings persistence (`%LocalAppData%\ISLAND\settings.json`)
+- Expanded module navigation (`Overview` / `Modules`), reusable `WidgetCard`, `EmptyStateView`, and `ErrorStateView` containers
+- Dedicated **Customization Studio** (`SettingsWindow`) with live Dark/Light/System theme switching, accent presets + hex validation, opacity/corner-radius/font-scale/dimension sliders, behavior controls, and About & Credits
+- 3-step first-launch welcome and quick personalization flow (`OnboardingWindow`)
+- Native Win32 system tray icon with styled context menu and atomic JSON settings persistence (`%LocalAppData%\ISLAND\settings.json`)
 
 See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), [docs/ROADMAP.md](docs/ROADMAP.md), and [docs/PROGRESS.md](docs/PROGRESS.md) for detailed architecture and roadmap status.
 

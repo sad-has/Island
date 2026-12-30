@@ -7,15 +7,18 @@
   <FontFamily x:Key="IslandTextFontFamily">Segoe UI Variable Text, Segoe UI</FontFamily>
   <FontFamily x:Key="IslandMonoFontFamily">Cascadia Mono, Consolas</FontFamily>
 
-  <!-- Typography Sizes -->
+  <!-- Typography Sizes (dynamically scaled by ThemeService) -->
   <sys:Double x:Key="IslandFontSizeMicro">11</sys:Double>
   <sys:Double x:Key="IslandFontSizeSmall">12</sys:Double>
   <sys:Double x:Key="IslandFontSizeBody">13</sys:Double>
   <sys:Double x:Key="IslandFontSizeTitle">15</sys:Double>
-  <sys:Double x:Key="IslandFontSizeMetric">20</sys:Double>
+  <sys:Double x:Key="IslandFontSizeHeading">18</sys:Double>
+  <sys:Double x:Key="IslandFontSizeMetric">22</sys:Double>
 
   <!-- Radii -->
   <CornerRadius x:Key="IslandCardRadius">14</CornerRadius>
   <CornerRadius x:Key="IslandChipRadius">10</CornerRadius>
+  <CornerRadius x:Key="IslandNavPillRadius">9</CornerRadius>
+  <CornerRadius x:Key="IslandInputRadius">8</CornerRadius>
 
 </ResourceDictionary>

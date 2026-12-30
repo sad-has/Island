@@ -8,5 +8,6 @@ namespace Island.Core.Interfaces;
 public interface IThemeService
 {
     IslandThemeMode CurrentTheme { get; }
-    void ApplyTheme(IslandThemeMode theme, string accentColorHex, double backgroundOpacity);
+    void ApplyTheme(IslandThemeMode theme, string accentColorHex, double backgroundOpacity, double fontScale = 1.0);
+    bool IsValidHexColor(string? hex);
 }

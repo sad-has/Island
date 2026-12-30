@@ -11,13 +11,13 @@
 - [x] Add unit tests in `Island.Core.Tests` and `Island.Infrastructure.Tests`
 - [x] Build, test, and run ISLAND live on Windows 11
 
-## Phase 2 — Visual Experience
-- [ ] Expand design token system (surface hierarchy, typography ramp, icon geometry system)
-- [ ] Build modular widget card containers and adaptive island sizing
-- [ ] Implement module navigation header/strip
-- [ ] Build functional Settings / Customization Studio window (Appearance, Layout, Behavior, About & Credits)
-- [ ] Implement Light & Dark theme switching and live opacity/radius preview
-- [ ] Implement first-launch onboarding experience, empty states, and error states
+## Phase 2 — Visual Experience *(Completed)*
+- [x] Expand design token system (surface hierarchy, typography ramp, icon geometry system)
+- [x] Build modular widget card containers and adaptive island sizing
+- [x] Implement module navigation header/strip
+- [x] Build functional Settings / Customization Studio window (Appearance, Layout, Behavior, Modules, About & Credits)
+- [x] Implement Light & Dark theme switching and live opacity/radius preview
+- [x] Implement first-launch onboarding experience, empty states, and error states
 
 ## Phase 3 — Functional Modules
 - [ ] **Clipboard**: Event-driven `WM_CLIPBOARDUPDATE` listener, text/image previews, search, pin, pause monitoring, privacy-by-default (opt-in persistence)

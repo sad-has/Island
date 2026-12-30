@@ -4,14 +4,18 @@
   <!-- Surface Colors (Matte Light) -->
   <Color x:Key="IslandSurfaceBaseColor">#F3F5F8</Color>
   <Color x:Key="IslandSurfaceHoverColor">#FAFAFC</Color>
+  <Color x:Key="IslandWindowBackgroundColor">#EFF2F6</Color>
+  <Color x:Key="IslandSidebarColor">#E6EAF0</Color>
   <Color x:Key="IslandCardColor">#FFFFFF</Color>
+  <Color x:Key="IslandCardElevatedColor">#F7F9FC</Color>
   <Color x:Key="IslandChipColor">#E8ECF2</Color>
   <Color x:Key="IslandChipHoverColor">#DCE2EB</Color>
   <Color x:Key="IslandChipPressedColor">#CFD7E3</Color>
 
-  <!-- Borders -->
+  <!-- Borders & Dividers -->
   <Color x:Key="IslandBorderColor">#CFD6E1</Color>
   <Color x:Key="IslandBorderHoverColor">#B3BDCC</Color>
+  <Color x:Key="IslandDividerColor">#DCE2EB</Color>
   <Color x:Key="IslandInnerBevelColor">#CCFFFFFF</Color>
 
   <!-- Text -->
@@ -19,21 +23,29 @@
   <Color x:Key="IslandTextSecondaryColor">#4B5563</Color>
   <Color x:Key="IslandTextMutedColor">#6B7280</Color>
 
-  <!-- Accent & Status -->
+  <!-- Accent & Semantic Status -->
   <Color x:Key="IslandAccentColor">#3B6FD8</Color>
   <Color x:Key="IslandAccentSubtleColor">#1E3B6FD8</Color>
   <Color x:Key="IslandStatusHealthyColor">#10B981</Color>
+  <Color x:Key="IslandStatusWarningColor">#D97706</Color>
+  <Color x:Key="IslandStatusWarningSubtleColor">#1ED97706</Color>
+  <Color x:Key="IslandStatusErrorColor">#DC2626</Color>
+  <Color x:Key="IslandStatusErrorSubtleColor">#1ADC2626</Color>
   <Color x:Key="IslandShadowColor">#000000</Color>
 
   <!-- Brushes -->
   <SolidColorBrush x:Key="IslandSurfaceBrush" Color="#F2F3F5F8" />
   <SolidColorBrush x:Key="IslandSurfaceHoverBrush" Color="#F7FAFAFC" />
+  <SolidColorBrush x:Key="IslandWindowBackgroundBrush" Color="{StaticResource IslandWindowBackgroundColor}" />
+  <SolidColorBrush x:Key="IslandSidebarBrush" Color="{StaticResource IslandSidebarColor}" />
   <SolidColorBrush x:Key="IslandCardBrush" Color="{StaticResource IslandCardColor}" />
+  <SolidColorBrush x:Key="IslandCardElevatedBrush" Color="{StaticResource IslandCardElevatedColor}" />
   <SolidColorBrush x:Key="IslandChipBrush" Color="{StaticResource IslandChipColor}" />
   <SolidColorBrush x:Key="IslandChipHoverBrush" Color="{StaticResource IslandChipHoverColor}" />
   <SolidColorBrush x:Key="IslandChipPressedBrush" Color="{StaticResource IslandChipPressedColor}" />
   <SolidColorBrush x:Key="IslandBorderBrush" Color="{StaticResource IslandBorderColor}" />
   <SolidColorBrush x:Key="IslandBorderHoverBrush" Color="{StaticResource IslandBorderHoverColor}" />
+  <SolidColorBrush x:Key="IslandDividerBrush" Color="{StaticResource IslandDividerColor}" />
   <SolidColorBrush x:Key="IslandInnerBevelBrush" Color="{StaticResource IslandInnerBevelColor}" />
   <SolidColorBrush x:Key="IslandTextPrimaryBrush" Color="{StaticResource IslandTextPrimaryColor}" />
   <SolidColorBrush x:Key="IslandTextSecondaryBrush" Color="{StaticResource IslandTextSecondaryColor}" />
@@ -41,6 +53,10 @@
   <SolidColorBrush x:Key="IslandAccentBrush" Color="{StaticResource IslandAccentColor}" />
   <SolidColorBrush x:Key="IslandAccentSubtleBrush" Color="{StaticResource IslandAccentSubtleColor}" />
   <SolidColorBrush x:Key="IslandStatusHealthyBrush" Color="{StaticResource IslandStatusHealthyColor}" />
+  <SolidColorBrush x:Key="IslandStatusWarningBrush" Color="{StaticResource IslandStatusWarningColor}" />
+  <SolidColorBrush x:Key="IslandStatusWarningSubtleBrush" Color="{StaticResource IslandStatusWarningSubtleColor}" />
+  <SolidColorBrush x:Key="IslandStatusErrorBrush" Color="{StaticResource IslandStatusErrorColor}" />
+  <SolidColorBrush x:Key="IslandStatusErrorSubtleBrush" Color="{StaticResource IslandStatusErrorSubtleColor}" />
   <SolidColorBrush x:Key="IslandMenuBackgroundBrush" Color="#F9FAFB" />
 
 </ResourceDictionary>

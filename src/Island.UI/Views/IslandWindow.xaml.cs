@@ -136,10 +136,7 @@ public partial class IslandWindow : Window
     private void OnPlacementInvalidated(object? sender, EventArgs e)
     {
         ApplyMonitorPlacement();
-        if (_renderedState != IslandVisualState.Expanded)
-        {
-            ApplyStateImmediately(_renderedState);
-        }
+        ApplyStateImmediately(_renderedState);
     }
 
     private void OnExitRequested(object? sender, EventArgs e)
@@ -230,6 +227,12 @@ public partial class IslandWindow : Window
         if (e.Key == Key.Escape && _viewModel.VisualState == IslandVisualState.Expanded)
         {
             _viewModel.CollapseCommand.Execute(null);
+            e.Handled = true;
+        }
+        else if (e.Key == Key.Tab && (Keyboard.Modifiers & ModifierKeys.Control) == ModifierKeys.Control && _viewModel.VisualState == IslandVisualState.Expanded)
+        {
+            var direction = (Keyboard.Modifiers & ModifierKeys.Shift) == ModifierKeys.Shift ? -1 : 1;
+            _viewModel.CycleNavigationTab(direction);
             e.Handled = true;
         }
     }
@@ -487,6 +490,12 @@ public partial class IslandWindow : Window
         _trayToggleExpandItem = new MenuItem { Header = "Expand Island" };
         _trayToggleExpandItem.Click += (_, _) => _viewModel.ToggleExpandCommand.Execute(null);
 
+        var studioItem = new MenuItem { Header = "Customization Studio..." };
+        studioItem.Click += (_, _) => _viewModel.OpenSettingsCommand.Execute("appearance");
+
+        var onboardingItem = new MenuItem { Header = "Welcome Guide..." };
+        onboardingItem.Click += (_, _) => _viewModel.OpenOnboardingCommand.Execute(null);
+
         _trayPinItem = new MenuItem { Header = "Pin Expanded", IsCheckable = true };
         _trayPinItem.Click += (_, _) => _viewModel.TogglePinCommand.Execute(null);
 
@@ -503,6 +512,9 @@ public partial class IslandWindow : Window
         exitItem.Click += (_, _) => _viewModel.RequestExitCommand.Execute(null);
 
         menu.Items.Add(_trayToggleExpandItem);
+        menu.Items.Add(studioItem);
+        menu.Items.Add(onboardingItem);
+        menu.Items.Add(new Separator());
         menu.Items.Add(_trayPinItem);
         menu.Items.Add(_trayHoverItem);
         menu.Items.Add(new Separator());

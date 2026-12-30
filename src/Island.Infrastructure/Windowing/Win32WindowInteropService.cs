@@ -45,6 +45,30 @@ public sealed class Win32WindowInteropService : IWindowInteropService, IDisposab
         EnsureTopmost(hwnd);
     }
 
+    public void ConfigureStandardWindowTheme(nint hwnd, bool isDarkTheme)
+    {
+        if (hwnd == nint.Zero)
+        {
+            return;
+        }
+
+        var useDark = isDarkTheme ? 1 : 0;
+        var hr = NativeMethods.DwmSetWindowAttribute(
+            hwnd,
+            NativeMethods.DWMWA_USE_IMMUTABLE_DARK_MODE,
+            ref useDark,
+            sizeof(int));
+
+        if (hr != 0)
+        {
+            _ = NativeMethods.DwmSetWindowAttribute(
+                hwnd,
+                NativeMethods.DWMWA_USE_IMMUTABLE_DARK_MODE_BEFORE_20H1,
+                ref useDark,
+                sizeof(int));
+        }
+    }
+
     public void SetAllowActivation(nint hwnd, bool allowActivation)
     {
         _allowActivation = allowActivation;

@@ -8,6 +8,7 @@ namespace Island.Core.Interfaces;
 public interface IWindowInteropService
 {
     void ConfigureAsIslandWindow(nint hwnd);
+    void ConfigureStandardWindowTheme(nint hwnd, bool isDarkTheme);
     void SetAllowActivation(nint hwnd, bool allowActivation);
     void BringToForegroundForMenu(nint hwnd);
     void PositionWindow(nint hwnd, IslandWindowPlacement placement);

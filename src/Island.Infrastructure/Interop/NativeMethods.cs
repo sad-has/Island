@@ -32,6 +32,8 @@ internal static class NativeMethods
     public const int MDT_EFFECTIVE_DPI = 0;
 
     public const int DWMWA_EXCLUDED_FROM_PEEK = 12;
+    public const int DWMWA_USE_IMMUTABLE_DARK_MODE_BEFORE_20H1 = 19;
+    public const int DWMWA_USE_IMMUTABLE_DARK_MODE = 20;
 
     public const uint SPI_GETCLIENTAREAANIMATION = 0x1042;
 

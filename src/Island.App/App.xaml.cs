@@ -1,5 +1,6 @@
 using System.Windows;
 using System.Windows.Threading;
+using Island.App.Services;
 using Island.Core.Interfaces;
 using Island.Core.Modules;
 using Island.Core.Services;
@@ -52,7 +53,11 @@ public partial class App : Application
             var loadedSettings = await settingsService.LoadAsync();
 
             var themeService = _serviceProvider.GetRequiredService<IThemeService>();
-            themeService.ApplyTheme(loadedSettings.Theme, loadedSettings.AccentColorHex, loadedSettings.BackgroundOpacity);
+            themeService.ApplyTheme(
+                loadedSettings.Theme,
+                loadedSettings.AccentColorHex,
+                loadedSettings.BackgroundOpacity,
+                loadedSettings.FontScale);
 
             var moduleRegistry = _serviceProvider.GetRequiredService<IModuleRegistry>();
             await moduleRegistry.InitializeEnabledModulesAsync(_serviceProvider, loadedSettings.EnabledModuleIds);
@@ -60,6 +65,17 @@ public partial class App : Application
             _mainWindow = _serviceProvider.GetRequiredService<IslandWindow>();
             MainWindow = _mainWindow;
             _mainWindow.Show();
+
+            var windowCoordinator = _serviceProvider.GetRequiredService<IAppWindowCoordinator>();
+            var skipOnboarding = e.Args.Contains("--skip-onboarding", StringComparer.OrdinalIgnoreCase);
+            if (!loadedSettings.HasCompletedOnboarding && !skipOnboarding)
+            {
+                windowCoordinator.ShowOnboarding();
+            }
+            else if (e.Args.Contains("--open-settings", StringComparer.OrdinalIgnoreCase))
+            {
+                windowCoordinator.ShowSettings("appearance");
+            }
 
             _logger.LogInformation("ISLAND started cleanly.");
         }
@@ -137,10 +153,17 @@ public partial class App : Application
         services.AddSingleton<IWindowInteropService, Win32WindowInteropService>();
         services.AddSingleton<ITrayIconService, Win32TrayIconService>();
 
-        // Themes & UI
+        // Themes & Window Coordination
         services.AddSingleton<IThemeService, ThemeService>();
+        services.AddSingleton<IAppWindowCoordinator, AppWindowCoordinator>();
+
+        // Shell & Secondary Windows
         services.AddSingleton<IslandShellViewModel>();
         services.AddSingleton<IslandWindow>();
+        services.AddTransient<SettingsViewModel>();
+        services.AddTransient<SettingsWindow>();
+        services.AddTransient<OnboardingViewModel>();
+        services.AddTransient<OnboardingWindow>();
     }
 
     private void OnDispatcherUnhandledException(object sender, DispatcherUnhandledExceptionEventArgs e)

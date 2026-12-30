@@ -1,3 +1,4 @@
+using System.Collections.ObjectModel;
 using System.Globalization;
 using System.Windows;
 using System.Windows.Threading;
@@ -12,6 +13,17 @@ using Microsoft.Extensions.Logging;
 namespace Island.UI.ViewModels;
 
 /// <summary>
+/// Presentation summary for a registered module displayed inside the Modules navigation tab.
+/// </summary>
+public sealed record ModuleCardItem(
+    string Id,
+    string DisplayName,
+    string Description,
+    string Version,
+    ModuleLifecycleState State,
+    string? ErrorMessage);
+
+/// <summary>
 /// Primary ViewModel for the floating Dynamic Island shell across Collapsed, CompactActivity, and Expanded states.
 /// </summary>
 public sealed partial class IslandShellViewModel : ObservableObject, IDisposable
@@ -22,6 +34,8 @@ public sealed partial class IslandShellViewModel : ObservableObject, IDisposable
     private readonly IIslandStateCoordinator _stateCoordinator;
     private readonly IActivityCoordinator _activityCoordinator;
     private readonly IModuleRegistry _moduleRegistry;
+    private readonly IAppWindowCoordinator _windowCoordinator;
+    private readonly IServiceProvider _serviceProvider;
     private readonly ILogger<IslandShellViewModel> _logger;
     private readonly DispatcherTimer _clockTimer;
 
@@ -64,6 +78,9 @@ public sealed partial class IslandShellViewModel : ObservableObject, IDisposable
     private HorizontalAlignment _islandHorizontalAlignment = HorizontalAlignment.Center;
 
     [ObservableProperty]
+    private WidgetDensity _widgetDensity = WidgetDensity.Comfortable;
+
+    [ObservableProperty]
     private string _activeMonitorSummary = string.Empty;
 
     [ObservableProperty]
@@ -73,7 +90,22 @@ public sealed partial class IslandShellViewModel : ObservableObject, IDisposable
     private bool _hasMultipleMonitors;
 
     [ObservableProperty]
-    private string _moduleStatusText = "Foundation Shell • Ready for modules";
+    private string _moduleStatusText = "No feature modules enabled yet";
+
+    [ObservableProperty]
+    private bool _hasRegisteredModules;
+
+    [ObservableProperty]
+    private bool _hasModuleError;
+
+    [ObservableProperty]
+    private string _moduleErrorMessage = string.Empty;
+
+    [ObservableProperty]
+    private string? _lastOperationalError;
+
+    [ObservableProperty]
+    private bool _hasOperationalError;
 
     [ObservableProperty]
     private bool _hasActivity;
@@ -85,19 +117,30 @@ public sealed partial class IslandShellViewModel : ObservableObject, IDisposable
     private string _activitySubtitle = string.Empty;
 
     [ObservableProperty]
+    private string _selectedTabId = "overview";
+
+    [ObservableProperty]
+    private bool _isOverviewTabSelected = true;
+
+    [ObservableProperty]
+    private bool _isModulesTabSelected;
+
+    [ObservableProperty]
     private double _collapsedWidth = 216;
 
     [ObservableProperty]
     private double _collapsedHeight = 36;
 
     [ObservableProperty]
-    private double _expandedWidth = 432;
+    private double _expandedWidth = 448;
 
     [ObservableProperty]
-    private double _expandedHeight = 196;
+    private double _expandedHeight = 268;
 
     [ObservableProperty]
     private double _expandedCornerRadius = 24;
+
+    public ObservableCollection<ModuleCardItem> Modules { get; } = [];
 
     public double CollapsedCornerRadius => CollapsedHeight / 2.0;
 
@@ -113,6 +156,8 @@ public sealed partial class IslandShellViewModel : ObservableObject, IDisposable
         IIslandStateCoordinator stateCoordinator,
         IActivityCoordinator activityCoordinator,
         IModuleRegistry moduleRegistry,
+        IAppWindowCoordinator windowCoordinator,
+        IServiceProvider serviceProvider,
         ILogger<IslandShellViewModel> logger)
     {
         _settingsService = settingsService;
@@ -121,6 +166,8 @@ public sealed partial class IslandShellViewModel : ObservableObject, IDisposable
         _stateCoordinator = stateCoordinator;
         _activityCoordinator = activityCoordinator;
         _moduleRegistry = moduleRegistry;
+        _windowCoordinator = windowCoordinator;
+        _serviceProvider = serviceProvider;
         _logger = logger;
 
         _clockTimer = new DispatcherTimer(DispatcherPriority.Background);
@@ -150,6 +197,37 @@ public sealed partial class IslandShellViewModel : ObservableObject, IDisposable
     public void CollapseFromTimeout() => _stateCoordinator.Collapse(force: false);
 
     [RelayCommand]
+    private void SelectTab(string? tabId)
+    {
+        var normalized = string.IsNullOrWhiteSpace(tabId) ? "overview" : tabId;
+        SelectedTabId = normalized;
+        IsOverviewTabSelected = string.Equals(normalized, "overview", StringComparison.OrdinalIgnoreCase);
+        IsModulesTabSelected = string.Equals(normalized, "modules", StringComparison.OrdinalIgnoreCase);
+    }
+
+    partial void OnIsOverviewTabSelectedChanged(bool value)
+    {
+        if (value && SelectedTabId != "overview")
+        {
+            SelectTab("overview");
+        }
+    }
+
+    partial void OnIsModulesTabSelectedChanged(bool value)
+    {
+        if (value && SelectedTabId != "modules")
+        {
+            SelectTab("modules");
+        }
+    }
+
+    public void CycleNavigationTab(int direction)
+    {
+        var next = IsOverviewTabSelected ? "modules" : "overview";
+        SelectTab(next);
+    }
+
+    [RelayCommand]
     private void ToggleExpand() => _stateCoordinator.ToggleExpanded();
 
     [RelayCommand]
@@ -160,6 +238,34 @@ public sealed partial class IslandShellViewModel : ObservableObject, IDisposable
 
     [RelayCommand]
     private void TogglePin() => _stateCoordinator.IsPinned = !_stateCoordinator.IsPinned;
+
+    [RelayCommand]
+    private void OpenSettings(string? section = null)
+    {
+        _stateCoordinator.Collapse(force: true);
+        _windowCoordinator.ShowSettings(section);
+    }
+
+    [RelayCommand]
+    private void OpenOnboarding()
+    {
+        _stateCoordinator.Collapse(force: true);
+        _windowCoordinator.ShowOnboarding();
+    }
+
+    [RelayCommand]
+    private async Task RetryModulesAsync()
+    {
+        await _moduleRegistry.InitializeEnabledModulesAsync(_serviceProvider, _settingsService.Current.EnabledModuleIds);
+        RefreshModuleStatus();
+    }
+
+    [RelayCommand]
+    private void DismissOperationalError()
+    {
+        LastOperationalError = null;
+        HasOperationalError = false;
+    }
 
     [RelayCommand]
     private async Task ToggleHoverExpandAsync()
@@ -225,10 +331,13 @@ public sealed partial class IslandShellViewModel : ObservableObject, IDisposable
         try
         {
             await _settingsService.SaveAsync(updated);
+            DismissOperationalError();
         }
         catch (Exception ex)
         {
             _logger.LogError(ex, "Failed to persist updated settings.");
+            LastOperationalError = $"Could not save settings: {ex.Message}";
+            HasOperationalError = true;
         }
     }
 
@@ -239,6 +348,7 @@ public sealed partial class IslandShellViewModel : ObservableObject, IDisposable
         ExpandedWidth = settings.ExpandedWidth;
         ExpandedHeight = settings.ExpandedHeight;
         ExpandedCornerRadius = settings.ExpandedCornerRadius;
+        WidgetDensity = settings.WidgetDensity;
         OnPropertyChanged(nameof(CollapsedCornerRadius));
 
         IsHoverExpandEnabled = settings.ExpandOnHover;
@@ -256,7 +366,7 @@ public sealed partial class IslandShellViewModel : ObservableObject, IDisposable
             _ => HorizontalAlignment.Center
         };
 
-        _themeService.ApplyTheme(settings.Theme, settings.AccentColorHex, settings.BackgroundOpacity);
+        _themeService.ApplyTheme(settings.Theme, settings.AccentColorHex, settings.BackgroundOpacity, settings.FontScale);
         IsDarkTheme = _themeService.CurrentTheme == IslandThemeMode.Dark;
     }
 
@@ -286,9 +396,28 @@ public sealed partial class IslandShellViewModel : ObservableObject, IDisposable
     private void RefreshModuleStatus()
     {
         var entries = _moduleRegistry.Entries;
+        Modules.Clear();
+        foreach (var entry in entries)
+        {
+            Modules.Add(new ModuleCardItem(
+                entry.Descriptor.Id,
+                entry.Descriptor.DisplayName,
+                entry.Descriptor.Description,
+                entry.Descriptor.Version,
+                entry.State,
+                entry.LastError?.Message));
+        }
+
+        HasRegisteredModules = entries.Count > 0;
+        var faulted = entries.FirstOrDefault(e => e.State == ModuleLifecycleState.Faulted);
+        HasModuleError = faulted is not null;
+        ModuleErrorMessage = faulted is not null
+            ? $"{faulted.Descriptor.DisplayName}: {faulted.LastError?.Message ?? "Initialization failed."}"
+            : string.Empty;
+
         if (entries.Count == 0)
         {
-            ModuleStatusText = "Foundation Shell • Ready for modules";
+            ModuleStatusText = "No feature modules enabled yet";
             return;
         }
 

@@ -23,6 +23,9 @@ public sealed class JsonSettingsServiceTests : IDisposable
         initial.Theme = IslandThemeMode.Light;
         initial.ExpandOnHover = false;
         initial.PositionMode = IslandPositionMode.TopRight;
+        initial.WidgetDensity = WidgetDensity.Spacious;
+        initial.FontScale = 1.15;
+        initial.HasCompletedOnboarding = true;
         await service.SaveAsync(initial);
 
         using var reloadedService = new JsonSettingsService(NullLogger<JsonSettingsService>.Instance, _tempDir);
@@ -30,11 +33,16 @@ public sealed class JsonSettingsServiceTests : IDisposable
         Assert.Equal(IslandThemeMode.Light, reloaded.Theme);
         Assert.False(reloaded.ExpandOnHover);
         Assert.Equal(IslandPositionMode.TopRight, reloaded.PositionMode);
+        Assert.Equal(WidgetDensity.Spacious, reloaded.WidgetDensity);
+        Assert.Equal(1.15, reloaded.FontScale, precision: 2);
+        Assert.True(reloaded.HasCompletedOnboarding);
 
         var reset = await reloadedService.ResetToDefaultsAsync();
         Assert.Equal(IslandThemeMode.Dark, reset.Theme);
         Assert.True(reset.ExpandOnHover);
         Assert.Equal(IslandPositionMode.TopCenter, reset.PositionMode);
+        Assert.Equal(WidgetDensity.Comfortable, reset.WidgetDensity);
+        Assert.Equal(1.0, reset.FontScale, precision: 2);
     }
 
     [Fact]

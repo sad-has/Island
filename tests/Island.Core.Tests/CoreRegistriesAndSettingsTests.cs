@@ -67,7 +67,8 @@ public sealed class CoreRegistriesAndSettingsTests
             ExpandedWidth = 9999,
             AccentColorHex = "invalid",
             HoverExpandDelayMs = -50,
-            AutoCollapseDelayMs = 10
+            AutoCollapseDelayMs = 10,
+            FontScale = 3.5
         };
 
         settings.Normalize();
@@ -78,6 +79,19 @@ public sealed class CoreRegistriesAndSettingsTests
         Assert.Equal("#5B8DEF", settings.AccentColorHex);
         Assert.Equal(0, settings.HoverExpandDelayMs);
         Assert.Equal(300, settings.AutoCollapseDelayMs);
+        Assert.Equal(IslandSettings.MaxFontScale, settings.FontScale);
+    }
+
+    [Fact]
+    public void ThemePresets_ProvideValidHexColors()
+    {
+        Assert.NotEmpty(ThemePresets.Accents);
+        Assert.All(ThemePresets.Accents, preset =>
+        {
+            Assert.False(string.IsNullOrWhiteSpace(preset.Name));
+            Assert.StartsWith("#", preset.Hex);
+            Assert.Equal(7, preset.Hex.Length);
+        });
     }
 
     private sealed class StubModule(

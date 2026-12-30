@@ -1,0 +1,252 @@
+<Window x:Class="Island.UI.Views.OnboardingWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:controls="clr-namespace:Island.UI.Controls"
+        xmlns:converters="clr-namespace:Island.UI.Converters"
+        xmlns:enums="clr-namespace:Island.Core.Enums;assembly=Island.Core"
+        Title="Welcome to ISLAND"
+        Width="520"
+        Height="440"
+        ResizeMode="NoResize"
+        WindowStartupLocation="CenterScreen"
+        Background="{DynamicResource IslandWindowBackgroundBrush}"
+        Foreground="{DynamicResource IslandTextPrimaryBrush}"
+        UseLayoutRounding="True"
+        SnapsToDevicePixels="True">
+
+  <Window.Resources>
+    <ResourceDictionary>
+      <ResourceDictionary.MergedDictionaries>
+        <ResourceDictionary Source="pack://application:,,,/Island.UI;component/Styles/IslandControls.xaml" />
+      </ResourceDictionary.MergedDictionaries>
+      <converters:BoolToVisibilityConverter x:Key="BoolToVis" />
+      <converters:BoolToVisibilityConverter x:Key="InverseBoolToVis" Invert="True" />
+      <converters:HexColorToBrushConverter x:Key="HexToBrush" />
+    </ResourceDictionary>
+  </Window.Resources>
+
+  <Grid Margin="26,22">
+    <Grid.RowDefinitions>
+      <RowDefinition Height="Auto" />
+      <RowDefinition Height="*" />
+      <RowDefinition Height="Auto" />
+    </Grid.RowDefinitions>
+
+    <!-- Header & Step Dots -->
+    <Grid Grid.Row="0" Margin="0,0,0,18">
+      <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+        <Ellipse Width="8" Height="8" Margin="0,0,8,0" Fill="{DynamicResource IslandAccentBrush}" />
+        <TextBlock Text="ISLAND"
+                   FontFamily="{DynamicResource IslandDisplayFontFamily}"
+                   FontSize="{DynamicResource IslandFontSizeTitle}"
+                   FontWeight="Bold" />
+      </StackPanel>
+
+      <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+        <Ellipse Width="7" Height="7" Margin="0,0,6,0">
+          <Ellipse.Style>
+            <Style TargetType="Ellipse">
+              <Setter Property="Fill" Value="{DynamicResource IslandBorderHoverBrush}" />
+              <Style.Triggers>
+                <DataTrigger Binding="{Binding IsStep0}" Value="True">
+                  <Setter Property="Fill" Value="{DynamicResource IslandAccentBrush}" />
+                </DataTrigger>
+              </Style.Triggers>
+            </Style>
+          </Ellipse.Style>
+        </Ellipse>
+        <Ellipse Width="7" Height="7" Margin="0,0,6,0">
+          <Ellipse.Style>
+            <Style TargetType="Ellipse">
+              <Setter Property="Fill" Value="{DynamicResource IslandBorderHoverBrush}" />
+              <Style.Triggers>
+                <DataTrigger Binding="{Binding IsStep1}" Value="True">
+                  <Setter Property="Fill" Value="{DynamicResource IslandAccentBrush}" />
+                </DataTrigger>
+              </Style.Triggers>
+            </Style>
+          </Ellipse.Style>
+        </Ellipse>
+        <Ellipse Width="7" Height="7">
+          <Ellipse.Style>
+            <Style TargetType="Ellipse">
+              <Setter Property="Fill" Value="{DynamicResource IslandBorderHoverBrush}" />
+              <Style.Triggers>
+                <DataTrigger Binding="{Binding IsStep2}" Value="True">
+                  <Setter Property="Fill" Value="{DynamicResource IslandAccentBrush}" />
+                </DataTrigger>
+              </Style.Triggers>
+            </Style>
+          </Ellipse.Style>
+        </Ellipse>
+      </StackPanel>
+    </Grid>
+
+    <!-- Step Content -->
+    <Grid Grid.Row="1">
+      <!-- STEP 0: WELCOME -->
+      <StackPanel Visibility="{Binding IsStep0, Converter={StaticResource BoolToVis}}">
+        <TextBlock Text="A smarter space on your desktop."
+                   FontFamily="{DynamicResource IslandDisplayFontFamily}"
+                   FontSize="{DynamicResource IslandFontSizeMetric}"
+                   FontWeight="SemiBold"
+                   TextWrapping="Wrap" />
+        <TextBlock Text="ISLAND lives unobtrusively at the top of your screen, expanding only when you interact with it — without stealing focus from your work or games."
+                   Margin="0,8,0,18"
+                   TextWrapping="Wrap"
+                   FontSize="{DynamicResource IslandFontSizeBody}"
+                   Foreground="{DynamicResource IslandTextSecondaryBrush}" />
+
+        <controls:WidgetCard Title="Built for Native Windows Performance">
+          <StackPanel>
+            <TextBlock Text="• Zero-focus-stealing overlay across single and multi-monitor DPI setups" FontSize="{DynamicResource IslandFontSizeSmall}" Foreground="{DynamicResource IslandTextSecondaryBrush}" Margin="0,0,0,6" />
+            <TextBlock Text="• Event-driven wakeups with minimal idle footprint" FontSize="{DynamicResource IslandFontSizeSmall}" Foreground="{DynamicResource IslandTextSecondaryBrush}" Margin="0,0,0,6" />
+            <TextBlock Text="• Local-only settings persistence with privacy-conscious defaults" FontSize="{DynamicResource IslandFontSizeSmall}" Foreground="{DynamicResource IslandTextSecondaryBrush}" />
+          </StackPanel>
+        </controls:WidgetCard>
+      </StackPanel>
+
+      <!-- STEP 1: QUICK STYLE -->
+      <StackPanel Visibility="{Binding IsStep1, Converter={StaticResource BoolToVis}}">
+        <TextBlock Text="Choose your look"
+                   FontFamily="{DynamicResource IslandDisplayFontFamily}"
+                   FontSize="{DynamicResource IslandFontSizeMetric}"
+                   FontWeight="SemiBold" />
+        <TextBlock Text="Every change updates the floating pill at the top of your screen live."
+                   Margin="0,6,0,16"
+                   FontSize="{DynamicResource IslandFontSizeBody}"
+                   Foreground="{DynamicResource IslandTextSecondaryBrush}" />
+
+        <controls:WidgetCard Title="Quick Personalization">
+          <StackPanel>
+            <TextBlock Text="Theme" FontSize="{DynamicResource IslandFontSizeSmall}" FontWeight="Medium" Margin="0,0,0,8" />
+            <StackPanel Orientation="Horizontal" Margin="0,0,0,14">
+              <Button Style="{StaticResource IslandChipButtonStyle}"
+                      Margin="0,0,8,0"
+                      Command="{Binding SelectThemeCommand}"
+                      CommandParameter="{x:Static enums:IslandThemeMode.Dark}"
+                      Content="Dark Graphite" />
+              <Button Style="{StaticResource IslandChipButtonStyle}"
+                      Margin="0,0,8,0"
+                      Command="{Binding SelectThemeCommand}"
+                      CommandParameter="{x:Static enums:IslandThemeMode.Light}"
+                      Content="Matte Light" />
+              <Button Style="{StaticResource IslandChipButtonStyle}"
+                      Command="{Binding SelectThemeCommand}"
+                      CommandParameter="{x:Static enums:IslandThemeMode.System}"
+                      Content="Follow Windows" />
+            </StackPanel>
+
+            <TextBlock Text="Accent Color" FontSize="{DynamicResource IslandFontSizeSmall}" FontWeight="Medium" Margin="0,0,0,8" />
+            <ItemsControl ItemsSource="{Binding AccentPresets}" Margin="0,0,0,14">
+              <ItemsControl.ItemsPanel>
+                <ItemsPanelTemplate>
+                  <StackPanel Orientation="Horizontal" />
+                </ItemsPanelTemplate>
+              </ItemsControl.ItemsPanel>
+              <ItemsControl.ItemTemplate>
+                <DataTemplate>
+                  <Button Width="26"
+                          Height="26"
+                          Margin="0,0,8,0"
+                          Cursor="Hand"
+                          ToolTip="{Binding Name}"
+                          Command="{Binding DataContext.SelectAccentCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                          CommandParameter="{Binding Hex}">
+                    <Button.Template>
+                      <ControlTemplate TargetType="Button">
+                        <Border Width="26"
+                                Height="26"
+                                CornerRadius="13"
+                                Background="{Binding Hex, Converter={StaticResource HexToBrush}}"
+                                BorderBrush="{DynamicResource IslandBorderHoverBrush}"
+                                BorderThickness="1.5" />
+                      </ControlTemplate>
+                    </Button.Template>
+                  </Button>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+
+            <Grid>
+              <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+              </Grid.ColumnDefinitions>
+              <TextBlock VerticalAlignment="Center" Text="Expand automatically on hover" FontSize="{DynamicResource IslandFontSizeSmall}" />
+              <ToggleButton Grid.Column="1"
+                            Style="{StaticResource IslandSwitchToggleStyle}"
+                            IsChecked="{Binding ExpandOnHover}" />
+            </Grid>
+          </StackPanel>
+        </controls:WidgetCard>
+      </StackPanel>
+
+      <!-- STEP 2: READY -->
+      <StackPanel Visibility="{Binding IsStep2, Converter={StaticResource BoolToVis}}">
+        <TextBlock Text="You're all set"
+                   FontFamily="{DynamicResource IslandDisplayFontFamily}"
+                   FontSize="{DynamicResource IslandFontSizeMetric}"
+                   FontWeight="SemiBold" />
+        <TextBlock Text="Try interacting with your floating pill right now, or jump straight into Customization Studio."
+                   Margin="0,6,0,16"
+                   TextWrapping="Wrap"
+                   FontSize="{DynamicResource IslandFontSizeBody}"
+                   Foreground="{DynamicResource IslandTextSecondaryBrush}" />
+
+        <controls:WidgetCard Title="Quick Tips" Margin="0,0,0,14">
+          <StackPanel>
+            <TextBlock Text="1. Hover or click the top pill to expand controls." FontSize="{DynamicResource IslandFontSizeSmall}" Foreground="{DynamicResource IslandTextSecondaryBrush}" Margin="0,0,0,6" />
+            <TextBlock Text="2. Click the Pin icon to lock the panel open." FontSize="{DynamicResource IslandFontSizeSmall}" Foreground="{DynamicResource IslandTextSecondaryBrush}" Margin="0,0,0,6" />
+            <TextBlock Text="3. Right-click the ISLAND system tray icon anytime for quick options." FontSize="{DynamicResource IslandFontSizeSmall}" Foreground="{DynamicResource IslandTextSecondaryBrush}" />
+          </StackPanel>
+        </controls:WidgetCard>
+
+        <Button Style="{StaticResource IslandChipButtonStyle}"
+                HorizontalAlignment="Left"
+                Command="{Binding PreviewIslandCommand}"
+                Content="Test Expand / Collapse Live" />
+      </StackPanel>
+    </Grid>
+
+    <!-- Footer Navigation -->
+    <Grid Grid.Row="2" Margin="0,16,0,0">
+      <Grid.ColumnDefinitions>
+        <ColumnDefinition Width="Auto" />
+        <ColumnDefinition Width="*" />
+        <ColumnDefinition Width="Auto" />
+      </Grid.ColumnDefinitions>
+
+      <Button Grid.Column="0"
+              Style="{StaticResource IslandChipButtonStyle}"
+              Height="34"
+              Command="{Binding CompleteAndFinishCommand}"
+              Content="Skip" />
+
+      <StackPanel Grid.Column="2" Orientation="Horizontal">
+        <Button Style="{StaticResource IslandChipButtonStyle}"
+                Height="34"
+                Margin="0,0,8,0"
+                Visibility="{Binding IsStep0, Converter={StaticResource InverseBoolToVis}}"
+                Command="{Binding PreviousStepCommand}"
+                Content="Back" />
+
+        <Button Style="{StaticResource IslandPrimaryButtonStyle}"
+                Visibility="{Binding IsStep2, Converter={StaticResource BoolToVis}}"
+                Margin="0,0,8,0"
+                Command="{Binding CompleteAndOpenStudioCommand}"
+                Content="Open Studio" />
+
+        <Button Style="{StaticResource IslandPrimaryButtonStyle}"
+                Visibility="{Binding IsStep2, Converter={StaticResource InverseBoolToVis}}"
+                Command="{Binding NextStepCommand}"
+                Content="Continue" />
+
+        <Button Style="{StaticResource IslandPrimaryButtonStyle}"
+                Visibility="{Binding IsStep2, Converter={StaticResource BoolToVis}}"
+                Command="{Binding CompleteAndFinishCommand}"
+                Content="Get Started" />
+      </StackPanel>
+    </Grid>
+  </Grid>
+</Window>

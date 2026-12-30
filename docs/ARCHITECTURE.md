@@ -37,11 +37,12 @@ Island.App (Composition Root, Startup, Lifetime, Tray Wiring)
 
 4. **`Island.UI`** (`net10.0-windows`, `UseWPF=true`)
    - `IslandWindow`: Transparent, non-activating, top-centered floating host window using a static outer surface bounds envelope so expansion/collapse animations run purely inside WPF's visual tree without per-frame Win32 `SetWindowPos` jitter.
-   - `IslandShellViewModel`: `CommunityToolkit.Mvvm` ViewModel managing collapsed, expanded, and focus/activity states, hover dwell delay, auto-collapse delay, pin state, display switching, and minute-aligned clock updates.
-   - Custom `CornerRadiusAnimation` for smooth capsule-to-card morphing while respecting OS reduced-motion preferences.
+   - `SettingsWindow` & `OnboardingWindow`: Dedicated Customization Studio (Appearance, Layout & Display, Behavior, Modules, About & Credits) and 3-step first-launch welcome flow with native Win32 dark/light titlebar theming.
+   - Reusable Controls (`WidgetCard`, `EmptyStateView`, `ErrorStateView`) and shared design system styles in `Styles/IslandControls.xaml`.
+   - `IslandShellViewModel`, `SettingsViewModel`, `OnboardingViewModel`: `CommunityToolkit.Mvvm` ViewModels with debounced settings persistence, minute-aligned clock updates, and strict OS/window separation via `IAppWindowCoordinator`.
 
 5. **`Island.App`** (`net10.0-windows`, `UseWPF=true`)
-   - Single-instance mutex guard, unhandled exception recovery, `Microsoft.Extensions.DependencyInjection` container wiring, and graceful shutdown disposal.
+   - Single-instance mutex guard, `AppWindowCoordinator` secondary window management, unhandled exception recovery, `Microsoft.Extensions.DependencyInjection` container wiring, and graceful shutdown disposal.
 
 6. **`src/Island.Modules/`** (Phase 3+)
    - Independent pluggable modules (`Clipboard`, `Weather`, `SystemMonitor`, `QuickActions`, `Notifications`) implementing `IIslandModule` and registering via `IModuleRegistry`.

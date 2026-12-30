@@ -1,15 +1,17 @@
+using System.Text.RegularExpressions;
 using System.Windows;
 using System.Windows.Media;
 using Island.Core.Enums;
 using Island.Core.Interfaces;
+using Island.Core.Models;
 using Microsoft.Win32;
 
 namespace Island.Themes;
 
 /// <summary>
-/// Manages dynamic WPF ResourceDictionary switching and accent/opacity customization.
+/// Manages dynamic WPF ResourceDictionary switching, font scaling, and accent/opacity customization.
 /// </summary>
-public sealed class ThemeService : IThemeService
+public sealed partial class ThemeService : IThemeService
 {
     private const string DesignTokensUri = "pack://application:,,,/Island.Themes;component/Tokens/DesignTokens.xaml";
     private const string DarkThemeUri = "pack://application:,,,/Island.Themes;component/Themes/DarkTheme.xaml";
@@ -20,7 +22,11 @@ public sealed class ThemeService : IThemeService
 
     public IslandThemeMode CurrentTheme { get; private set; } = IslandThemeMode.Dark;
 
-    public void ApplyTheme(IslandThemeMode theme, string accentColorHex, double backgroundOpacity)
+    public void ApplyTheme(
+        IslandThemeMode theme,
+        string accentColorHex,
+        double backgroundOpacity,
+        double fontScale = 1.0)
     {
         var app = Application.Current;
         if (app is null)
@@ -52,7 +58,14 @@ public sealed class ThemeService : IThemeService
 
         ApplyOpacityOverride(app.Resources, nextPalette, backgroundOpacity);
         ApplyAccentOverride(app.Resources, accentColorHex);
+        ApplyFontScaleOverride(app.Resources, fontScale);
     }
+
+    public bool IsValidHexColor(string? hex) =>
+        !string.IsNullOrWhiteSpace(hex) && HexColorRegex().IsMatch(hex.Trim());
+
+    [GeneratedRegex("^#(?:[0-9A-Fa-f]{6}|[0-9A-Fa-f]{8})$")]
+    private static partial Regex HexColorRegex();
 
     private static IslandThemeMode ResolveTheme(IslandThemeMode requested)
     {
@@ -79,7 +92,7 @@ public sealed class ThemeService : IThemeService
 
     private static void ApplyOpacityOverride(ResourceDictionary appResources, ResourceDictionary palette, double opacity)
     {
-        var clampedOpacity = Math.Clamp(opacity, 0.45, 1.0);
+        var clampedOpacity = Math.Clamp(opacity, IslandSettings.MinOpacity, IslandSettings.MaxOpacity);
         var alpha = (byte)Math.Round(clampedOpacity * 255);
 
         if (palette["IslandSurfaceBaseColor"] is Color baseColor)
@@ -107,7 +120,7 @@ public sealed class ThemeService : IThemeService
 
         try
         {
-            if (ColorConverter.ConvertFromString(accentColorHex) is Color accent)
+            if (ColorConverter.ConvertFromString(accentColorHex.Trim()) is Color accent)
             {
                 var solid = new SolidColorBrush(accent);
                 solid.Freeze();
@@ -122,5 +135,16 @@ public sealed class ThemeService : IThemeService
         {
             // Ignore malformed custom color strings and keep theme default accent.
         }
+    }
+
+    private static void ApplyFontScaleOverride(ResourceDictionary appResources, double fontScale)
+    {
+        var clamped = Math.Clamp(fontScale, IslandSettings.MinFontScale, IslandSettings.MaxFontScale);
+        appResources["IslandFontSizeMicro"] = Math.Round(11.0 * clamped, 1);
+        appResources["IslandFontSizeSmall"] = Math.Round(12.0 * clamped, 1);
+        appResources["IslandFontSizeBody"] = Math.Round(13.0 * clamped, 1);
+        appResources["IslandFontSizeTitle"] = Math.Round(15.0 * clamped, 1);
+        appResources["IslandFontSizeHeading"] = Math.Round(18.0 * clamped, 1);
+        appResources["IslandFontSizeMetric"] = Math.Round(22.0 * clamped, 1);
     }
 }
