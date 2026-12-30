@@ -102,23 +102,27 @@
 
             <!-- Apple Notch Top Inner Frost Rim (when docked flush at Y=0) -->
             <Path VerticalAlignment="Top"
-                  Height="6"
+                  Height="10"
                   Stretch="Fill"
-                  Opacity="0.88"
+                  Opacity="0.92"
                   Visibility="{Binding IsNotchWinterSnow, Converter={StaticResource BoolToVis}}"
-                  Data="M 0,0 H 400 V 3 C 380,6 355,2 330,4 C 300,7 272,2 242,4 C 210,7 178,2 146,5 C 115,2 82,6 52,3 C 28,2 12,5 0,2 Z">
+                  Data="M 0,0 H 400 V 4 C 380,8 355,3 330,6 C 300,10 272,3 242,6 C 210,10 178,3 146,7 C 115,3 82,8 52,4 C 28,2 12,6 0,3 Z">
               <Path.Fill>
                 <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
                   <GradientStop Color="#FFF5FAFF" Offset="0" />
-                  <GradientStop Color="#55C9E0FA" Offset="1" />
+                  <GradientStop Color="#BBD6E9FF" Offset="0.45" />
+                  <GradientStop Color="#00C9E0FA" Offset="1" />
                 </LinearGradientBrush>
               </Path.Fill>
             </Path>
 
-            <!-- Frosted Ice Crystals in Left & Right Corners (Expanded Snowfall Look) -->
-            <Grid>
-              <Grid.Style>
-                <Style TargetType="Grid">
+            <!-- Procedural Dendritic Frost Ferns & Ice-Grain Mist (Expanded Winter Look) -->
+            <Image x:Name="FrostCornerImage"
+                   Stretch="Fill"
+                   RenderOptions.BitmapScalingMode="HighQuality"
+                   IsHitTestVisible="False">
+              <Image.Style>
+                <Style TargetType="Image">
                   <Setter Property="Visibility" Value="Collapsed" />
                   <Style.Triggers>
                     <MultiDataTrigger>
@@ -130,61 +134,8 @@
                     </MultiDataTrigger>
                   </Style.Triggers>
                 </Style>
-              </Grid.Style>
-
-              <!-- Left Corner Ice Mist & Frost Fractures -->
-              <Border Width="110"
-                      HorizontalAlignment="Left"
-                      VerticalAlignment="Stretch">
-                <Border.Background>
-                  <RadialGradientBrush Center="0,1" GradientOrigin="0,1" RadiusX="1.0" RadiusY="0.75">
-                    <GradientStop Color="#38E2EEFF" Offset="0" />
-                    <GradientStop Color="#12C4DCF8" Offset="0.45" />
-                    <GradientStop Color="#00E2EEFF" Offset="1" />
-                  </RadialGradientBrush>
-                </Border.Background>
-              </Border>
-              <Path HorizontalAlignment="Left"
-                    VerticalAlignment="Bottom"
-                    Margin="2,0,0,2"
-                    Opacity="0.42"
-                    Data="M 0,68 L 18,44 L 34,54 M 18,44 L 24,22 L 10,8 M 24,22 L 48,14 M 0,36 L 14,32 M 6,68 L 44,58 L 62,68 M 34,54 L 54,40"
-                    Stroke="#FFEAF3FF"
-                    StrokeThickness="0.85"
-                    StrokeStartLineCap="Round"
-                    StrokeEndLineCap="Round" />
-
-              <!-- Right Corner Ice Mist & Frost Fractures (matching reference screenshot) -->
-              <Border Width="125"
-                      HorizontalAlignment="Right"
-                      VerticalAlignment="Stretch">
-                <Border.Background>
-                  <RadialGradientBrush Center="1,0.5" GradientOrigin="1,0.4" RadiusX="1.0" RadiusY="0.85">
-                    <GradientStop Color="#40E4F0FF" Offset="0" />
-                    <GradientStop Color="#16C4DCF8" Offset="0.48" />
-                    <GradientStop Color="#00E4F0FF" Offset="1" />
-                  </RadialGradientBrush>
-                </Border.Background>
-              </Border>
-              <Path HorizontalAlignment="Right"
-                    VerticalAlignment="Top"
-                    Margin="0,2,2,0"
-                    Opacity="0.45"
-                    Data="M 90,0 L 66,22 L 84,38 M 66,22 L 42,14 L 22,0 M 42,14 L 34,36 M 90,28 L 72,44 L 86,66 M 60,48 L 36,54 M 80,10 L 54,6"
-                    Stroke="#FFF0F7FF"
-                    StrokeThickness="0.85"
-                    StrokeStartLineCap="Round"
-                    StrokeEndLineCap="Round" />
-              <Path HorizontalAlignment="Right"
-                    VerticalAlignment="Bottom"
-                    Margin="0,0,2,2"
-                    Opacity="0.40"
-                    Data="M 88,68 L 66,46 L 44,56 M 66,46 L 76,22 M 44,56 L 26,68 M 88,36 L 68,30"
-                    Stroke="#FFE8F2FF"
-                    StrokeThickness="0.8"
-                    StrokeStartLineCap="Round"
-                    StrokeEndLineCap="Round" />
-            </Grid>
+              </Image.Style>
+            </Image>
 
             <!-- Live Animated Falling Snow / Seasonal Particles (Active ONLY when Expanded) -->
             <Canvas x:Name="ParticleEffectCanvas" ClipToBounds="True" />

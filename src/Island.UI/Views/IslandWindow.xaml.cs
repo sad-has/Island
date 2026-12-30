@@ -11,6 +11,7 @@ using Island.Core.Enums;
 using Island.Core.Interfaces;
 using Island.Core.Services;
 using Island.UI.Animations;
+using Island.UI.Effects;
 using Island.UI.ViewModels;
 
 namespace Island.UI.Views;
@@ -38,6 +39,8 @@ public partial class IslandWindow : Window
     private MenuItem? _traySwitchDisplayItem;
     private bool _allowClose;
     private Storyboard? _particleStoryboard;
+    private int _cachedFrostWidth;
+    private int _cachedFrostHeight;
 
     public IslandWindow(
         IslandShellViewModel viewModel,
@@ -97,6 +100,8 @@ public partial class IslandWindow : Window
     {
         ApplyStateImmediately(_viewModel.VisualState);
         ApplyMonitorPlacement();
+        UpdateSeasonalSurfaceClip();
+        EnsureFrostOverlayTexture();
     }
 
     private void OnWindowClosing(object? sender, CancelEventArgs e)
@@ -136,10 +141,12 @@ public partial class IslandWindow : Window
 
             AnimateToState(_viewModel.VisualState);
             UpdateSeasonalParticles();
+            EnsureFrostOverlayTexture();
         }
-        else if (e.PropertyName is nameof(IslandShellViewModel.SeasonalSeasonKey) or nameof(IslandShellViewModel.HasSeasonalFlavor))
+        else if (e.PropertyName is nameof(IslandShellViewModel.SeasonalSeasonKey) or nameof(IslandShellViewModel.HasSeasonalFlavor) or nameof(IslandShellViewModel.IsWinterSnowFlavor))
         {
             UpdateSeasonalParticles();
+            EnsureFrostOverlayTexture();
         }
         else if (e.PropertyName == nameof(IslandShellViewModel.IsPinned))
         {
@@ -202,6 +209,27 @@ public partial class IslandWindow : Window
         }
 
         StartSeasonalParticles(_viewModel.SeasonalSeasonKey);
+    }
+
+    private void EnsureFrostOverlayTexture()
+    {
+        if (!_viewModel.IsWinterSnowFlavor || _viewModel.VisualState != IslandVisualState.Expanded)
+        {
+            return;
+        }
+
+        var targetW = (int)Math.Clamp(Math.Round(_viewModel.ExpandedWidth), 200, 900);
+        var targetH = (int)Math.Clamp(Math.Round(_viewModel.ExpandedHeight), 140, 700);
+        if (FrostCornerImage.Source is not null &&
+            _cachedFrostWidth == targetW &&
+            _cachedFrostHeight == targetH)
+        {
+            return;
+        }
+
+        _cachedFrostWidth = targetW;
+        _cachedFrostHeight = targetH;
+        FrostCornerImage.Source = FrostOverlayRenderer.CreateFrozenOverlay(targetW, targetH);
     }
 
     private void StartSeasonalParticles(string seasonKey)
