@@ -18,15 +18,18 @@ Island.App (Composition Root, Startup, Lifetime, Tray Wiring)
 ### Layer Responsibilities
 
 1. **`Island.Core`** (`net10.0`, zero OS/UI dependencies)
-   - Domain models (`IslandVisualState`, `IslandSettings`, `DisplayMonitorInfo`, `IslandActivityItem`, `ModuleDescriptor`).
-   - Service interfaces (`ISettingsService`, `IDisplayService`, `IWindowInteropService`, `ITrayIconService`, `IIslandStateCoordinator`, `IActivityCoordinator`).
+   - Domain models (`IslandVisualState`, `IslandSettings`, `DisplayMonitorInfo`, `IslandActivityItem`, `ModuleDescriptor`, `AudioActivitySnapshot`, `MediaPlaybackSnapshot`, `LyricsTrackData`).
+   - Service interfaces (`ISettingsService`, `IDisplayService`, `IWindowInteropService`, `ITrayIconService`, `IIslandStateCoordinator`, `IActivityCoordinator`, `IAudioActivityService`, `IMediaPlaybackService`, `ILyricsService`).
    - Module lifecycle contracts (`IIslandModule`, `IModuleRegistry`, `ModuleLifecycleState`).
-   - Pure state transition and layout positioning calculators that can be unit-tested without a UI thread.
+   - Pure state transition, LRC lyric timeline parser (`LrcLyricsParser`), and layout positioning calculators that can be unit-tested without a UI thread.
 
-2. **`Island.Infrastructure`** (`net10.0-windows`)
-   - Win32 P/Invoke implementations isolated behind `Island.Core` interfaces:
+2. **`Island.Infrastructure`** (`net10.0-windows10.0.19041.0`)
+   - Native Win32/COM/WinRT implementations isolated behind `Island.Core` interfaces:
      - `Win32DisplayService`: Multi-monitor enumeration via `EnumDisplayMonitors`, `GetMonitorInfo`, and per-monitor DPI via `GetDpiForMonitor` (`SHCore.dll`).
      - `Win32WindowInteropService`: `WS_EX_NOACTIVATE`, `WS_EX_TOOLWINDOW`, `WM_MOUSEACTIVATE` (`MA_NOACTIVATE`), `HWND_TOPMOST` placement, and Windows 11 DWM integration with graceful Windows 10 fallbacks.
+     - `WasapiAudioMonitorService`: Low-overhead Core Audio `IAudioMeterInformation` & `IMMNotificationClient` monitor detecting real system-wide audio output with adaptive idle (`250ms`) / active (`60ms`) cadence.
+     - `WindowsMediaPlaybackService`: Event-driven `GlobalSystemMediaTransportControlsSessionManager` listener prioritizing Spotify playback state and timeline offsets.
+     - `LrclibLyricsService`: Free, keyless `lrclib.net` synchronized LRC lyrics client with title normalization, in-memory cache, and offline resilience.
      - `Win32GlobalHotkeyService`: Native `RegisterHotKey` / `UnregisterHotKey` and `WM_HOTKEY` hook handling validated by `HotkeyChordParser`.
      - `RegistryStartupService`: User-scoped `HKCU\Software\Microsoft\Windows\CurrentVersion\Run` launch registration requiring zero admin privileges.
      - `JsonSettingsService`: Atomic local JSON persistence under `%LocalAppData%\ISLAND\settings.json` with safe fallback and defaults reset.
@@ -49,7 +52,7 @@ Island.App (Composition Root, Startup, Lifetime, Tray Wiring)
 6. **`src/Island.Modules/`** (Phase 3+)
    - Independent pluggable modules (`Clipboard`, `Weather`, `SystemMonitor`, `QuickActions`, `Notifications`) implementing `IIslandModule` and `IModulePanelContributor`, registering their own services, ViewModels, and `DataTemplate` ResourceDictionaries via `IModuleRegistry`.
 
-   - `Island.Core.Tests`, `Island.Infrastructure.Tests`, and `Island.Modules.Tests` cover domain invariants, placement clamping, persistence, Win32 services, STA module stop/restart integration, and bounded resource disposal (`36` automated xUnit tests).
+   - `Island.Core.Tests`, `Island.Infrastructure.Tests`, and `Island.Modules.Tests` cover domain invariants, LRC parsing, placement clamping, persistence, Win32 services, mocked LRCLIB caching, STA module stop/restart integration, collapsed visualizer/lyrics binding, and bounded resource disposal (`44` automated xUnit tests).
 
 ## Key Architectural Decisions
 

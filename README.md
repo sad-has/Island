@@ -28,6 +28,7 @@ Sitting unobtrusively near the top center of your display as a floating pill, IS
 
 ### Floating Shell & Multi-Display Experience
 - **Three Interaction States**: Compact idle pill (`Collapsed`), contextual live banner (`CompactActivity`), and modular expanded panel (`Expanded`) with synchronized `CornerRadiusAnimation`.
+- **Collapsed Live Audio Equalizer & Spotify Lyrics**: Displays real-time animated vertical waveform bars (`IAudioMeterInformation` WASAPI peak monitoring) whenever computer audio plays, and expands horizontally inside the collapsed pill/notch to stream synchronized Spotify lyrics via Windows SMTC + keyless `LRCLIB` (`SyncedLyrics`).
 - **Non-Focus-Stealing by Design**: Uses Win32 `WS_EX_NOACTIVATE`, `WS_EX_TOOLWINDOW`, and `WM_MOUSEACTIVATE` (`MA_NOACTIVATE`), acquiring keyboard focus only when you intentionally click a search box or open Customization Studio.
 - **Per-Monitor Mixed-DPI Precision**: Supports single and multi-monitor `PerMonitorV2` setups, top-left / top-center / top-right alignment, work-area boundary clamping, and tray display switching.
 - **Configurable Layouts & Low Idle Footprint**: Switch between `Standard Overview + Chips` and `2-Column Dashboard Grid` layouts; consumes `< 0.1%` idle CPU while collapsed.

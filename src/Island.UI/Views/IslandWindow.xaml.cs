@@ -149,6 +149,22 @@ public partial class IslandWindow : Window
             UpdateSeasonalParticles();
             EnsureSeasonalOverlayTexture();
         }
+        else if (e.PropertyName is nameof(IslandShellViewModel.IsAudioBarsVisible) or nameof(IslandShellViewModel.IsSpotifyLyricsVisible))
+        {
+            if (_viewModel.VisualState == IslandVisualState.Collapsed)
+            {
+                AnimateToState(IslandVisualState.Collapsed);
+            }
+        }
+        else if (e.PropertyName == nameof(IslandShellViewModel.CollapsedSpotifyHeadline))
+        {
+            if (_viewModel.VisualState == IslandVisualState.Collapsed &&
+                _viewModel.IsSpotifyLyricsVisible &&
+                !string.IsNullOrWhiteSpace(_viewModel.CollapsedSpotifyHeadline))
+            {
+                AnimateCollapsedLyricTransition();
+            }
+        }
         else if (e.PropertyName == nameof(IslandShellViewModel.IsPinned))
         {
             if (_viewModel.IsPinned)
@@ -670,6 +686,7 @@ public partial class IslandWindow : Window
 
     private void AnimateToState(IslandVisualState targetState)
     {
+        var previousState = _renderedState;
         _renderedState = targetState;
         var isExpanding = targetState == IslandVisualState.Expanded;
 
@@ -705,7 +722,30 @@ public partial class IslandWindow : Window
         IslandSurface.BeginAnimation(HeightProperty, heightAnim, HandoffBehavior.SnapshotAndReplace);
         IslandSurface.BeginAnimation(Border.CornerRadiusProperty, radiusAnim, HandoffBehavior.SnapshotAndReplace);
 
-        CrossFadeContentLayers(targetState, durationMs);
+        if (previousState != targetState)
+        {
+            CrossFadeContentLayers(targetState, durationMs);
+        }
+    }
+
+    private void AnimateCollapsedLyricTransition()
+    {
+        var durationMs = ResolveAnimationDuration(160, 80);
+        if (durationMs == 0)
+        {
+            CollapsedLyricTextBlock.BeginAnimation(OpacityProperty, null);
+            CollapsedLyricSlideTransform.BeginAnimation(TranslateTransform.YProperty, null);
+            CollapsedLyricTextBlock.Opacity = 1.0;
+            CollapsedLyricSlideTransform.Y = 0.0;
+            return;
+        }
+
+        var ease = new CubicEase { EasingMode = EasingMode.EaseOut };
+        var dur = TimeSpan.FromMilliseconds(durationMs);
+        CollapsedLyricTextBlock.Opacity = 0.35;
+        CollapsedLyricSlideTransform.Y = 3.0;
+        CollapsedLyricTextBlock.BeginAnimation(OpacityProperty, new DoubleAnimation(0.35, 1.0, dur) { EasingFunction = ease }, HandoffBehavior.SnapshotAndReplace);
+        CollapsedLyricSlideTransform.BeginAnimation(TranslateTransform.YProperty, new DoubleAnimation(3.0, 0.0, dur) { EasingFunction = ease }, HandoffBehavior.SnapshotAndReplace);
     }
 
     private void CrossFadeContentLayers(IslandVisualState targetState, int totalMs)
@@ -791,6 +831,12 @@ public partial class IslandWindow : Window
         var style = _viewModel.IslandStyle;
         var extraNotchWidth = style == IslandStyleMode.AppleNotch ? 28.0 : 0.0;
         var seasonalWidth = _viewModel.HasSeasonalFlavor ? 6.0 : 0.0;
+        var audioBarsExtra = _viewModel.IsAudioBarsVisible && !_viewModel.IsSpotifyLyricsVisible ? 26.0 : 0.0;
+
+        double collapsedWidth = _viewModel.IsSpotifyLyricsVisible
+            ? Math.Clamp(Math.Max(_viewModel.CollapsedWidth + 230.0, 446.0), 340.0, Math.Max(340.0, _viewModel.ExpandedWidth))
+            : _viewModel.CollapsedWidth + seasonalWidth + audioBarsExtra;
+
         return (style, state) switch
         {
             (IslandStyleMode.AppleNotch, IslandVisualState.Expanded) =>
@@ -798,28 +844,28 @@ public partial class IslandWindow : Window
             (IslandStyleMode.AppleNotch, IslandVisualState.CompactActivity) =>
                 (Math.Max(_viewModel.CollapsedWidth + 84, 304), _viewModel.CollapsedHeight, new CornerRadius(0, 0, 16, 16)),
             (IslandStyleMode.AppleNotch, _) =>
-                (_viewModel.CollapsedWidth + extraNotchWidth + seasonalWidth, Math.Max(30, _viewModel.CollapsedHeight - 2), new CornerRadius(0, 0, 15, 15)),
+                (Math.Min(Math.Max(340.0, _viewModel.ExpandedWidth), collapsedWidth + (_viewModel.IsSpotifyLyricsVisible ? 0.0 : extraNotchWidth)), Math.Max(30, _viewModel.CollapsedHeight - 2), new CornerRadius(0, 0, 15, 15)),
 
             (IslandStyleMode.ArchitecturalHud, IslandVisualState.Expanded) =>
                 (_viewModel.ExpandedWidth, _viewModel.ExpandedHeight, new CornerRadius(Math.Min(12, _viewModel.ExpandedCornerRadius))),
             (IslandStyleMode.ArchitecturalHud, IslandVisualState.CompactActivity) =>
                 (Math.Max(_viewModel.CollapsedWidth + 86, 304), _viewModel.CollapsedHeight, new CornerRadius(8)),
             (IslandStyleMode.ArchitecturalHud, _) =>
-                (_viewModel.CollapsedWidth + 8 + seasonalWidth, Math.Max(30, _viewModel.CollapsedHeight - 2), new CornerRadius(7)),
+                (Math.Min(Math.Max(340.0, _viewModel.ExpandedWidth), collapsedWidth + (_viewModel.IsSpotifyLyricsVisible ? 0.0 : 8.0)), Math.Max(30, _viewModel.CollapsedHeight - 2), new CornerRadius(7)),
 
             (IslandStyleMode.CompactCapsule, IslandVisualState.Expanded) =>
                 (_viewModel.ExpandedWidth, _viewModel.ExpandedHeight, new CornerRadius(_viewModel.ExpandedCornerRadius)),
             (IslandStyleMode.CompactCapsule, IslandVisualState.CompactActivity) =>
                 (Math.Max(_viewModel.CollapsedWidth + 64, 276), Math.Max(30, _viewModel.CollapsedHeight - 4), new CornerRadius(Math.Max(30, _viewModel.CollapsedHeight - 4) / 2.0)),
             (IslandStyleMode.CompactCapsule, _) =>
-                (Math.Max(168, _viewModel.CollapsedWidth - 24 + seasonalWidth), Math.Max(28, _viewModel.CollapsedHeight - 8), new CornerRadius(Math.Max(28, _viewModel.CollapsedHeight - 8) / 2.0)),
+                (_viewModel.IsSpotifyLyricsVisible ? collapsedWidth : Math.Max(168, _viewModel.CollapsedWidth - 24 + seasonalWidth + audioBarsExtra), Math.Max(28, _viewModel.CollapsedHeight - (_viewModel.IsSpotifyLyricsVisible ? 4 : 8)), new CornerRadius(Math.Max(28, _viewModel.CollapsedHeight - (_viewModel.IsSpotifyLyricsVisible ? 4 : 8)) / 2.0)),
 
             (_, IslandVisualState.Expanded) =>
                 (_viewModel.ExpandedWidth, _viewModel.ExpandedHeight, new CornerRadius(_viewModel.ExpandedCornerRadius)),
             (_, IslandVisualState.CompactActivity) =>
                 (Math.Max(_viewModel.CollapsedWidth + 80, 296), _viewModel.CollapsedHeight + 2, new CornerRadius((_viewModel.CollapsedHeight + 2) / 2.0)),
             _ =>
-                (_viewModel.CollapsedWidth + seasonalWidth, _viewModel.CollapsedHeight, new CornerRadius(_viewModel.CollapsedCornerRadius))
+                (collapsedWidth, _viewModel.CollapsedHeight, new CornerRadius(_viewModel.CollapsedCornerRadius))
         };
     }
 

@@ -4,8 +4,10 @@ using Island.App.Services;
 using Island.Core.Interfaces;
 using Island.Core.Modules;
 using Island.Core.Services;
+using Island.Infrastructure.Audio;
 using Island.Infrastructure.Display;
 using Island.Infrastructure.Hotkeys;
+using Island.Infrastructure.Media;
 using Island.Infrastructure.Settings;
 using Island.Infrastructure.Startup;
 using Island.Infrastructure.Tray;
@@ -195,6 +197,9 @@ public partial class App : Application
         services.AddSingleton<IStartupService>(sp =>
             new RegistryStartupService(sp.GetRequiredService<ILogger<RegistryStartupService>>()));
         services.AddSingleton<IGlobalHotkeyService, Win32GlobalHotkeyService>();
+        services.AddSingleton<IAudioActivityService, WasapiAudioMonitorService>();
+        services.AddSingleton<IMediaPlaybackService, WindowsMediaPlaybackService>();
+        services.AddSingleton<ILyricsService, LrclibLyricsService>();
 
         // Themes & Window Coordination
         services.AddSingleton<ICommunityThemeService>(_ => new CommunityThemeService());

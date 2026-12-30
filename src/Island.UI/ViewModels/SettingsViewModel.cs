@@ -240,6 +240,12 @@ public sealed partial class SettingsViewModel : ObservableObject, IDisposable
     [ObservableProperty]
     private bool _enableSystemNotificationListener = true;
 
+    [ObservableProperty]
+    private bool _enableCollapsedAudioVisualizer = true;
+
+    [ObservableProperty]
+    private bool _enableSpotifyLyrics = true;
+
     // Modules Health
     [ObservableProperty]
     private bool _hasRegisteredModules;
@@ -878,6 +884,8 @@ public sealed partial class SettingsViewModel : ObservableObject, IDisposable
             SystemMonitorRefreshSeconds = settings.SystemMonitorRefreshSeconds;
             EnableHardwareSensors = settings.EnableHardwareSensors;
             EnableSystemNotificationListener = settings.EnableSystemNotificationListener;
+            EnableCollapsedAudioVisualizer = settings.EnableCollapsedAudioVisualizer;
+            EnableSpotifyLyrics = settings.EnableSpotifyLyrics;
 
             IsDarkResolved = _themeService.CurrentTheme == IslandThemeMode.Dark;
             UpdatePreviewAndClimateState();
@@ -968,6 +976,8 @@ public sealed partial class SettingsViewModel : ObservableObject, IDisposable
     partial void OnSystemMonitorRefreshSecondsChanged(int value) => SchedulePersist();
     partial void OnEnableHardwareSensorsChanged(bool value) => SchedulePersist();
     partial void OnEnableSystemNotificationListenerChanged(bool value) => SchedulePersist();
+    partial void OnEnableCollapsedAudioVisualizerChanged(bool value) => SchedulePersist();
+    partial void OnEnableSpotifyLyricsChanged(bool value) => SchedulePersist();
 
     partial void OnStartWithWindowsChanged(bool value)
     {
@@ -1070,6 +1080,8 @@ public sealed partial class SettingsViewModel : ObservableObject, IDisposable
         updated.SystemMonitorRefreshSeconds = SystemMonitorRefreshSeconds;
         updated.EnableHardwareSensors = EnableHardwareSensors;
         updated.EnableSystemNotificationListener = EnableSystemNotificationListener;
+        updated.EnableCollapsedAudioVisualizer = EnableCollapsedAudioVisualizer;
+        updated.EnableSpotifyLyrics = EnableSpotifyLyrics;
         updated.Normalize();
 
         _selfSaveDepth++;

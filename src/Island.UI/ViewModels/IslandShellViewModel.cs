@@ -76,11 +76,22 @@ public sealed partial class IslandShellViewModel : ObservableObject, IDisposable
     private readonly IServiceProvider _serviceProvider;
     private readonly ILogger<IslandShellViewModel> _logger;
     private readonly IClimateStateProvider? _climateStateProvider;
+    private readonly IAudioActivityService? _audioActivityService;
+    private readonly IMediaPlaybackService? _mediaPlaybackService;
+    private readonly ILyricsService? _lyricsService;
     private readonly DispatcherTimer _clockTimer;
     private readonly DispatcherTimer _overviewRefreshTimer;
+    private readonly DispatcherTimer _visualizerTimer;
+    private readonly DispatcherTimer _lyricsTickTimer;
     private readonly Dictionary<string, (IModulePanelContributor Contributor, object ViewModel)> _modulePanels = new(StringComparer.OrdinalIgnoreCase);
 
     private IModulePanelContributor? _visibleContributor;
+    private AudioActivitySnapshot _audioSnapshot = new(false, 0.0);
+    private MediaPlaybackSnapshot _mediaSnapshot = MediaPlaybackSnapshot.Inactive;
+    private LyricsTrackData? _currentLyrics;
+    private string _activeLyricsTrackKey = string.Empty;
+    private CancellationTokenSource? _lyricsFetchCts;
+    private double _visualizerPhase;
     private bool _hotkeysInitialized;
     private bool _disposed;
 
@@ -231,6 +242,36 @@ public sealed partial class IslandShellViewModel : ObservableObject, IDisposable
     [ObservableProperty]
     private string _seasonalIconGeometry = string.Empty;
 
+    [ObservableProperty]
+    private bool _isAudioBarsVisible;
+
+    [ObservableProperty]
+    private double _audioBar0Height = 4;
+
+    [ObservableProperty]
+    private double _audioBar1Height = 8;
+
+    [ObservableProperty]
+    private double _audioBar2Height = 12;
+
+    [ObservableProperty]
+    private double _audioBar3Height = 7;
+
+    [ObservableProperty]
+    private double _audioBar4Height = 4;
+
+    [ObservableProperty]
+    private bool _isSpotifyLyricsVisible;
+
+    [ObservableProperty]
+    private string _collapsedSpotifyHeadline = string.Empty;
+
+    [ObservableProperty]
+    private string _collapsedSpotifyTooltip = string.Empty;
+
+    [ObservableProperty]
+    private bool _hasSyncedLyricActive;
+
     public ObservableCollection<ModuleCardItem> Modules { get; } = [];
     public ObservableCollection<NavigationTabItem> NavigationTabs { get; } = [];
     public ObservableCollection<OverviewBadgeItem> OverviewBadges { get; } = [];
@@ -269,6 +310,9 @@ public sealed partial class IslandShellViewModel : ObservableObject, IDisposable
         _serviceProvider = serviceProvider;
         _logger = logger;
         _climateStateProvider = serviceProvider.GetService(typeof(IClimateStateProvider)) as IClimateStateProvider;
+        _audioActivityService = serviceProvider.GetService(typeof(IAudioActivityService)) as IAudioActivityService;
+        _mediaPlaybackService = serviceProvider.GetService(typeof(IMediaPlaybackService)) as IMediaPlaybackService;
+        _lyricsService = serviceProvider.GetService(typeof(ILyricsService)) as ILyricsService;
 
         _clockTimer = new DispatcherTimer(DispatcherPriority.Background);
         _clockTimer.Tick += OnClockTimerTick;
@@ -278,6 +322,18 @@ public sealed partial class IslandShellViewModel : ObservableObject, IDisposable
             Interval = TimeSpan.FromSeconds(2)
         };
         _overviewRefreshTimer.Tick += (_, _) => RefreshOverviewBadges();
+
+        _visualizerTimer = new DispatcherTimer(DispatcherPriority.Render)
+        {
+            Interval = TimeSpan.FromMilliseconds(60)
+        };
+        _visualizerTimer.Tick += OnVisualizerTimerTick;
+
+        _lyricsTickTimer = new DispatcherTimer(DispatcherPriority.Background)
+        {
+            Interval = TimeSpan.FromMilliseconds(180)
+        };
+        _lyricsTickTimer.Tick += (_, _) => UpdateActiveLyricLine();
 
         _stateCoordinator.StateChanged += OnStateCoordinatorChanged;
         _stateCoordinator.PinChanged += OnPinCoordinatorChanged;
@@ -291,10 +347,24 @@ public sealed partial class IslandShellViewModel : ObservableObject, IDisposable
             _climateStateProvider.ClimateChanged += OnClimateChanged;
         }
 
+        if (_audioActivityService is not null)
+        {
+            _audioActivityService.AudioActivityChanged += OnAudioActivityChanged;
+            _audioSnapshot = _audioActivityService.CurrentSnapshot;
+        }
+
+        if (_mediaPlaybackService is not null)
+        {
+            _mediaPlaybackService.PlaybackChanged += OnMediaPlaybackChanged;
+            _mediaSnapshot = _mediaPlaybackService.CurrentSession;
+        }
+
         ApplySettingsToProperties(_settingsService.Current);
+        SyncMediaMonitoringWithSettings(_settingsService.Current);
         RefreshMonitorInfo();
         RefreshModuleStatusAndTabs();
         RefreshActivity();
+        EvaluateCollapsedMediaState();
         UpdateClockAndScheduleNextTick();
     }
 
@@ -870,6 +940,11 @@ public sealed partial class IslandShellViewModel : ObservableObject, IDisposable
             }
 
             UpdateOverviewTimerState();
+            UpdateCollapsedMediaTimers();
+            if (!IsExpanded)
+            {
+                UpdateActiveLyricLine();
+            }
         });
     }
 
@@ -902,12 +977,297 @@ public sealed partial class IslandShellViewModel : ObservableObject, IDisposable
         RunOnDispatcher(() =>
         {
             ApplySettingsToProperties(updated);
+            SyncMediaMonitoringWithSettings(updated);
             ApplyConfiguredHotkeys(updated);
             RefreshMonitorInfo();
             RefreshModuleStatusAndTabs();
+            EvaluateCollapsedMediaState();
             UpdateClockAndScheduleNextTick();
             PlacementInvalidated?.Invoke(this, EventArgs.Empty);
         });
+    }
+
+    private void SyncMediaMonitoringWithSettings(IslandSettings settings)
+    {
+        if (settings.EnableCollapsedAudioVisualizer)
+        {
+            _audioActivityService?.StartMonitoring();
+        }
+        else
+        {
+            _audioActivityService?.StopMonitoring();
+            _audioSnapshot = new AudioActivitySnapshot(false, 0.0);
+        }
+
+        if (settings.EnableSpotifyLyrics)
+        {
+            _ = StartMediaMonitorSafelyAsync();
+        }
+        else
+        {
+            _mediaPlaybackService?.Stop();
+            CancelLyricsFetch();
+            _mediaSnapshot = MediaPlaybackSnapshot.Inactive;
+            _currentLyrics = null;
+            _activeLyricsTrackKey = string.Empty;
+        }
+    }
+
+    private async Task StartMediaMonitorSafelyAsync()
+    {
+        if (_mediaPlaybackService is null || _disposed)
+        {
+            return;
+        }
+
+        try
+        {
+            await _mediaPlaybackService.StartAsync();
+        }
+        catch (Exception ex)
+        {
+            _logger.LogDebug(ex, "Media playback service startup skipped.");
+        }
+    }
+
+    private void OnAudioActivityChanged(object? sender, AudioActivitySnapshot snapshot)
+    {
+        RunOnDispatcher(() =>
+        {
+            _audioSnapshot = snapshot;
+            EvaluateCollapsedMediaState();
+        });
+    }
+
+    private void OnMediaPlaybackChanged(object? sender, MediaPlaybackSnapshot snapshot)
+    {
+        RunOnDispatcher(() =>
+        {
+            _mediaSnapshot = snapshot;
+            EvaluateCollapsedMediaState();
+        });
+    }
+
+    private void EvaluateCollapsedMediaState()
+    {
+        var settings = _settingsService.Current;
+        var audioPlaying = settings.EnableCollapsedAudioVisualizer && _audioSnapshot.IsAudioPlaying;
+        var spotifyActive = settings.EnableSpotifyLyrics &&
+                            _mediaSnapshot.IsActive &&
+                            _mediaSnapshot.IsPlaying &&
+                            _mediaSnapshot.IsSpotify;
+
+        // Keep gentle waveform activity alive during quiet vocal phrases in an actively playing Spotify track
+        var showBars = settings.EnableCollapsedAudioVisualizer && (audioPlaying || spotifyActive);
+        IsAudioBarsVisible = showBars;
+
+        if (spotifyActive)
+        {
+            IsSpotifyLyricsVisible = true;
+            CollapsedSpotifyTooltip = _mediaSnapshot.FormatTrackDisplay();
+
+            var trackKey = $"{_mediaSnapshot.Artist}|{_mediaSnapshot.Title}";
+            if (!string.Equals(trackKey, _activeLyricsTrackKey, StringComparison.Ordinal))
+            {
+                _activeLyricsTrackKey = trackKey;
+                _currentLyrics = null;
+                HasSyncedLyricActive = false;
+                CollapsedSpotifyHeadline = CollapsedSpotifyTooltip;
+                StartLyricsFetch(_mediaSnapshot);
+            }
+            else
+            {
+                UpdateActiveLyricLine();
+            }
+        }
+        else
+        {
+            if (IsSpotifyLyricsVisible)
+            {
+                IsSpotifyLyricsVisible = false;
+            }
+
+            if (!string.IsNullOrEmpty(_activeLyricsTrackKey))
+            {
+                CancelLyricsFetch();
+                _activeLyricsTrackKey = string.Empty;
+                _currentLyrics = null;
+            }
+
+            HasSyncedLyricActive = false;
+            CollapsedSpotifyHeadline = string.Empty;
+            CollapsedSpotifyTooltip = string.Empty;
+        }
+
+        UpdateCollapsedMediaTimers();
+    }
+
+    private void StartLyricsFetch(MediaPlaybackSnapshot snapshot)
+    {
+        CancelLyricsFetch();
+        if (_lyricsService is null || string.IsNullOrWhiteSpace(snapshot.Title))
+        {
+            return;
+        }
+
+        var cts = new CancellationTokenSource();
+        _lyricsFetchCts = cts;
+        var expectedKey = $"{snapshot.Artist}|{snapshot.Title}";
+
+        _ = Task.Run(async () =>
+        {
+            try
+            {
+                var lyrics = await _lyricsService.GetLyricsAsync(
+                    snapshot.Artist,
+                    snapshot.Title,
+                    snapshot.Album,
+                    snapshot.Duration,
+                    cts.Token).ConfigureAwait(false);
+
+                if (cts.IsCancellationRequested || _disposed)
+                {
+                    return;
+                }
+
+                RunOnDispatcher(() =>
+                {
+                    if (!string.Equals(_activeLyricsTrackKey, expectedKey, StringComparison.Ordinal) || _disposed)
+                    {
+                        return;
+                    }
+
+                    _currentLyrics = lyrics;
+                    UpdateActiveLyricLine();
+                    UpdateCollapsedMediaTimers();
+                });
+            }
+            catch (OperationCanceledException)
+            {
+                // Track skipped before fetch completed.
+            }
+            catch (Exception ex)
+            {
+                _logger.LogDebug(ex, "Unable to load synchronized Spotify lyrics for '{Track}'.", snapshot.Title);
+            }
+        }, CancellationToken.None);
+    }
+
+    private void CancelLyricsFetch()
+    {
+        if (_lyricsFetchCts is not null)
+        {
+            try { _lyricsFetchCts.Cancel(); } catch { /* Ignore */ }
+            _lyricsFetchCts.Dispose();
+            _lyricsFetchCts = null;
+        }
+    }
+
+    private void UpdateActiveLyricLine()
+    {
+        if (!IsSpotifyLyricsVisible)
+        {
+            return;
+        }
+
+        var trackDisplay = _mediaSnapshot.FormatTrackDisplay();
+        if (_currentLyrics is null || _currentLyrics.IsInstrumental || _currentLyrics.SyncedLines.Count == 0)
+        {
+            HasSyncedLyricActive = false;
+            if (!string.Equals(CollapsedSpotifyHeadline, trackDisplay, StringComparison.Ordinal))
+            {
+                CollapsedSpotifyHeadline = trackDisplay;
+            }
+            return;
+        }
+
+        var position = _mediaSnapshot.GetEffectivePosition(DateTimeOffset.UtcNow);
+        var active = Island.Core.Services.LrcLyricsParser.FindActiveLine(_currentLyrics.SyncedLines, position);
+        if (active is null || string.IsNullOrWhiteSpace(active.Text))
+        {
+            HasSyncedLyricActive = false;
+            if (!string.Equals(CollapsedSpotifyHeadline, trackDisplay, StringComparison.Ordinal))
+            {
+                CollapsedSpotifyHeadline = trackDisplay;
+            }
+        }
+        else
+        {
+            HasSyncedLyricActive = true;
+            if (!string.Equals(CollapsedSpotifyHeadline, active.Text, StringComparison.Ordinal))
+            {
+                CollapsedSpotifyHeadline = active.Text;
+            }
+        }
+    }
+
+    private void UpdateCollapsedMediaTimers()
+    {
+        var shouldAnimateBars = !_disposed &&
+                                VisualState == IslandVisualState.Collapsed &&
+                                IsAudioBarsVisible &&
+                                _settingsService.Current.AnimationIntensity != AnimationIntensity.None;
+
+        if (shouldAnimateBars)
+        {
+            if (!_visualizerTimer.IsEnabled)
+            {
+                _visualizerTimer.Start();
+            }
+        }
+        else
+        {
+            if (_visualizerTimer.IsEnabled)
+            {
+                _visualizerTimer.Stop();
+            }
+
+            if (IsAudioBarsVisible && _settingsService.Current.AnimationIntensity == AnimationIntensity.None)
+            {
+                AudioBar0Height = 6;
+                AudioBar1Height = 11;
+                AudioBar2Height = 14;
+                AudioBar3Height = 10;
+                AudioBar4Height = 6;
+            }
+        }
+
+        var shouldTickLyrics = !_disposed &&
+                               VisualState == IslandVisualState.Collapsed &&
+                               IsSpotifyLyricsVisible &&
+                               _currentLyrics is { SyncedLines.Count: > 0 };
+
+        if (shouldTickLyrics)
+        {
+            if (!_lyricsTickTimer.IsEnabled)
+            {
+                _lyricsTickTimer.Start();
+            }
+        }
+        else if (_lyricsTickTimer.IsEnabled)
+        {
+            _lyricsTickTimer.Stop();
+        }
+    }
+
+    private void OnVisualizerTimerTick(object? sender, EventArgs e)
+    {
+        _visualizerPhase += 0.34;
+        var level = _audioSnapshot.IsAudioPlaying ? _audioSnapshot.NormalizedPeakLevel : 0.22;
+        var amp = Math.Clamp(0.28 + (level * 0.72), 0.22, 1.0);
+
+        AudioBar0Height = StepBarHeight(AudioBar0Height, 0.64, 1.00, 0.0, amp);
+        AudioBar1Height = StepBarHeight(AudioBar1Height, 0.92, 1.65, 1.3, amp);
+        AudioBar2Height = StepBarHeight(AudioBar2Height, 1.00, 1.25, 2.5, amp);
+        AudioBar3Height = StepBarHeight(AudioBar3Height, 0.88, 1.90, 0.8, amp);
+        AudioBar4Height = StepBarHeight(AudioBar4Height, 0.62, 1.15, 3.1, amp);
+    }
+
+    private double StepBarHeight(double current, double weight, double freq, double offset, double amp)
+    {
+        var wave = 0.5 + (0.5 * Math.Sin((_visualizerPhase * freq) + offset));
+        var target = 3.0 + (12.0 * weight * amp * (0.28 + (0.72 * wave)));
+        return Math.Round((current * 0.42) + (target * 0.58), 2);
     }
 
     private static void RunOnDispatcher(Action action)
@@ -933,6 +1293,9 @@ public sealed partial class IslandShellViewModel : ObservableObject, IDisposable
         _clockTimer.Stop();
         _clockTimer.Tick -= OnClockTimerTick;
         _overviewRefreshTimer.Stop();
+        _visualizerTimer.Stop();
+        _lyricsTickTimer.Stop();
+        CancelLyricsFetch();
 
         _stateCoordinator.StateChanged -= OnStateCoordinatorChanged;
         _stateCoordinator.PinChanged -= OnPinCoordinatorChanged;
@@ -944,6 +1307,18 @@ public sealed partial class IslandShellViewModel : ObservableObject, IDisposable
         if (_climateStateProvider is not null)
         {
             _climateStateProvider.ClimateChanged -= OnClimateChanged;
+        }
+
+        if (_audioActivityService is not null)
+        {
+            _audioActivityService.AudioActivityChanged -= OnAudioActivityChanged;
+            _audioActivityService.StopMonitoring();
+        }
+
+        if (_mediaPlaybackService is not null)
+        {
+            _mediaPlaybackService.PlaybackChanged -= OnMediaPlaybackChanged;
+            _mediaPlaybackService.Stop();
         }
     }
 }

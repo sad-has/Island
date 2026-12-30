@@ -84,6 +84,10 @@ public sealed class IslandSettings
     public int NotificationDurationSeconds { get; set; } = 5;
     public bool EnableSystemNotificationListener { get; set; } = true;
 
+    // Collapsed Media & Audio Activity
+    public bool EnableCollapsedAudioVisualizer { get; set; } = true;
+    public bool EnableSpotifyLyrics { get; set; } = true;
+
     /// <summary>
     /// Creates a fresh instance populated with default values.
     /// </summary>
@@ -138,7 +142,9 @@ public sealed class IslandSettings
         EnableHardwareSensors = EnableHardwareSensors,
         QuickShortcuts = QuickShortcuts.Select(s => s.Clone()).ToList(),
         NotificationDurationSeconds = NotificationDurationSeconds,
-        EnableSystemNotificationListener = EnableSystemNotificationListener
+        EnableSystemNotificationListener = EnableSystemNotificationListener,
+        EnableCollapsedAudioVisualizer = EnableCollapsedAudioVisualizer,
+        EnableSpotifyLyrics = EnableSpotifyLyrics
     };
 
     /// <summary>

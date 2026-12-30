@@ -597,6 +597,22 @@
                 </Grid>
 
                 <Grid Margin="0,0,0,12">
+                  <StackPanel VerticalAlignment="Center">
+                    <TextBlock Text="Collapsed Audio Equalizer Bars" FontSize="{DynamicResource IslandFontSizeSmall}" FontWeight="Medium" />
+                    <TextBlock Text="Animate live vertical bars in the collapsed island when system audio plays" FontSize="{DynamicResource IslandFontSizeMicro}" Foreground="{DynamicResource IslandTextMutedBrush}" />
+                  </StackPanel>
+                  <ToggleButton HorizontalAlignment="Right" Style="{StaticResource IslandSwitchToggleStyle}" AutomationProperties.Name="Collapsed audio equalizer bars" IsChecked="{Binding EnableCollapsedAudioVisualizer}" />
+                </Grid>
+
+                <Grid Margin="0,0,0,12">
+                  <StackPanel VerticalAlignment="Center">
+                    <TextBlock Text="Spotify Synchronized Lyrics in Pill" FontSize="{DynamicResource IslandFontSizeSmall}" FontWeight="Medium" />
+                    <TextBlock Text="Display time-synced lyrics (via keyless LRCLIB) while Spotify plays" FontSize="{DynamicResource IslandFontSizeMicro}" Foreground="{DynamicResource IslandTextMutedBrush}" />
+                  </StackPanel>
+                  <ToggleButton HorizontalAlignment="Right" Style="{StaticResource IslandSwitchToggleStyle}" AutomationProperties.Name="Spotify synchronized lyrics in collapsed pill" IsChecked="{Binding EnableSpotifyLyrics}" />
+                </Grid>
+
+                <Grid Margin="0,0,0,12">
                   <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*" />
                     <ColumnDefinition Width="210" />
