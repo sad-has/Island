@@ -14,9 +14,13 @@ Sitting unobtrusively near the top center of your display as a floating pill, IS
 | :---: | :---: |
 | ![ISLAND Expanded Overview](assets/screenshots/island-overview.png) | ![ISLAND System Monitor](assets/screenshots/island-system-monitor.png) |
 
-| Customization Studio — Appearance & Themes | Customization Studio — Modules & Ordering |
+| Customization Studio — Appearance & Themes | Apple Notch — Seasonal Winter Climate |
 | :---: | :---: |
-| ![Customization Studio Appearance](assets/screenshots/studio-appearance.png) | ![Customization Studio Modules](assets/screenshots/studio-modules.png) |
+| ![Customization Studio Appearance](assets/screenshots/studio-appearance.png) | ![Apple Notch Winter Snowfall](assets/screenshots/apple-notch-winter.png) |
+
+| MS Paint-Style Custom Color Picker | Customization Studio — Modules & Ordering |
+| :---: | :---: |
+| ![Edit Custom Accent Color](assets/screenshots/color-picker.png) | ![Customization Studio Modules](assets/screenshots/studio-modules.png) |
 
 ---
 
@@ -46,9 +50,10 @@ Sitting unobtrusively near the top center of your display as a floating pill, IS
    - Shared deduplicating notification feed + Windows `UserNotificationListener` integration (with automatic fallback when unpackaged or permission is denied), dismissal, and configurable display duration.
 
 ### Customization Studio & Community Themes
-- **Appearance**: Built-in Graphite Dark, Matte Light, and Follow Windows palettes, custom `#RRGGBB` accent presets, background opacity, corner radius, font family, typography scale, and icon size.
-- **Community JSON Themes**: Import, export, and share JSON `ThemeDefinition` packs stored locally in `%LocalAppData%\ISLAND\Themes\*.json`.
-- **Behavior & Global Hotkeys**: Native Win32 `RegisterHotKey` global shortcuts (defaults: `Ctrl+Alt+Space` toggle island, `Ctrl+Alt+V` clipboard, `Ctrl+Alt+A` quick actions), hover dwell / auto-collapse timings, system reduced-motion awareness, non-elevated Windows startup (`HKCU\...\Run`), runtime module ordering (`↑`/`↓`) & toggles, and **Reset to Defaults**.
+- **Island Shape Presets**: Choose `Dynamic Pill (Floating)`, `Apple Notch (Flush Top)`, `Architectural HUD`, or `Compact Capsule` with live preview.
+- **Appearance & Custom Color Picker**: Built-in Graphite Dark, Matte Light, and Follow Windows palettes, preset accents plus an interactive **MS Paint-style HSV `Custom...` Color Picker** (spectrum square, hue slider, RGB, Hex, and basic swatches), opacity, corner radius, font family, typography scale, and icon size.
+- **First Community Pack — Seasonal Climate**: Ships with `%LocalAppData%\ISLAND\Themes\Seasonal Climate.json` ([sample pack](assets/themes/Seasonal%20Climate.json)), automatically adapting between **Winter Snowfall** (snowy theme & crystal motif), **Spring Verdant Bloom**, **Summer Solstice Sun**, **Autumn Maple Harvest**, and **Storm & Rain Mist** using current season, hemisphere latitude, and live Weather telemetry.
+- **Quick Controls & Global Hotkeys**: Native Win32 `RegisterHotKey` global shortcuts (`Ctrl+Alt+Space`, `Ctrl+Alt+V`, `Ctrl+Alt+A`), sidebar Quick Controls (`Hover`, `Dark`/`Light`, `Center`/`Left`/`Right`, `Display`, `Exit`), non-elevated Windows startup (`HKCU\...\Run`), runtime module ordering (`↑`/`↓`) & toggles, and **Reset to Defaults**.
 
 ---
 

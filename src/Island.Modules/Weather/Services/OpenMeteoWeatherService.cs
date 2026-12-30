@@ -3,6 +3,7 @@ using System.IO;
 using System.Net.Http;
 using System.Text.Json;
 using Island.Core.Interfaces;
+using Island.Core.Models;
 using Island.Modules.Weather.Models;
 using Microsoft.Extensions.Logging;
 using Windows.Devices.Geolocation;
@@ -12,7 +13,7 @@ namespace Island.Modules.Weather.Services;
 /// <summary>
 /// Open-Meteo weather service with local caching, request throttling, offline fallback, and opt-in geolocation.
 /// </summary>
-public sealed class OpenMeteoWeatherService : IWeatherService
+public sealed class OpenMeteoWeatherService : IWeatherService, IClimateStateProvider
 {
     private static readonly TimeSpan CacheTtl = TimeSpan.FromMinutes(15);
     private static readonly TimeSpan ManualRefreshCooldown = TimeSpan.FromSeconds(15);
@@ -36,6 +37,13 @@ public sealed class OpenMeteoWeatherService : IWeatherService
     public WeatherSnapshot? LatestSnapshot { get; private set; }
 
     public event EventHandler? WeatherUpdated;
+    public event EventHandler? ClimateChanged;
+
+    public ThemeClimateContext GetCurrentClimate(double? fallbackLatitude = null) => new(
+        LocalTime: DateTimeOffset.Now,
+        WeatherCode: LatestSnapshot?.WeatherCode,
+        TemperatureCelsius: LatestSnapshot?.TemperatureCelsius,
+        Latitude: LatestSnapshot?.Latitude ?? fallbackLatitude);
 
     public OpenMeteoWeatherService(
         ISettingsService settingsService,
@@ -178,6 +186,7 @@ public sealed class OpenMeteoWeatherService : IWeatherService
             LatestSnapshot = snapshot;
             await SaveCacheAsync(snapshot, cancellationToken).ConfigureAwait(false);
             WeatherUpdated?.Invoke(this, EventArgs.Empty);
+            ClimateChanged?.Invoke(this, EventArgs.Empty);
             return new WeatherFetchResult(snapshot, null);
         }
         catch (Exception ex) when (ex is not OperationCanceledException)

@@ -60,6 +60,12 @@ public partial class App : Application
             var loadedSettings = await settingsService.LoadAsync();
 
             var communityThemeService = _serviceProvider.GetRequiredService<ICommunityThemeService>();
+            communityThemeService.EnsureDefaultCommunityPacks();
+
+            var climateProvider = _serviceProvider.GetService<IClimateStateProvider>();
+            var climateContext = climateProvider?.GetCurrentClimate(loadedSettings.WeatherLatitude)
+                ?? new Island.Core.Models.ThemeClimateContext(DateTimeOffset.Now, Latitude: loadedSettings.WeatherLatitude);
+
             var themeService = _serviceProvider.GetRequiredService<IThemeService>();
             themeService.ApplyTheme(
                 loadedSettings.Theme,
@@ -68,7 +74,7 @@ public partial class App : Application
                 loadedSettings.FontScale,
                 loadedSettings.IconSize,
                 loadedSettings.FontFamilyName,
-                communityThemeService.FindByName(loadedSettings.CommunityThemeName));
+                communityThemeService.ResolveTheme(loadedSettings.CommunityThemeName, climateContext));
 
             RegisterModuleDataTemplates(_serviceProvider);
 

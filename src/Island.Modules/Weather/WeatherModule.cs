@@ -36,7 +36,9 @@ public sealed class WeatherModule : IIslandModule, IModulePanelContributor
 
     public void RegisterServices(IServiceCollection services)
     {
-        services.AddSingleton<IWeatherService, OpenMeteoWeatherService>();
+        services.AddSingleton<OpenMeteoWeatherService>();
+        services.AddSingleton<IWeatherService>(sp => sp.GetRequiredService<OpenMeteoWeatherService>());
+        services.AddSingleton<IClimateStateProvider>(sp => sp.GetRequiredService<OpenMeteoWeatherService>());
         services.AddTransient<WeatherModuleViewModel>();
         services.AddSingleton<IModulePanelContributor>(this);
     }

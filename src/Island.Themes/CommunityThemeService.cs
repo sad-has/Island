@@ -1,12 +1,13 @@
 using System.IO;
 using System.Text.Json;
+using System.Text.Json.Serialization;
 using Island.Core.Interfaces;
 using Island.Core.Models;
 
 namespace Island.Themes;
 
 /// <summary>
-/// Manages local JSON community themes under %LocalAppData%\ISLAND\Themes.
+/// Manages local JSON community themes under %LocalAppData%\ISLAND\Themes, including built-in climate packs.
 /// </summary>
 public sealed class CommunityThemeService : ICommunityThemeService
 {
@@ -14,7 +15,8 @@ public sealed class CommunityThemeService : ICommunityThemeService
     {
         WriteIndented = true,
         PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
-        PropertyNameCaseInsensitive = true
+        PropertyNameCaseInsensitive = true,
+        DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull
     };
 
     public string ThemesDirectory { get; }
@@ -27,43 +29,70 @@ public sealed class CommunityThemeService : ICommunityThemeService
             "Themes");
     }
 
+    public void EnsureDefaultCommunityPacks()
+    {
+        try
+        {
+            Directory.CreateDirectory(ThemesDirectory);
+            var seasonalPath = Path.Combine(ThemesDirectory, $"{SeasonalClimateThemeFactory.DefaultPackName}.json");
+            if (!File.Exists(seasonalPath))
+            {
+                var pack = SeasonalClimateThemeFactory.BuildDefaultPack();
+                var json = JsonSerializer.Serialize(pack, JsonOptions);
+                File.WriteAllText(seasonalPath, json);
+            }
+        }
+        catch
+        {
+            // Ignore read-only disk conditions cleanly; ResolveTheme still has in-memory fallback.
+        }
+    }
+
     public IReadOnlyList<ThemeDefinition> GetAvailableThemes()
     {
-        if (!Directory.Exists(ThemesDirectory))
-        {
-            return [];
-        }
-
         var list = new List<ThemeDefinition>();
-        foreach (var file in Directory.EnumerateFiles(ThemesDirectory, "*.json", SearchOption.TopDirectoryOnly))
+        if (Directory.Exists(ThemesDirectory))
         {
-            try
+            foreach (var file in Directory.EnumerateFiles(ThemesDirectory, "*.json", SearchOption.TopDirectoryOnly))
             {
-                var json = File.ReadAllText(file);
-                var def = JsonSerializer.Deserialize<ThemeDefinition>(json, JsonOptions);
-                if (def is not null && !string.IsNullOrWhiteSpace(def.Name))
+                try
                 {
-                    list.Add(def);
+                    var json = File.ReadAllText(file);
+                    var def = JsonSerializer.Deserialize<ThemeDefinition>(json, JsonOptions);
+                    if (def is not null && !string.IsNullOrWhiteSpace(def.Name))
+                    {
+                        list.Add(def);
+                    }
                 }
-            }
-            catch
-            {
-                // Skip invalid or corrupted community theme files safely.
+                catch
+                {
+                    // Skip invalid or corrupted community theme files safely.
+                }
             }
         }
 
         return list.OrderBy(t => t.Name, StringComparer.OrdinalIgnoreCase).ToArray();
     }
 
-    public ThemeDefinition? FindByName(string? name)
+    public ThemeDefinition? FindByName(string? name) => ResolveTheme(name, null);
+
+    public ThemeDefinition? ResolveTheme(string? name, ThemeClimateContext? climateContext = null)
     {
         if (string.IsNullOrWhiteSpace(name))
         {
             return null;
         }
 
-        return GetAvailableThemes()
-            .FirstOrDefault(t => string.Equals(t.Name, name.Trim(), StringComparison.OrdinalIgnoreCase));
+        var trimmed = name.Trim();
+        var match = GetAvailableThemes()
+            .FirstOrDefault(t => string.Equals(t.Name, trimmed, StringComparison.OrdinalIgnoreCase));
+
+        if (match is null && string.Equals(trimmed, SeasonalClimateThemeFactory.DefaultPackName, StringComparison.OrdinalIgnoreCase))
+        {
+            match = SeasonalClimateThemeFactory.BuildDefaultPack();
+        }
+
+        return match is null ? null : SeasonalClimateThemeFactory.Resolve(match, climateContext);
     }
 
     public async Task<ThemeDefinition> ImportThemeAsync(string filePath, CancellationToken cancellationToken = default)

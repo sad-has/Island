@@ -3,6 +3,8 @@ using System.Diagnostics;
 using System.IO;
 using System.Reflection;
 using System.Runtime.InteropServices;
+using System.Windows;
+using System.Windows.Interop;
 using System.Windows.Threading;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -58,6 +60,8 @@ public sealed partial class SettingsViewModel : ObservableObject, IDisposable
     private readonly IAppWindowCoordinator _windowCoordinator;
     private readonly IServiceProvider _serviceProvider;
     private readonly ILogger<SettingsViewModel> _logger;
+    private readonly IClimateStateProvider? _climateStateProvider;
+    private readonly IWindowInteropService? _windowInterop;
     private readonly DispatcherTimer _saveDebounceTimer;
 
     private bool _suppressSave;
@@ -87,7 +91,34 @@ public sealed partial class SettingsViewModel : ObservableObject, IDisposable
     private IslandThemeMode _selectedTheme = IslandThemeMode.Dark;
 
     [ObservableProperty]
+    private IslandStyleMode _selectedIslandStyle = IslandStyleMode.DynamicPill;
+
+    [ObservableProperty]
     private StringOption? _selectedCommunityTheme;
+
+    [ObservableProperty]
+    private bool _hasActiveClimateStatus;
+
+    [ObservableProperty]
+    private string _activeClimateStatusText = string.Empty;
+
+    [ObservableProperty]
+    private CornerRadius _previewCornerRadius = new(17);
+
+    [ObservableProperty]
+    private Thickness _previewBorderThickness = new(1);
+
+    [ObservableProperty]
+    private double _previewHeight = 34;
+
+    [ObservableProperty]
+    private bool _previewIsNotch;
+
+    [ObservableProperty]
+    private bool _previewIsWinterSnow;
+
+    [ObservableProperty]
+    private string _previewSeasonalLabel = "Live";
 
     [ObservableProperty]
     private string _accentColorHex = "#5B8DEF";
@@ -243,6 +274,14 @@ public sealed partial class SettingsViewModel : ObservableObject, IDisposable
         new(IslandThemeMode.System, "Follow Windows")
     ];
 
+    public IReadOnlyList<EnumOption<IslandStyleMode>> IslandStyleOptions { get; } =
+    [
+        new(IslandStyleMode.DynamicPill, "Dynamic Pill (Floating)"),
+        new(IslandStyleMode.AppleNotch, "Apple Notch (Flush Top)"),
+        new(IslandStyleMode.ArchitecturalHud, "Architectural HUD"),
+        new(IslandStyleMode.CompactCapsule, "Compact Capsule")
+    ];
+
     public IReadOnlyList<StringOption> FontFamilyOptions { get; } =
     [
         new("Segoe UI Variable", "Segoe UI Variable (Default)"),
@@ -315,6 +354,8 @@ public sealed partial class SettingsViewModel : ObservableObject, IDisposable
         _windowCoordinator = windowCoordinator;
         _serviceProvider = serviceProvider;
         _logger = logger;
+        _climateStateProvider = serviceProvider.GetService(typeof(IClimateStateProvider)) as IClimateStateProvider;
+        _windowInterop = serviceProvider.GetService(typeof(IWindowInteropService)) as IWindowInteropService;
 
         var version = Assembly.GetEntryAssembly()?.GetName().Version;
         AppVersionText = version is not null ? $"v{version.Major}.{version.Minor}.{version.Build}" : "v0.4.0";
@@ -325,12 +366,17 @@ public sealed partial class SettingsViewModel : ObservableObject, IDisposable
         _displayService.DisplaysChanged += OnDisplaysChanged;
         _moduleRegistry.ModulesChanged += OnModulesChanged;
         _settingsService.SettingsChanged += OnExternalSettingsChanged;
+        if (_climateStateProvider is not null)
+        {
+            _climateStateProvider.ClimateChanged += OnClimateChanged;
+        }
 
         RefreshMonitors();
         RefreshCommunityThemes();
         RefreshModules();
         LoadFromSettings(_settingsService.Current);
         RefreshHotkeyStatus();
+        UpdatePreviewAndClimateState();
     }
 
     [RelayCommand]
@@ -361,6 +407,29 @@ public sealed partial class SettingsViewModel : ObservableObject, IDisposable
 
         AccentColorHex = hex;
         StatusBannerMessage = "Accent color updated";
+    }
+
+    [RelayCommand]
+    private void PickCustomAccentColor()
+    {
+        var picker = new Island.UI.Views.ColorPickerWindow(AccentColorHex)
+        {
+            Owner = System.Windows.Application.Current?.Windows
+                .OfType<Island.UI.Views.SettingsWindow>()
+                .FirstOrDefault()
+        };
+
+        picker.SourceInitialized += (_, _) =>
+        {
+            var handle = new WindowInteropHelper(picker).Handle;
+            _windowInterop?.ConfigureStandardWindowTheme(handle, IsDarkResolved);
+        };
+
+        if (picker.ShowDialog() == true)
+        {
+            AccentColorHex = picker.SelectedHexColor;
+            StatusBannerMessage = $"Applied custom color {picker.SelectedHexColor}";
+        }
     }
 
     [RelayCommand]
@@ -721,6 +790,7 @@ public sealed partial class SettingsViewModel : ObservableObject, IDisposable
     private void RefreshCommunityThemes()
     {
         var previous = _settingsService.Current.CommunityThemeName;
+        _communityThemeService.EnsureDefaultCommunityPacks();
         var themes = _communityThemeService.GetAvailableThemes();
 
         _suppressSave = true;
@@ -732,7 +802,10 @@ public sealed partial class SettingsViewModel : ObservableObject, IDisposable
 
             foreach (var theme in themes)
             {
-                CommunityThemeOptions.Add(new StringOption(theme.Name, $"{theme.Name} ({theme.Author})"));
+                var suffix = string.Equals(theme.ClimateMode, "auto-season", StringComparison.OrdinalIgnoreCase)
+                    ? $"{theme.Author} • Adaptive"
+                    : theme.Author;
+                CommunityThemeOptions.Add(new StringOption(theme.Name, $"{theme.Name} ({suffix})"));
             }
 
             SelectedCommunityTheme = CommunityThemeOptions.FirstOrDefault(o =>
@@ -751,6 +824,7 @@ public sealed partial class SettingsViewModel : ObservableObject, IDisposable
         try
         {
             SelectedTheme = settings.Theme;
+            SelectedIslandStyle = settings.IslandStyle;
             SelectedCommunityTheme = CommunityThemeOptions.FirstOrDefault(o =>
                 string.Equals(o.Value, settings.CommunityThemeName, StringComparison.OrdinalIgnoreCase))
                 ?? CommunityThemeOptions.FirstOrDefault();
@@ -799,6 +873,7 @@ public sealed partial class SettingsViewModel : ObservableObject, IDisposable
             EnableSystemNotificationListener = settings.EnableSystemNotificationListener;
 
             IsDarkResolved = _themeService.CurrentTheme == IslandThemeMode.Dark;
+            UpdatePreviewAndClimateState();
         }
         finally
         {
@@ -807,7 +882,37 @@ public sealed partial class SettingsViewModel : ObservableObject, IDisposable
     }
 
     partial void OnSelectedThemeChanged(IslandThemeMode value) => SchedulePersist();
-    partial void OnSelectedCommunityThemeChanged(StringOption? value) => SchedulePersist();
+
+    partial void OnSelectedIslandStyleChanged(IslandStyleMode value)
+    {
+        UpdatePreviewAndClimateState();
+        SchedulePersist();
+    }
+
+    partial void OnSelectedCommunityThemeChanged(StringOption? value)
+    {
+        if (!_suppressSave && !string.IsNullOrWhiteSpace(value?.Value))
+        {
+            var climate = _climateStateProvider?.GetCurrentClimate(_settingsService.Current.WeatherLatitude)
+                ?? new ThemeClimateContext(DateTimeOffset.Now, Latitude: _settingsService.Current.WeatherLatitude);
+            var resolved = _communityThemeService.ResolveTheme(value.Value, climate);
+            if (resolved is not null && _themeService.IsValidHexColor(resolved.AccentColorHex))
+            {
+                _suppressSave = true;
+                try
+                {
+                    AccentColorHex = resolved.AccentColorHex;
+                }
+                finally
+                {
+                    _suppressSave = false;
+                }
+            }
+        }
+
+        UpdatePreviewAndClimateState();
+        SchedulePersist();
+    }
     partial void OnBackgroundOpacityChanged(double value) => SchedulePersist();
     partial void OnExpandedCornerRadiusChanged(double value) => SchedulePersist();
     partial void OnFontScaleChanged(double value) => SchedulePersist();
@@ -909,6 +1014,7 @@ public sealed partial class SettingsViewModel : ObservableObject, IDisposable
     {
         var updated = _settingsService.Current.Clone();
         updated.Theme = SelectedTheme;
+        updated.IslandStyle = SelectedIslandStyle;
         updated.CommunityThemeName = SelectedCommunityTheme?.Value;
         if (_themeService.IsValidHexColor(AccentColorHex))
         {
@@ -964,6 +1070,7 @@ public sealed partial class SettingsViewModel : ObservableObject, IDisposable
                 ThemeResolvedChanged?.Invoke(this, resolvedDark);
             }
 
+            UpdatePreviewAndClimateState();
             RefreshHotkeyStatus();
         }
         catch (Exception ex)
@@ -1087,6 +1194,62 @@ public sealed partial class SettingsViewModel : ObservableObject, IDisposable
         dispatcher.BeginInvoke(action);
     }
 
+    private void UpdatePreviewAndClimateState()
+    {
+        PreviewIsNotch = SelectedIslandStyle == IslandStyleMode.AppleNotch;
+        PreviewCornerRadius = SelectedIslandStyle switch
+        {
+            IslandStyleMode.AppleNotch => new CornerRadius(0, 0, 15, 15),
+            IslandStyleMode.ArchitecturalHud => new CornerRadius(7),
+            IslandStyleMode.CompactCapsule => new CornerRadius(14),
+            _ => new CornerRadius(17)
+        };
+        PreviewBorderThickness = SelectedIslandStyle switch
+        {
+            IslandStyleMode.AppleNotch => new Thickness(1, 0, 1, 1),
+            IslandStyleMode.ArchitecturalHud => new Thickness(1.5),
+            _ => new Thickness(1)
+        };
+        PreviewHeight = SelectedIslandStyle switch
+        {
+            IslandStyleMode.CompactCapsule => 28,
+            IslandStyleMode.AppleNotch => 34,
+            _ => 34
+        };
+
+        var climate = _climateStateProvider?.GetCurrentClimate(_settingsService.Current.WeatherLatitude)
+            ?? new ThemeClimateContext(DateTimeOffset.Now, Latitude: _settingsService.Current.WeatherLatitude);
+        var resolved = _communityThemeService.ResolveTheme(SelectedCommunityTheme?.Value, climate);
+
+        if (resolved is not null && !string.IsNullOrWhiteSpace(resolved.ActiveClimateLabel))
+        {
+            HasActiveClimateStatus = true;
+            ActiveClimateStatusText = $"Active Climate: {resolved.ActiveClimateLabel}";
+            PreviewIsWinterSnow = string.Equals(resolved.ActiveSeasonKey, "winter", StringComparison.OrdinalIgnoreCase);
+            PreviewSeasonalLabel = resolved.ActiveSeasonKey switch
+            {
+                "winter" => "Snowy",
+                "rainy" => "Rain",
+                "spring" => "Spring",
+                "summer" => "Summer",
+                "autumn" => "Autumn",
+                _ => "Live"
+            };
+        }
+        else
+        {
+            HasActiveClimateStatus = false;
+            ActiveClimateStatusText = string.Empty;
+            PreviewIsWinterSnow = false;
+            PreviewSeasonalLabel = "Live";
+        }
+    }
+
+    private void OnClimateChanged(object? sender, EventArgs e)
+    {
+        RunOnDispatcher(UpdatePreviewAndClimateState);
+    }
+
     public void Dispose()
     {
         if (_disposed)
@@ -1100,5 +1263,9 @@ public sealed partial class SettingsViewModel : ObservableObject, IDisposable
         _displayService.DisplaysChanged -= OnDisplaysChanged;
         _moduleRegistry.ModulesChanged -= OnModulesChanged;
         _settingsService.SettingsChanged -= OnExternalSettingsChanged;
+        if (_climateStateProvider is not null)
+        {
+            _climateStateProvider.ClimateChanged -= OnClimateChanged;
+        }
     }
 }

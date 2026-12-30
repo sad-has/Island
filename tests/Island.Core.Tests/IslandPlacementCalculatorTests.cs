@@ -139,4 +139,26 @@ public sealed class IslandPlacementCalculatorTests
         var expectedX = 80 + (int)Math.Round(settings.TopMargin * 1.25) - (int)Math.Round(IslandPlacementCalculator.HorizontalPaddingDip * 1.25);
         Assert.Equal(expectedX, placement.PhysicalX);
     }
+
+    [Fact]
+    public void Calculate_AppleNotchStyle_PinsFlushToWorkAreaTopIgnoringTopMargin()
+    {
+        var monitor = new DisplayMonitorInfo(
+            "\\\\.\\DISPLAY1",
+            "Display 1 (Primary)",
+            true,
+            new PixelRect(0, 0, 1920, 1080),
+            new PixelRect(0, 0, 1920, 1040),
+            96,
+            96);
+        var settings = IslandSettings.CreateDefault();
+        settings.IslandStyle = IslandStyleMode.AppleNotch;
+        settings.TopMargin = 14;
+
+        var placement = IslandPlacementCalculator.Calculate(monitor, settings);
+
+        Assert.Equal(0, placement.PhysicalY);
+        var expectedHeight = (int)Math.Round(settings.ExpandedHeight + IslandPlacementCalculator.BottomPaddingDip);
+        Assert.Equal(expectedHeight, placement.PhysicalHeight);
+    }
 }

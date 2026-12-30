@@ -1,0 +1,173 @@
+<Window x:Class="Island.UI.Views.ColorPickerWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Edit Custom Accent Color"
+        Width="504"
+        Height="436"
+        ResizeMode="NoResize"
+        WindowStartupLocation="CenterOwner"
+        Background="{DynamicResource IslandWindowBackgroundBrush}"
+        Foreground="{DynamicResource IslandTextPrimaryBrush}"
+        UseLayoutRounding="True"
+        SnapsToDevicePixels="True">
+
+  <Window.Resources>
+    <ResourceDictionary>
+      <ResourceDictionary.MergedDictionaries>
+        <ResourceDictionary Source="pack://application:,,,/Island.UI;component/Styles/IslandControls.xaml" />
+      </ResourceDictionary.MergedDictionaries>
+    </ResourceDictionary>
+  </Window.Resources>
+
+  <Grid Margin="18,16">
+    <Grid.RowDefinitions>
+      <RowDefinition Height="Auto" />
+      <RowDefinition Height="*" />
+      <RowDefinition Height="Auto" />
+    </Grid.RowDefinitions>
+
+    <!-- Basic Colors Swatch Grid (MS Paint style) -->
+    <StackPanel Grid.Row="0" Margin="0,0,0,12">
+      <TextBlock Text="Basic Colors"
+                 FontFamily="{DynamicResource IslandTextFontFamily}"
+                 FontSize="{DynamicResource IslandFontSizeMicro}"
+                 FontWeight="SemiBold"
+                 Foreground="{DynamicResource IslandTextSecondaryBrush}"
+                 Margin="0,0,0,6" />
+      <UniformGrid x:Name="BasicSwatchesGrid" Rows="2" Columns="12" />
+    </StackPanel>
+
+    <!-- Interactive HSV Spectrum Matrix + Hue Bar + RGB / Hex Inputs -->
+    <Grid Grid.Row="1">
+      <Grid.ColumnDefinitions>
+        <ColumnDefinition Width="228" />
+        <ColumnDefinition Width="26" />
+        <ColumnDefinition Width="*" />
+      </Grid.ColumnDefinitions>
+
+      <!-- Saturation x Value Spectrum Square -->
+      <Border Grid.Column="0"
+              BorderBrush="{DynamicResource IslandBorderBrush}"
+              BorderThickness="1"
+              CornerRadius="6"
+              ClipToBounds="True">
+        <Grid x:Name="SpectrumGrid"
+              Background="Transparent"
+              Cursor="Cross"
+              MouseLeftButtonDown="SpectrumGrid_MouseLeftButtonDown"
+              MouseMove="SpectrumGrid_MouseMove"
+              MouseLeftButtonUp="SpectrumGrid_MouseLeftButtonUp">
+          <Rectangle x:Name="HueBaseRect" Fill="#FF5B8DEF" />
+          <Rectangle>
+            <Rectangle.Fill>
+              <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                <GradientStop Color="#FFFFFFFF" Offset="0" />
+                <GradientStop Color="#00FFFFFF" Offset="1" />
+              </LinearGradientBrush>
+            </Rectangle.Fill>
+          </Rectangle>
+          <Rectangle>
+            <Rectangle.Fill>
+              <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                <GradientStop Color="#00000000" Offset="0" />
+                <GradientStop Color="#FF000000" Offset="1" />
+              </LinearGradientBrush>
+            </Rectangle.Fill>
+          </Rectangle>
+          <Canvas IsHitTestVisible="False">
+            <Ellipse x:Name="SpectrumCursorOuter" Width="13" Height="13" Stroke="#FFFFFFFF" StrokeThickness="2" />
+            <Ellipse x:Name="SpectrumCursorInner" Width="9" Height="9" Stroke="#FF000000" StrokeThickness="1.2" />
+          </Canvas>
+        </Grid>
+      </Border>
+
+      <!-- Vertical Rainbow Hue Bar -->
+      <Border Grid.Column="1"
+              Margin="8,0,0,0"
+              BorderBrush="{DynamicResource IslandBorderBrush}"
+              BorderThickness="1"
+              CornerRadius="6"
+              ClipToBounds="True">
+        <Grid x:Name="HueBarGrid"
+              Cursor="SizeNS"
+              MouseLeftButtonDown="HueBarGrid_MouseLeftButtonDown"
+              MouseMove="HueBarGrid_MouseMove"
+              MouseLeftButtonUp="HueBarGrid_MouseLeftButtonUp">
+          <Rectangle>
+            <Rectangle.Fill>
+              <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                <GradientStop Color="#FFFF0000" Offset="0.0" />
+                <GradientStop Color="#FFFFFF00" Offset="0.1667" />
+                <GradientStop Color="#FF00FF00" Offset="0.3333" />
+                <GradientStop Color="#FF00FFFF" Offset="0.5" />
+                <GradientStop Color="#FF0000FF" Offset="0.6667" />
+                <GradientStop Color="#FFFF00FF" Offset="0.8333" />
+                <GradientStop Color="#FFFF0000" Offset="1.0" />
+              </LinearGradientBrush>
+            </Rectangle.Fill>
+          </Rectangle>
+          <Canvas IsHitTestVisible="False">
+            <Border x:Name="HueMarker" Width="18" Height="4" Background="#FFFFFFFF" BorderBrush="#FF000000" BorderThickness="1" CornerRadius="1" />
+          </Canvas>
+        </Grid>
+      </Border>
+
+      <!-- Right: Live Color Preview + RGB + Hex -->
+      <StackPanel Grid.Column="2" Margin="16,0,0,0">
+        <TextBlock Text="Color | Solid"
+                   FontSize="{DynamicResource IslandFontSizeMicro}"
+                   Foreground="{DynamicResource IslandTextSecondaryBrush}"
+                   Margin="0,0,0,5" />
+        <Border Height="42"
+                CornerRadius="8"
+                BorderBrush="{DynamicResource IslandBorderBrush}"
+                BorderThickness="1"
+                Margin="0,0,0,12">
+          <Border x:Name="PreviewColorBorder" CornerRadius="7" Background="#5B8DEF" />
+        </Border>
+
+        <Grid Margin="0,0,0,7">
+          <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="52" />
+            <ColumnDefinition Width="*" />
+          </Grid.ColumnDefinitions>
+          <TextBlock Text="Red:" VerticalAlignment="Center" FontSize="{DynamicResource IslandFontSizeSmall}" />
+          <TextBox x:Name="RedBox" Grid.Column="1" Style="{DynamicResource IslandTextBoxStyle}" Height="28" AutomationProperties.Name="Red channel" TextChanged="RgbBox_TextChanged" />
+        </Grid>
+
+        <Grid Margin="0,0,0,7">
+          <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="52" />
+            <ColumnDefinition Width="*" />
+          </Grid.ColumnDefinitions>
+          <TextBlock Text="Green:" VerticalAlignment="Center" FontSize="{DynamicResource IslandFontSizeSmall}" />
+          <TextBox x:Name="GreenBox" Grid.Column="1" Style="{DynamicResource IslandTextBoxStyle}" Height="28" AutomationProperties.Name="Green channel" TextChanged="RgbBox_TextChanged" />
+        </Grid>
+
+        <Grid Margin="0,0,0,7">
+          <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="52" />
+            <ColumnDefinition Width="*" />
+          </Grid.ColumnDefinitions>
+          <TextBlock Text="Blue:" VerticalAlignment="Center" FontSize="{DynamicResource IslandFontSizeSmall}" />
+          <TextBox x:Name="BlueBox" Grid.Column="1" Style="{DynamicResource IslandTextBoxStyle}" Height="28" AutomationProperties.Name="Blue channel" TextChanged="RgbBox_TextChanged" />
+        </Grid>
+
+        <Grid>
+          <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="52" />
+            <ColumnDefinition Width="*" />
+          </Grid.ColumnDefinitions>
+          <TextBlock Text="Hex:" VerticalAlignment="Center" FontSize="{DynamicResource IslandFontSizeSmall}" />
+          <TextBox x:Name="HexBox" Grid.Column="1" Style="{DynamicResource IslandTextBoxStyle}" Height="28" AutomationProperties.Name="Hex color code" TextChanged="HexBox_TextChanged" />
+        </Grid>
+      </StackPanel>
+    </Grid>
+
+    <!-- Actions Footer -->
+    <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,14,0,0">
+      <Button Style="{StaticResource IslandChipButtonStyle}" Height="32" Margin="0,0,8,0" Click="CancelButton_Click" Content="Cancel" />
+      <Button Style="{StaticResource IslandPrimaryButtonStyle}" Height="32" Click="OkButton_Click" Content="OK" />
+    </StackPanel>
+  </Grid>
+</Window>

@@ -229,25 +229,57 @@
                       BorderBrush="{DynamicResource IslandDividerBrush}"
                       BorderThickness="1"
                       CornerRadius="10"
-                      Padding="16,14">
-                <Border Width="220"
-                        Height="34"
-                        CornerRadius="17"
+                      MinHeight="64"
+                      Padding="16,0">
+                <Border Width="244"
+                        Height="{Binding PreviewHeight}"
+                        CornerRadius="{Binding PreviewCornerRadius}"
                         Background="{DynamicResource IslandSurfaceBrush}"
                         BorderBrush="{DynamicResource IslandBorderBrush}"
-                        BorderThickness="1"
+                        BorderThickness="{Binding PreviewBorderThickness}"
                         Padding="14,0">
+                  <Border.Style>
+                    <Style TargetType="Border">
+                      <Setter Property="VerticalAlignment" Value="Center" />
+                      <Setter Property="Margin" Value="0,12" />
+                      <Style.Triggers>
+                        <DataTrigger Binding="{Binding PreviewIsNotch}" Value="True">
+                          <Setter Property="VerticalAlignment" Value="Top" />
+                          <Setter Property="Margin" Value="0,0,0,16" />
+                        </DataTrigger>
+                      </Style.Triggers>
+                    </Style>
+                  </Border.Style>
                   <Grid>
-                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center" HorizontalAlignment="Left">
-                      <Ellipse Width="6" Height="6" Margin="0,0,8,0" Fill="{DynamicResource IslandAccentBrush}" />
-                      <TextBlock Text="ISLAND Pill"
+                    <Grid.ColumnDefinitions>
+                      <ColumnDefinition Width="Auto" />
+                      <ColumnDefinition Width="*" />
+                      <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
+                      <Ellipse Width="6" Height="6" Margin="0,0,8,0"
+                               Visibility="{Binding PreviewIsWinterSnow, Converter={StaticResource InverseBoolToVis}}"
+                               Fill="{DynamicResource IslandAccentBrush}" />
+                      <Path Data="M 6,0.5 V 11.5 M 1.2,3.2 L 10.8,8.8 M 10.8,3.2 L 1.2,8.8"
+                            Visibility="{Binding PreviewIsWinterSnow, Converter={StaticResource BoolToVis}}"
+                            Width="11" Height="11" Margin="0,0,7,0" Stretch="Uniform"
+                            Stroke="{DynamicResource IslandAccentBrush}" StrokeThickness="1.35"
+                            StrokeStartLineCap="Round" StrokeEndLineCap="Round" />
+                      <TextBlock Text="ISLAND"
                                  FontWeight="SemiBold"
                                  FontSize="{DynamicResource IslandFontSizeSmall}"
                                  Foreground="{DynamicResource IslandTextPrimaryBrush}" />
                     </StackPanel>
-                    <TextBlock Text="Live"
+
+                    <Grid Grid.Column="1" HorizontalAlignment="Center" VerticalAlignment="Center"
+                          Visibility="{Binding PreviewIsNotch, Converter={StaticResource BoolToVis}}">
+                      <Ellipse Width="9" Height="9" Fill="#FF090B0E" Stroke="#FF252A34" StrokeThickness="1" />
+                      <Ellipse Width="3.5" Height="3.5" Fill="#FF1E3A5F" />
+                    </Grid>
+
+                    <TextBlock Grid.Column="2"
+                               Text="{Binding PreviewSeasonalLabel}"
                                VerticalAlignment="Center"
-                               HorizontalAlignment="Right"
                                FontSize="{DynamicResource IslandFontSizeMicro}"
                                Foreground="{DynamicResource IslandAccentBrush}" />
                   </Grid>
@@ -263,6 +295,23 @@
                     <ColumnDefinition Width="220" />
                   </Grid.ColumnDefinitions>
                   <StackPanel VerticalAlignment="Center">
+                    <TextBlock Text="Island Shape Style" FontSize="{DynamicResource IslandFontSizeSmall}" FontWeight="Medium" />
+                    <TextBlock Text="Switch between Dynamic Pill, Apple Notch bezel, HUD frame, or Compact Capsule" FontSize="{DynamicResource IslandFontSizeMicro}" Foreground="{DynamicResource IslandTextMutedBrush}" TextWrapping="Wrap" Margin="0,0,8,0" />
+                  </StackPanel>
+                  <ComboBox Grid.Column="1"
+                            Style="{StaticResource IslandComboBoxStyle}"
+                            AutomationProperties.Name="Island shape style"
+                            ItemsSource="{Binding IslandStyleOptions}"
+                            SelectedValuePath="Value"
+                            SelectedValue="{Binding SelectedIslandStyle}" />
+                </Grid>
+
+                <Grid Margin="0,0,0,12">
+                  <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="220" />
+                  </Grid.ColumnDefinitions>
+                  <StackPanel VerticalAlignment="Center">
                     <TextBlock Text="Color Theme" FontSize="{DynamicResource IslandFontSizeSmall}" FontWeight="Medium" />
                     <TextBlock Text="Choose Graphite Dark, Matte Light, or Follow Windows" FontSize="{DynamicResource IslandFontSizeMicro}" Foreground="{DynamicResource IslandTextMutedBrush}" />
                   </StackPanel>
@@ -273,20 +322,34 @@
                             SelectedValue="{Binding SelectedTheme}" />
                 </Grid>
 
-                <Grid Margin="0,0,0,12">
+                <Grid Margin="0,0,0,8">
                   <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*" />
                     <ColumnDefinition Width="220" />
                   </Grid.ColumnDefinitions>
                   <StackPanel VerticalAlignment="Center">
                     <TextBlock Text="Community Theme Pack" FontSize="{DynamicResource IslandFontSizeSmall}" FontWeight="Medium" />
-                    <TextBlock Text="Load custom JSON themes from %LocalAppData%\ISLAND\Themes" FontSize="{DynamicResource IslandFontSizeMicro}" Foreground="{DynamicResource IslandTextMutedBrush}" />
+                    <TextBlock Text="Includes Seasonal Climate (auto Snowy / Spring / Summer / Autumn)" FontSize="{DynamicResource IslandFontSizeMicro}" Foreground="{DynamicResource IslandTextMutedBrush}" TextWrapping="Wrap" Margin="0,0,8,0" />
                   </StackPanel>
                   <ComboBox Grid.Column="1"
                             Style="{StaticResource IslandComboBoxStyle}"
+                            AutomationProperties.Name="Community theme pack"
                             ItemsSource="{Binding CommunityThemeOptions}"
                             SelectedItem="{Binding SelectedCommunityTheme}" />
                 </Grid>
+
+                <Border Visibility="{Binding HasActiveClimateStatus, Converter={StaticResource BoolToVis}}"
+                        Background="{DynamicResource IslandAccentSubtleBrush}"
+                        BorderBrush="{DynamicResource IslandAccentBrush}"
+                        BorderThickness="1"
+                        CornerRadius="8"
+                        Padding="10,6"
+                        Margin="0,0,0,10">
+                  <TextBlock Text="{Binding ActiveClimateStatusText}"
+                             FontSize="{DynamicResource IslandFontSizeMicro}"
+                             FontWeight="Medium"
+                             Foreground="{DynamicResource IslandTextPrimaryBrush}" />
+                </Border>
 
                 <StackPanel Orientation="Horizontal" Margin="0,0,0,14">
                   <Button Style="{StaticResource IslandChipButtonStyle}" Height="28" Margin="0,0,6,0" Command="{Binding ImportCommunityThemeCommand}" Content="Import JSON..." />
@@ -297,16 +360,18 @@
                 <TextBlock Text="Accent Color" FontSize="{DynamicResource IslandFontSizeSmall}" FontWeight="Medium" />
                 <Grid Margin="0,8,0,0">
                   <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="Auto" />
                     <ColumnDefinition Width="*" />
-                    <ColumnDefinition Width="130" />
+                    <ColumnDefinition Width="116" />
                   </Grid.ColumnDefinitions>
-                  <ItemsControl ItemsSource="{Binding AccentPresets}">
+                  <ItemsControl Grid.Column="0" ItemsSource="{Binding AccentPresets}">
                     <ItemsControl.ItemsPanel>
                       <ItemsPanelTemplate><StackPanel Orientation="Horizontal" /></ItemsPanelTemplate>
                     </ItemsControl.ItemsPanel>
                     <ItemsControl.ItemTemplate>
                       <DataTemplate>
-                        <Button Width="26" Height="26" Margin="0,0,8,0" Cursor="Hand" ToolTip="{Binding Name}"
+                        <Button Width="26" Height="26" Margin="0,0,7,0" Cursor="Hand" ToolTip="{Binding Name}"
                                 AutomationProperties.Name="{Binding Name, StringFormat={}Select accent color {0}}"
                                 Command="{Binding DataContext.SelectAccentCommand, RelativeSource={RelativeSource AncestorType=Window}}"
                                 CommandParameter="{Binding Hex}">
@@ -319,7 +384,32 @@
                       </DataTemplate>
                     </ItemsControl.ItemTemplate>
                   </ItemsControl>
-                  <TextBox Grid.Column="1" Style="{StaticResource IslandTextBoxStyle}" Text="{Binding AccentColorHex, UpdateSourceTrigger=PropertyChanged}" />
+
+                  <Button Grid.Column="1"
+                          Style="{StaticResource IslandChipButtonStyle}"
+                          Height="28"
+                          Padding="10,0"
+                          Margin="2,0,8,0"
+                          Command="{Binding PickCustomAccentColorCommand}"
+                          ToolTip="Edit custom color (spectrum, hue, RGB, and swatches)"
+                          AutomationProperties.Name="Custom color picker">
+                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                      <Ellipse Width="11" Height="11" Margin="0,0,6,0" Stroke="{DynamicResource IslandBorderHoverBrush}" StrokeThickness="1">
+                        <Ellipse.Fill>
+                          <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                            <GradientStop Color="#EF4444" Offset="0" />
+                            <GradientStop Color="#F59E0B" Offset="0.25" />
+                            <GradientStop Color="#10B981" Offset="0.5" />
+                            <GradientStop Color="#38BDF8" Offset="0.75" />
+                            <GradientStop Color="#A855F7" Offset="1" />
+                          </LinearGradientBrush>
+                        </Ellipse.Fill>
+                      </Ellipse>
+                      <TextBlock Text="Custom..." FontSize="{DynamicResource IslandFontSizeMicro}" />
+                    </StackPanel>
+                  </Button>
+
+                  <TextBox Grid.Column="3" Style="{StaticResource IslandTextBoxStyle}" Text="{Binding AccentColorHex, UpdateSourceTrigger=PropertyChanged}" />
                 </Grid>
 
                 <TextBlock Text="{Binding AccentErrorMessage}"

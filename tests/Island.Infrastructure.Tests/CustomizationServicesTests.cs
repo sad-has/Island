@@ -68,6 +68,50 @@ public sealed class CustomizationServicesTests : IDisposable
         Assert.Single(service2.GetAvailableThemes());
     }
 
+    [Fact]
+    public void SeasonalClimatePack_AdaptsToSeasonsWeatherAndHemisphere()
+    {
+        var dir = Path.Combine(_tempThemeDir, "seasonal");
+        var service = new CommunityThemeService(dir);
+        service.EnsureDefaultCommunityPacks();
+
+        var decNorth = service.ResolveTheme(SeasonalClimateThemeFactory.DefaultPackName,
+            new ThemeClimateContext(new DateTimeOffset(2026, 12, 30, 12, 0, 0, TimeSpan.Zero), Latitude: 51.5));
+        Assert.NotNull(decNorth);
+        Assert.Equal("winter", decNorth.ActiveSeasonKey);
+        Assert.Equal("#EBF3FC", decNorth.SurfaceColorHex);
+
+        var aprNorth = service.ResolveTheme(SeasonalClimateThemeFactory.DefaultPackName,
+            new ThemeClimateContext(new DateTimeOffset(2026, 4, 15, 12, 0, 0, TimeSpan.Zero), TemperatureCelsius: 18.0, Latitude: 51.5));
+        Assert.NotNull(aprNorth);
+        Assert.Equal("spring", aprNorth.ActiveSeasonKey);
+
+        var julNorth = service.ResolveTheme(SeasonalClimateThemeFactory.DefaultPackName,
+            new ThemeClimateContext(new DateTimeOffset(2026, 7, 15, 12, 0, 0, TimeSpan.Zero), TemperatureCelsius: 28.0, Latitude: 51.5));
+        Assert.NotNull(julNorth);
+        Assert.Equal("summer", julNorth.ActiveSeasonKey);
+
+        var octNorth = service.ResolveTheme(SeasonalClimateThemeFactory.DefaultPackName,
+            new ThemeClimateContext(new DateTimeOffset(2026, 10, 15, 12, 0, 0, TimeSpan.Zero), TemperatureCelsius: 14.0, Latitude: 51.5));
+        Assert.NotNull(octNorth);
+        Assert.Equal("autumn", octNorth.ActiveSeasonKey);
+
+        var julySnowOverride = service.ResolveTheme(SeasonalClimateThemeFactory.DefaultPackName,
+            new ThemeClimateContext(new DateTimeOffset(2026, 7, 15, 12, 0, 0, TimeSpan.Zero), WeatherCode: 73, TemperatureCelsius: -2.0, Latitude: 51.5));
+        Assert.NotNull(julySnowOverride);
+        Assert.Equal("winter", julySnowOverride.ActiveSeasonKey);
+
+        var rainOverride = service.ResolveTheme(SeasonalClimateThemeFactory.DefaultPackName,
+            new ThemeClimateContext(new DateTimeOffset(2026, 7, 15, 12, 0, 0, TimeSpan.Zero), WeatherCode: 61, TemperatureCelsius: 19.0, Latitude: 51.5));
+        Assert.NotNull(rainOverride);
+        Assert.Equal("rainy", rainOverride.ActiveSeasonKey);
+
+        var decSydney = service.ResolveTheme(SeasonalClimateThemeFactory.DefaultPackName,
+            new ThemeClimateContext(new DateTimeOffset(2026, 12, 30, 12, 0, 0, TimeSpan.Zero), TemperatureCelsius: 26.0, Latitude: -33.86));
+        Assert.NotNull(decSydney);
+        Assert.Equal("summer", decSydney.ActiveSeasonKey);
+    }
+
     public void Dispose()
     {
         try

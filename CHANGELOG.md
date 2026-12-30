@@ -6,10 +6,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [1.0.0] - 2026-12-30
 
-### Added — Open-Source Release (Phase 6)
-- GitHub Actions automated CI build/test workflow (`.github/workflows/ci.yml`) and tag-triggered release packaging workflow (`.github/workflows/release.yml`).
-- Portable & framework-dependent Windows `win-x64` ZIP packaging script (`scripts/package-portable.ps1`) with SHA-256 verification.
-- Open-source documentation suite: `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md`, `SECURITY.md`, `CHANGELOG.md`, `docs/MODULE_DEVELOPMENT.md`, GitHub bug/feature issue forms, and PR template.
+### Added — Open-Source Release & Personalization Suite
+- **MS Paint-Style Custom Color Picker (`ColorPickerWindow`)**: Interactive 2D Saturation/Brightness spectrum canvas, Hue bar, Basic Colors swatch grid, Red/Green/Blue inputs, and live Hex editor launched from Customization Studio's `Custom...` button.
+- **Island Shape Presets (`IslandStyleMode`)**: Selectable `Dynamic Pill (Floating)`, `Apple Notch (Flush Top)` (top bezel fusion, flat top edge corners `(0,0,R,R)`, subtle camera lens indicator), `Architectural HUD`, and `Compact Capsule` styles with live Studio preview.
+- **First Community Theme Pack — Seasonal Climate (`Seasonal Climate.json`)**: Climate- and hemisphere-aware theme engine resolving `Winter Snowfall` (frosted snowy palette + snow crystal accents), `Spring Verdant Bloom`, `Summer Solstice Sun`, `Autumn Maple Harvest`, and `Storm & Rain Mist` from date, latitude, and live Weather telemetry (`IClimateStateProvider`).
+- **Customization Studio Quick Controls**: Moved compact quick bar (`Hover`, `Dark`/`Light`, `Center`/`Left`/`Right`, `Display`, and `Exit ISLAND`) cleanly into Customization Studio's left sidebar.
+- **Packaging & CI/CD**: GitHub Actions CI/Release workflows, issue/PR templates, `package-portable.ps1` with SHA-256 verification, showcase screenshots, and community docs (`CONTRIBUTING.md`, `CODE_OF_CONDUCT.md`, `SECURITY.md`, `docs/MODULE_DEVELOPMENT.md`).
 
 ## [0.5.0] - 2026-12-30
 

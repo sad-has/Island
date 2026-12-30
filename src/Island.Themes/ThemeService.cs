@@ -21,6 +21,8 @@ public sealed partial class ThemeService : IThemeService
     private ResourceDictionary? _activePaletteDictionary;
 
     public IslandThemeMode CurrentTheme { get; private set; } = IslandThemeMode.Dark;
+    public string? ActiveClimateLabel { get; private set; }
+    public string? ActiveSeasonKey { get; private set; }
 
     public void ApplyTheme(
         IslandThemeMode theme,
@@ -31,6 +33,9 @@ public sealed partial class ThemeService : IThemeService
         string? fontFamilyName = null,
         ThemeDefinition? communityTheme = null)
     {
+        ActiveClimateLabel = communityTheme?.ActiveClimateLabel;
+        ActiveSeasonKey = communityTheme?.ActiveSeasonKey;
+
         var app = Application.Current;
         if (app is null)
         {
@@ -66,7 +71,9 @@ public sealed partial class ThemeService : IThemeService
             ApplyCommunityThemeOverrides(app.Resources, nextPalette, communityTheme);
         }
 
-        var effectiveAccent = communityTheme is not null && IsValidHexColor(communityTheme.AccentColorHex)
+        var effectiveAccent = communityTheme is not null &&
+                              IsValidHexColor(communityTheme.AccentColorHex) &&
+                              IsDefaultOrSeasonalAccent(accentColorHex)
             ? communityTheme.AccentColorHex
             : accentColorHex;
 
@@ -78,6 +85,10 @@ public sealed partial class ThemeService : IThemeService
 
     public bool IsValidHexColor(string? hex) =>
         !string.IsNullOrWhiteSpace(hex) && HexColorRegex().IsMatch(hex.Trim());
+
+    private static bool IsDefaultOrSeasonalAccent(string? hex) =>
+        string.IsNullOrWhiteSpace(hex) ||
+        hex.Trim().ToUpperInvariant() is "#5B8DEF" or "#2563EB" or "#34D399" or "#F59E0B" or "#EA580C" or "#38BDF8";
 
     [GeneratedRegex("^#(?:[0-9A-Fa-f]{6}|[0-9A-Fa-f]{8})$")]
     private static partial Regex HexColorRegex();
@@ -114,6 +125,74 @@ public sealed partial class ThemeService : IThemeService
         TryOverrideColorAndBrush(appResources, palette, "IslandTextPrimaryColor", "IslandTextPrimaryBrush", def.TextPrimaryColorHex);
         TryOverrideColorAndBrush(appResources, palette, "IslandTextSecondaryColor", "IslandTextSecondaryBrush", def.TextSecondaryColorHex);
         TryOverrideColorAndBrush(appResources, palette, "IslandTextMutedColor", "IslandTextMutedBrush", def.TextMutedColorHex);
+
+        // Derive secondary surfaces & hover shades so SettingsWindow & menus feel cohesive with seasonal packs.
+        if (TryParseColor(def.SurfaceColorHex, out var surface))
+        {
+            var winBg = Blend(surface, def.IsDark ? Colors.Black : Colors.White, def.IsDark ? 0.16 : 0.35);
+            var sidebarBg = Blend(surface, def.IsDark ? Colors.White : Colors.Black, 0.04);
+            SetColorAndBrush(appResources, palette, "IslandWindowBackgroundColor", "IslandWindowBackgroundBrush", winBg);
+            SetColorAndBrush(appResources, palette, "IslandSidebarColor", "IslandSidebarBrush", sidebarBg);
+            SetColorAndBrush(appResources, palette, "IslandSurfaceHoverColor", null, Blend(surface, def.IsDark ? Colors.White : Colors.Black, 0.05));
+            SetColorAndBrush(appResources, palette, "IslandMenuBackgroundColor", "IslandMenuBackgroundBrush", Blend(surface, def.IsDark ? Colors.Black : Colors.White, 0.08));
+        }
+
+        if (TryParseColor(def.ChipColorHex, out var chip))
+        {
+            SetColorAndBrush(appResources, palette, "IslandChipHoverColor", "IslandChipHoverBrush", Blend(chip, def.IsDark ? Colors.White : Colors.Black, 0.08));
+            SetColorAndBrush(appResources, palette, "IslandChipPressedColor", "IslandChipPressedBrush", Blend(chip, def.IsDark ? Colors.White : Colors.Black, 0.15));
+        }
+
+        if (TryParseColor(def.BorderColorHex, out var border))
+        {
+            SetColorAndBrush(appResources, palette, "IslandBorderHoverColor", "IslandBorderHoverBrush", Blend(border, def.IsDark ? Colors.White : Colors.Black, 0.14));
+            SetColorAndBrush(appResources, palette, "IslandDividerColor", "IslandDividerBrush", Blend(border, def.IsDark ? Colors.Black : Colors.White, 0.25));
+        }
+    }
+
+    private static bool TryParseColor(string? hex, out Color color)
+    {
+        color = default;
+        if (string.IsNullOrWhiteSpace(hex))
+        {
+            return false;
+        }
+
+        try
+        {
+            if (ColorConverter.ConvertFromString(hex.Trim()) is Color parsed)
+            {
+                color = parsed;
+                return true;
+            }
+        }
+        catch
+        {
+            // Ignore malformed colors.
+        }
+
+        return false;
+    }
+
+    private static Color Blend(Color a, Color b, double amount)
+    {
+        var t = Math.Clamp(amount, 0.0, 1.0);
+        return Color.FromArgb(
+            a.A,
+            (byte)Math.Round(a.R + ((b.R - a.R) * t)),
+            (byte)Math.Round(a.G + ((b.G - a.G) * t)),
+            (byte)Math.Round(a.B + ((b.B - a.B) * t)));
+    }
+
+    private static void SetColorAndBrush(ResourceDictionary appResources, ResourceDictionary palette, string colorKey, string? brushKey, Color c)
+    {
+        palette[colorKey] = c;
+        if (brushKey is not null)
+        {
+            var brush = new SolidColorBrush(c);
+            brush.Freeze();
+            appResources[brushKey] = brush;
+        }
     }
 
     private static void TryOverrideColorAndBrush(

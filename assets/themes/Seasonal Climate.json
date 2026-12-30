@@ -1,0 +1,82 @@
+{
+  "name": "Seasonal Climate",
+  "author": "ISLAND Community",
+  "version": "1.0.0",
+  "climateMode": "auto-season",
+  "isDark": false,
+  "surfaceColorHex": "#EBF3FC",
+  "cardColorHex": "#F7FBFF",
+  "chipColorHex": "#DCEAF8",
+  "borderColorHex": "#B7CDE3",
+  "textPrimaryColorHex": "#0F1E30",
+  "textSecondaryColorHex": "#3A526B",
+  "textMutedColorHex": "#627B94",
+  "accentColorHex": "#2563EB",
+  "seasons": {
+    "winter": {
+      "label": "Winter Snowfall",
+      "seasonKey": "winter",
+      "isDark": false,
+      "surfaceColorHex": "#EBF3FC",
+      "cardColorHex": "#F7FBFF",
+      "chipColorHex": "#DCEAF8",
+      "borderColorHex": "#B7CDE3",
+      "textPrimaryColorHex": "#0F1E30",
+      "textSecondaryColorHex": "#3A526B",
+      "textMutedColorHex": "#627B94",
+      "accentColorHex": "#2563EB"
+    },
+    "spring": {
+      "label": "Spring Verdant Bloom",
+      "seasonKey": "spring",
+      "isDark": true,
+      "surfaceColorHex": "#0E1713",
+      "cardColorHex": "#15231D",
+      "chipColorHex": "#1D2F27",
+      "borderColorHex": "#2D4A3D",
+      "textPrimaryColorHex": "#EEF7F2",
+      "textSecondaryColorHex": "#9EC2B0",
+      "textMutedColorHex": "#6A907D",
+      "accentColorHex": "#34D399"
+    },
+    "summer": {
+      "label": "Summer Solstice Sun",
+      "seasonKey": "summer",
+      "isDark": true,
+      "surfaceColorHex": "#18130E",
+      "cardColorHex": "#221B14",
+      "chipColorHex": "#2E251A",
+      "borderColorHex": "#483827",
+      "textPrimaryColorHex": "#FAF6F0",
+      "textSecondaryColorHex": "#CBBAA4",
+      "textMutedColorHex": "#907F6B",
+      "accentColorHex": "#F59E0B"
+    },
+    "autumn": {
+      "label": "Autumn Maple Harvest",
+      "seasonKey": "autumn",
+      "isDark": true,
+      "surfaceColorHex": "#191210",
+      "cardColorHex": "#241A16",
+      "chipColorHex": "#31231E",
+      "borderColorHex": "#4D352D",
+      "textPrimaryColorHex": "#FAF3EF",
+      "textSecondaryColorHex": "#CAB2A7",
+      "textMutedColorHex": "#90776D",
+      "accentColorHex": "#EA580C"
+    },
+    "rainy": {
+      "label": "Storm & Rain Mist",
+      "seasonKey": "rainy",
+      "isDark": true,
+      "surfaceColorHex": "#0D141D",
+      "cardColorHex": "#141E2B",
+      "chipColorHex": "#1C293A",
+      "borderColorHex": "#2D425A",
+      "textPrimaryColorHex": "#EAF3FC",
+      "textSecondaryColorHex": "#9BB3CC",
+      "textMutedColorHex": "#68819C",
+      "accentColorHex": "#38BDF8"
+    }
+  }
+}

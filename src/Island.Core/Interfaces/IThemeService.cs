@@ -9,6 +9,9 @@ namespace Island.Core.Interfaces;
 public interface IThemeService
 {
     IslandThemeMode CurrentTheme { get; }
+    string? ActiveClimateLabel { get; }
+    string? ActiveSeasonKey { get; }
+
     void ApplyTheme(
         IslandThemeMode theme,
         string accentColorHex,

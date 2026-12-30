@@ -75,6 +75,7 @@ public sealed partial class IslandShellViewModel : ObservableObject, IDisposable
     private readonly IAppWindowCoordinator _windowCoordinator;
     private readonly IServiceProvider _serviceProvider;
     private readonly ILogger<IslandShellViewModel> _logger;
+    private readonly IClimateStateProvider? _climateStateProvider;
     private readonly DispatcherTimer _clockTimer;
     private readonly DispatcherTimer _overviewRefreshTimer;
     private readonly Dictionary<string, (IModulePanelContributor Contributor, object ViewModel)> _modulePanels = new(StringComparer.OrdinalIgnoreCase);
@@ -194,6 +195,30 @@ public sealed partial class IslandShellViewModel : ObservableObject, IDisposable
     [ObservableProperty]
     private bool _isCompactGridLayout;
 
+    [ObservableProperty]
+    private IslandStyleMode _islandStyle = IslandStyleMode.DynamicPill;
+
+    [ObservableProperty]
+    private bool _isAppleNotchStyle;
+
+    [ObservableProperty]
+    private Thickness _hostSurfaceMargin = new(24, 8, 24, 28);
+
+    [ObservableProperty]
+    private Thickness _surfaceBorderThickness = new(1);
+
+    [ObservableProperty]
+    private bool _hasSeasonalFlavor;
+
+    [ObservableProperty]
+    private bool _isWinterSnowFlavor;
+
+    [ObservableProperty]
+    private string _seasonalBadgeText = string.Empty;
+
+    [ObservableProperty]
+    private string _seasonalIconGeometry = string.Empty;
+
     public ObservableCollection<ModuleCardItem> Modules { get; } = [];
     public ObservableCollection<NavigationTabItem> NavigationTabs { get; } = [];
     public ObservableCollection<OverviewBadgeItem> OverviewBadges { get; } = [];
@@ -231,6 +256,7 @@ public sealed partial class IslandShellViewModel : ObservableObject, IDisposable
         _windowCoordinator = windowCoordinator;
         _serviceProvider = serviceProvider;
         _logger = logger;
+        _climateStateProvider = serviceProvider.GetService(typeof(IClimateStateProvider)) as IClimateStateProvider;
 
         _clockTimer = new DispatcherTimer(DispatcherPriority.Background);
         _clockTimer.Tick += OnClockTimerTick;
@@ -248,6 +274,10 @@ public sealed partial class IslandShellViewModel : ObservableObject, IDisposable
         _displayService.DisplaysChanged += OnDisplaysChanged;
         _settingsService.SettingsChanged += OnSettingsChanged;
         _hotkeyService.HotkeyTriggered += OnHotkeyTriggered;
+        if (_climateStateProvider is not null)
+        {
+            _climateStateProvider.ClimateChanged += OnClimateChanged;
+        }
 
         ApplySettingsToProperties(_settingsService.Current);
         RefreshMonitorInfo();
@@ -520,7 +550,21 @@ public sealed partial class IslandShellViewModel : ObservableObject, IDisposable
             _ => HorizontalAlignment.Center
         };
 
-        var community = _communityThemeService.FindByName(settings.CommunityThemeName);
+        IslandStyle = settings.IslandStyle;
+        IsAppleNotchStyle = settings.IslandStyle == IslandStyleMode.AppleNotch;
+        HostSurfaceMargin = IsAppleNotchStyle
+            ? new Thickness(24, 0, 24, 28)
+            : new Thickness(24, 8, 24, 28);
+        SurfaceBorderThickness = settings.IslandStyle switch
+        {
+            IslandStyleMode.AppleNotch => new Thickness(1, 0, 1, 1),
+            IslandStyleMode.ArchitecturalHud => new Thickness(1.5),
+            _ => new Thickness(1)
+        };
+
+        var climateContext = _climateStateProvider?.GetCurrentClimate(settings.WeatherLatitude)
+            ?? new ThemeClimateContext(DateTimeOffset.Now, Latitude: settings.WeatherLatitude);
+        var community = _communityThemeService.ResolveTheme(settings.CommunityThemeName, climateContext);
         _themeService.ApplyTheme(
             settings.Theme,
             settings.AccentColorHex,
@@ -531,6 +575,56 @@ public sealed partial class IslandShellViewModel : ObservableObject, IDisposable
             community);
         IsDarkTheme = _themeService.CurrentTheme == IslandThemeMode.Dark;
         IsCompactGridLayout = settings.ExpandedLayout == ExpandedLayoutMode.CompactGrid;
+
+        ApplySeasonalFlavorState(community?.ActiveSeasonKey, community?.ActiveClimateLabel);
+    }
+
+    private void ApplySeasonalFlavorState(string? seasonKey, string? climateLabel)
+    {
+        if (string.IsNullOrWhiteSpace(seasonKey))
+        {
+            HasSeasonalFlavor = false;
+            IsWinterSnowFlavor = false;
+            SeasonalBadgeText = string.Empty;
+            SeasonalIconGeometry = string.Empty;
+            return;
+        }
+
+        HasSeasonalFlavor = true;
+        var key = seasonKey.Trim().ToLowerInvariant();
+        IsWinterSnowFlavor = key == "winter";
+        SeasonalBadgeText = key switch
+        {
+            "winter" => "Snowy",
+            "rainy" => "Rain",
+            "spring" => "Spring",
+            "summer" => "Summer",
+            "autumn" => "Autumn",
+            _ => climateLabel ?? string.Empty
+        };
+        SeasonalIconGeometry = key switch
+        {
+            // 6-branch snow crystal
+            "winter" => "M 6,0.5 V 11.5 M 1.2,3.2 L 10.8,8.8 M 10.8,3.2 L 1.2,8.8",
+            // Raindrops
+            "rainy" => "M 6,1 C 6,1 9.5,5.2 9.5,7.6 A 3.5,3.5 0 1 1 2.5,7.6 C 2.5,5.2 6,1 6,1 Z",
+            // Spring sprout leaf
+            "spring" => "M 6,11 V 4 M 6,6 C 2,6 1.5,2 6,2 C 10.5,2 10,6 6,6 Z",
+            // Summer sun disc + rays
+            "summer" => "M 6,3 A 3,3 0 1 0 6,9 A 3,3 0 1 0 6,3 Z M 6,0.5 V 1.5 M 6,10.5 V 11.5 M 0.5,6 H 1.5 M 10.5,6 H 11.5",
+            // Autumn maple/leaf diamond
+            _ => "M 6,1 L 10,5 L 8,10 L 6,8.5 L 4,10 L 2,5 Z"
+        };
+    }
+
+    private void OnClimateChanged(object? sender, EventArgs e)
+    {
+        if (string.IsNullOrWhiteSpace(_settingsService.Current.CommunityThemeName))
+        {
+            return;
+        }
+
+        RunOnDispatcher(() => ApplySettingsToProperties(_settingsService.Current));
     }
 
     private void RefreshMonitorInfo()
@@ -828,5 +922,9 @@ public sealed partial class IslandShellViewModel : ObservableObject, IDisposable
         _displayService.DisplaysChanged -= OnDisplaysChanged;
         _settingsService.SettingsChanged -= OnSettingsChanged;
         _hotkeyService.HotkeyTriggered -= OnHotkeyTriggered;
+        if (_climateStateProvider is not null)
+        {
+            _climateStateProvider.ClimateChanged -= OnClimateChanged;
+        }
     }
 }

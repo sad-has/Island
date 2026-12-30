@@ -422,7 +422,7 @@ public partial class IslandWindow : Window
 
         IslandSurface.Width = width;
         IslandSurface.Height = height;
-        IslandSurface.CornerRadius = new CornerRadius(radius);
+        IslandSurface.CornerRadius = radius;
 
         SetActiveLayerImmediate(state);
     }
@@ -455,7 +455,7 @@ public partial class IslandWindow : Window
         var heightAnim = new DoubleAnimation(targetHeight, duration) { EasingFunction = ease };
         var radiusAnim = new CornerRadiusAnimation
         {
-            To = new CornerRadius(targetRadius),
+            To = targetRadius,
             Duration = duration,
             EasingFunction = ease
         };
@@ -545,12 +545,42 @@ public partial class IslandWindow : Window
         return IslandVisualState.Collapsed;
     }
 
-    private (double Width, double Height, double CornerRadius) GetGeometryForState(IslandVisualState state) => state switch
+    private (double Width, double Height, CornerRadius Radius) GetGeometryForState(IslandVisualState state)
     {
-        IslandVisualState.Expanded => (_viewModel.ExpandedWidth, _viewModel.ExpandedHeight, _viewModel.ExpandedCornerRadius),
-        IslandVisualState.CompactActivity => (Math.Max(_viewModel.CollapsedWidth + 80, 296), _viewModel.CollapsedHeight + 2, (_viewModel.CollapsedHeight + 2) / 2.0),
-        _ => (_viewModel.CollapsedWidth, _viewModel.CollapsedHeight, _viewModel.CollapsedCornerRadius)
-    };
+        var style = _viewModel.IslandStyle;
+        var extraNotchWidth = style == IslandStyleMode.AppleNotch ? 28.0 : 0.0;
+        var seasonalWidth = _viewModel.HasSeasonalFlavor ? 6.0 : 0.0;
+        return (style, state) switch
+        {
+            (IslandStyleMode.AppleNotch, IslandVisualState.Expanded) =>
+                (_viewModel.ExpandedWidth, _viewModel.ExpandedHeight, new CornerRadius(0, 0, Math.Clamp(_viewModel.ExpandedCornerRadius, 14, 28), Math.Clamp(_viewModel.ExpandedCornerRadius, 14, 28))),
+            (IslandStyleMode.AppleNotch, IslandVisualState.CompactActivity) =>
+                (Math.Max(_viewModel.CollapsedWidth + 84, 304), _viewModel.CollapsedHeight, new CornerRadius(0, 0, 16, 16)),
+            (IslandStyleMode.AppleNotch, _) =>
+                (_viewModel.CollapsedWidth + extraNotchWidth + seasonalWidth, Math.Max(30, _viewModel.CollapsedHeight - 2), new CornerRadius(0, 0, 15, 15)),
+
+            (IslandStyleMode.ArchitecturalHud, IslandVisualState.Expanded) =>
+                (_viewModel.ExpandedWidth, _viewModel.ExpandedHeight, new CornerRadius(Math.Min(12, _viewModel.ExpandedCornerRadius))),
+            (IslandStyleMode.ArchitecturalHud, IslandVisualState.CompactActivity) =>
+                (Math.Max(_viewModel.CollapsedWidth + 86, 304), _viewModel.CollapsedHeight, new CornerRadius(8)),
+            (IslandStyleMode.ArchitecturalHud, _) =>
+                (_viewModel.CollapsedWidth + 8 + seasonalWidth, Math.Max(30, _viewModel.CollapsedHeight - 2), new CornerRadius(7)),
+
+            (IslandStyleMode.CompactCapsule, IslandVisualState.Expanded) =>
+                (_viewModel.ExpandedWidth, _viewModel.ExpandedHeight, new CornerRadius(_viewModel.ExpandedCornerRadius)),
+            (IslandStyleMode.CompactCapsule, IslandVisualState.CompactActivity) =>
+                (Math.Max(_viewModel.CollapsedWidth + 64, 276), Math.Max(30, _viewModel.CollapsedHeight - 4), new CornerRadius(Math.Max(30, _viewModel.CollapsedHeight - 4) / 2.0)),
+            (IslandStyleMode.CompactCapsule, _) =>
+                (Math.Max(168, _viewModel.CollapsedWidth - 24 + seasonalWidth), Math.Max(28, _viewModel.CollapsedHeight - 8), new CornerRadius(Math.Max(28, _viewModel.CollapsedHeight - 8) / 2.0)),
+
+            (_, IslandVisualState.Expanded) =>
+                (_viewModel.ExpandedWidth, _viewModel.ExpandedHeight, new CornerRadius(_viewModel.ExpandedCornerRadius)),
+            (_, IslandVisualState.CompactActivity) =>
+                (Math.Max(_viewModel.CollapsedWidth + 80, 296), _viewModel.CollapsedHeight + 2, new CornerRadius((_viewModel.CollapsedHeight + 2) / 2.0)),
+            _ =>
+                (_viewModel.CollapsedWidth + seasonalWidth, _viewModel.CollapsedHeight, new CornerRadius(_viewModel.CollapsedCornerRadius))
+        };
+    }
 
     private int ResolveAnimationDuration(int fullMs, int reducedMs)
     {

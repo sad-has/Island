@@ -30,7 +30,7 @@
         Background="{x:Null}"
         UseLayoutRounding="True"
         SnapsToDevicePixels="True"
-        Margin="24,8,24,28">
+        Margin="{Binding HostSurfaceMargin}">
 
     <Border x:Name="IslandSurface"
             HorizontalAlignment="{Binding IslandHorizontalAlignment}"
@@ -40,7 +40,7 @@
             CornerRadius="18"
             Background="{DynamicResource IslandSurfaceBrush}"
             BorderBrush="{DynamicResource IslandBorderBrush}"
-            BorderThickness="1"
+            BorderThickness="{Binding SurfaceBorderThickness}"
             Cursor="Hand"
             RenderTransformOrigin="0.5,0.5"
             AutomationProperties.Name="ISLAND floating control center"
@@ -66,8 +66,37 @@
         <!-- Inner 1px specular bevel -->
         <Border IsHitTestVisible="False"
                 BorderBrush="{DynamicResource IslandInnerBevelBrush}"
-                BorderThickness="1"
+                BorderThickness="{Binding SurfaceBorderThickness}"
                 CornerRadius="{Binding CornerRadius, ElementName=IslandSurface}" />
+
+        <!-- Subtle Frosty Snowfall Watermark when Expanded & Winter Snowfall is active -->
+        <Canvas IsHitTestVisible="False"
+                ClipToBounds="True">
+          <Canvas.Style>
+            <Style TargetType="Canvas">
+              <Setter Property="Visibility" Value="Collapsed" />
+              <Style.Triggers>
+                <MultiDataTrigger>
+                  <MultiDataTrigger.Conditions>
+                    <Condition Binding="{Binding IsWinterSnowFlavor}" Value="True" />
+                    <Condition Binding="{Binding IsExpanded}" Value="True" />
+                  </MultiDataTrigger.Conditions>
+                  <Setter Property="Visibility" Value="Visible" />
+                </MultiDataTrigger>
+              </Style.Triggers>
+            </Style>
+          </Canvas.Style>
+          <Path Canvas.Right="22"
+                Canvas.Bottom="18"
+                Opacity="0.14"
+                Data="M 16,1 V 31 M 3,8.5 L 29,23.5 M 29,8.5 L 3,23.5 M 12,5 L 16,9 L 20,5 M 12,27 L 16,23 L 20,27"
+                Stroke="{DynamicResource IslandAccentBrush}"
+                StrokeThickness="1.5"
+                StrokeStartLineCap="Round"
+                StrokeEndLineCap="Round" />
+          <Ellipse Canvas.Right="64" Canvas.Bottom="34" Width="5" Height="5" Opacity="0.18" Fill="{DynamicResource IslandAccentBrush}" />
+          <Ellipse Canvas.Left="24" Canvas.Bottom="22" Width="4" Height="4" Opacity="0.15" Fill="{DynamicResource IslandAccentBrush}" />
+        </Canvas>
 
         <!-- COLLAPSED STATE -->
         <Grid x:Name="CollapsedLayer"
@@ -85,7 +114,19 @@
                      Height="6"
                      Margin="0,0,8,0"
                      VerticalAlignment="Center"
+                     Visibility="{Binding HasSeasonalFlavor, Converter={StaticResource InverseBoolToVis}}"
                      Fill="{DynamicResource IslandAccentBrush}" />
+            <Path Data="{Binding SeasonalIconGeometry}"
+                  Visibility="{Binding HasSeasonalFlavor, Converter={StaticResource BoolToVis}}"
+                  Width="12"
+                  Height="12"
+                  Margin="0,0,7,0"
+                  Stretch="Uniform"
+                  VerticalAlignment="Center"
+                  Stroke="{DynamicResource IslandAccentBrush}"
+                  StrokeThickness="1.4"
+                  StrokeStartLineCap="Round"
+                  StrokeEndLineCap="Round" />
             <TextBlock Text="{Binding CurrentTimeText}"
                        VerticalAlignment="Center"
                        FontFamily="{DynamicResource IslandDisplayFontFamily}"
@@ -94,6 +135,16 @@
                        Typography.NumeralAlignment="Tabular"
                        Foreground="{DynamicResource IslandTextPrimaryBrush}" />
           </StackPanel>
+
+          <!-- Mac-style Camera Lens Dot when Apple Notch style is active -->
+          <Grid Grid.Column="1"
+                Margin="8,0"
+                HorizontalAlignment="Center"
+                VerticalAlignment="Center"
+                Visibility="{Binding IsAppleNotchStyle, Converter={StaticResource BoolToVis}}">
+            <Ellipse Width="10" Height="10" Fill="#FF090B0E" Stroke="#FF252A34" StrokeThickness="1" />
+            <Ellipse Width="4" Height="4" Fill="#FF1E3A5F" Opacity="0.9" />
+          </Grid>
 
           <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
             <TextBlock Text="{Binding CurrentCompactDateText}"

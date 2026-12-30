@@ -22,6 +22,10 @@ public static class IslandPlacementCalculator
 
         var scale = monitor.ScaleFactor > 0 ? monitor.ScaleFactor : 1.0;
         var workArea = monitor.WorkArea;
+        var isNotch = settings.IslandStyle == IslandStyleMode.AppleNotch;
+
+        var effectiveTopPadDip = isNotch ? 0.0 : TopPaddingDip;
+        var effectiveTopMarginDip = isNotch ? 0.0 : Math.Max(0, settings.TopMargin);
 
         var maxContentWidthDip = Math.Max(settings.CollapsedWidth, settings.ExpandedWidth);
         var maxContentHeightDip = Math.Max(settings.CollapsedHeight, settings.ExpandedHeight);
@@ -35,18 +39,18 @@ public static class IslandPlacementCalculator
 
         if (workArea.Height > 0)
         {
-            var maxWorkHeightDip = Math.Max(60.0, (workArea.Height / scale) - (TopPaddingDip + BottomPaddingDip + Math.Max(0, settings.TopMargin)));
+            var maxWorkHeightDip = Math.Max(60.0, (workArea.Height / scale) - (effectiveTopPadDip + BottomPaddingDip + effectiveTopMarginDip));
             maxContentHeightDip = Math.Min(maxContentHeightDip, maxWorkHeightDip);
         }
 
         var dipWidth = maxContentWidthDip + HorizontalPaddingDip * 2;
-        var dipHeight = maxContentHeightDip + TopPaddingDip + BottomPaddingDip;
+        var dipHeight = maxContentHeightDip + effectiveTopPadDip + BottomPaddingDip;
 
         var physicalWidth = Math.Max(1, (int)Math.Round(dipWidth * scale));
         var physicalHeight = Math.Max(1, (int)Math.Round(dipHeight * scale));
-        var physicalTopMargin = (int)Math.Round(settings.TopMargin * scale);
+        var physicalTopMargin = (int)Math.Round(effectiveTopMarginDip * scale);
         var physicalHorizPad = (int)Math.Round(HorizontalPaddingDip * scale);
-        var physicalTopPad = (int)Math.Round(TopPaddingDip * scale);
+        var physicalTopPad = (int)Math.Round(effectiveTopPadDip * scale);
 
         var physicalX = settings.PositionMode switch
         {

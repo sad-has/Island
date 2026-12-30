@@ -37,6 +37,7 @@ public sealed class IslandSettings
     public double ExpandedHeight { get; set; } = 336;
     public double TopMargin { get; set; } = 10;
     public IslandPositionMode PositionMode { get; set; } = IslandPositionMode.TopCenter;
+    public IslandStyleMode IslandStyle { get; set; } = IslandStyleMode.DynamicPill;
     public ExpandedLayoutMode ExpandedLayout { get; set; } = ExpandedLayoutMode.Standard;
     public string? TargetMonitorDeviceName { get; set; }
     public bool ExpandOnHover { get; set; } = true;
@@ -103,6 +104,7 @@ public sealed class IslandSettings
         ExpandedHeight = ExpandedHeight,
         TopMargin = TopMargin,
         PositionMode = PositionMode,
+        IslandStyle = IslandStyle,
         ExpandedLayout = ExpandedLayout,
         TargetMonitorDeviceName = TargetMonitorDeviceName,
         ExpandOnHover = ExpandOnHover,
