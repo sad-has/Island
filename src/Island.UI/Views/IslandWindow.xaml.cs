@@ -39,8 +39,9 @@ public partial class IslandWindow : Window
     private MenuItem? _traySwitchDisplayItem;
     private bool _allowClose;
     private Storyboard? _particleStoryboard;
-    private int _cachedFrostWidth;
-    private int _cachedFrostHeight;
+    private string _cachedOverlaySeason = string.Empty;
+    private int _cachedOverlayWidth;
+    private int _cachedOverlayHeight;
 
     public IslandWindow(
         IslandShellViewModel viewModel,
@@ -101,7 +102,7 @@ public partial class IslandWindow : Window
         ApplyStateImmediately(_viewModel.VisualState);
         ApplyMonitorPlacement();
         UpdateSeasonalSurfaceClip();
-        EnsureFrostOverlayTexture();
+        EnsureSeasonalOverlayTexture();
     }
 
     private void OnWindowClosing(object? sender, CancelEventArgs e)
@@ -141,12 +142,12 @@ public partial class IslandWindow : Window
 
             AnimateToState(_viewModel.VisualState);
             UpdateSeasonalParticles();
-            EnsureFrostOverlayTexture();
+            EnsureSeasonalOverlayTexture();
         }
         else if (e.PropertyName is nameof(IslandShellViewModel.SeasonalSeasonKey) or nameof(IslandShellViewModel.HasSeasonalFlavor) or nameof(IslandShellViewModel.IsWinterSnowFlavor))
         {
             UpdateSeasonalParticles();
-            EnsureFrostOverlayTexture();
+            EnsureSeasonalOverlayTexture();
         }
         else if (e.PropertyName == nameof(IslandShellViewModel.IsPinned))
         {
@@ -211,25 +212,28 @@ public partial class IslandWindow : Window
         StartSeasonalParticles(_viewModel.SeasonalSeasonKey);
     }
 
-    private void EnsureFrostOverlayTexture()
+    private void EnsureSeasonalOverlayTexture()
     {
-        if (!_viewModel.IsWinterSnowFlavor || _viewModel.VisualState != IslandVisualState.Expanded)
+        if (!_viewModel.HasSeasonalFlavor || _viewModel.VisualState != IslandVisualState.Expanded)
         {
             return;
         }
 
+        var season = string.IsNullOrWhiteSpace(_viewModel.SeasonalSeasonKey) ? "winter" : _viewModel.SeasonalSeasonKey;
         var targetW = (int)Math.Clamp(Math.Round(_viewModel.ExpandedWidth), 200, 900);
         var targetH = (int)Math.Clamp(Math.Round(_viewModel.ExpandedHeight), 140, 700);
-        if (FrostCornerImage.Source is not null &&
-            _cachedFrostWidth == targetW &&
-            _cachedFrostHeight == targetH)
+        if (SeasonalOverlayImage.Source is not null &&
+            string.Equals(_cachedOverlaySeason, season, StringComparison.OrdinalIgnoreCase) &&
+            _cachedOverlayWidth == targetW &&
+            _cachedOverlayHeight == targetH)
         {
             return;
         }
 
-        _cachedFrostWidth = targetW;
-        _cachedFrostHeight = targetH;
-        FrostCornerImage.Source = FrostOverlayRenderer.CreateFrozenOverlay(targetW, targetH);
+        _cachedOverlaySeason = season;
+        _cachedOverlayWidth = targetW;
+        _cachedOverlayHeight = targetH;
+        SeasonalOverlayImage.Source = SeasonalOverlayRenderer.CreateSeasonalOverlay(season, targetW, targetH);
     }
 
     private void StartSeasonalParticles(string seasonKey)
@@ -239,7 +243,7 @@ public partial class IslandWindow : Window
         var width = Math.Max(280, _viewModel.ExpandedWidth);
         var height = Math.Max(200, _viewModel.ExpandedHeight);
         var reduced = _viewModel.Settings.AnimationIntensity == AnimationIntensity.Reduced;
-        var count = reduced ? 12 : (seasonKey == "winter" ? 26 : 16);
+        var count = reduced ? 12 : (seasonKey == "winter" ? 26 : 20);
 
         var sb = new Storyboard { RepeatBehavior = RepeatBehavior.Forever };
         Timeline.SetDesiredFrameRate(sb, 30);
@@ -250,56 +254,104 @@ public partial class IslandWindow : Window
             var delaySec = Random.Shared.NextDouble() * 4.5;
 
             UIElement particle;
-            double fallDurationSec;
+            double verticalStart;
+            double verticalEnd;
+            double durationSec;
             double driftAmp;
+            var pulseOpacity = false;
 
             if (seasonKey == "rainy")
             {
+                var streakBrush = new SolidColorBrush(Color.FromArgb((byte)(95 + Random.Shared.Next(75)), 125, 211, 252));
+                streakBrush.Freeze();
                 particle = new System.Windows.Shapes.Rectangle
                 {
                     Width = 1.4,
-                    Height = 8 + Random.Shared.NextDouble() * 5,
+                    Height = 9 + Random.Shared.NextDouble() * 6,
                     RadiusX = 0.7,
                     RadiusY = 0.7,
-                    Fill = new SolidColorBrush(Color.FromArgb((byte)(90 + Random.Shared.Next(70)), 125, 211, 252))
+                    Fill = streakBrush
                 };
-                fallDurationSec = 1.1 + Random.Shared.NextDouble() * 0.9;
-                driftAmp = 6;
+                verticalStart = -16;
+                verticalEnd = height + 16;
+                durationSec = 1.0 + Random.Shared.NextDouble() * 0.85;
+                driftAmp = 8;
             }
-            else
+            else if (seasonKey == "summer")
             {
-                var size = 2.0 + Random.Shared.NextDouble() * 2.8;
-                var fill = seasonKey switch
-                {
-                    "spring" => Color.FromArgb((byte)(80 + Random.Shared.Next(90)), 110, 231, 183),
-                    "autumn" => Color.FromArgb((byte)(95 + Random.Shared.Next(90)), 245, 130, 50),
-                    "summer" => Color.FromArgb((byte)(70 + Random.Shared.Next(80)), 251, 191, 36),
-                    _ => Color.FromArgb((byte)(110 + Random.Shared.Next(125)), 235, 245, 255)
-                };
+                // Rising warm golden sun-motes & shimmer bokeh floating gently upward
+                var isGlowOrb = i % 4 == 0;
+                var size = isGlowOrb ? (4.0 + Random.Shared.NextDouble() * 3.5) : (2.0 + Random.Shared.NextDouble() * 2.5);
+                var alpha = (byte)(isGlowOrb ? (55 + Random.Shared.Next(55)) : (95 + Random.Shared.Next(95)));
+                var fill = new SolidColorBrush(Color.FromArgb(alpha, 253, (byte)(195 + Random.Shared.Next(45)), 82));
+                fill.Freeze();
                 particle = new System.Windows.Shapes.Ellipse
                 {
                     Width = size,
                     Height = size,
-                    Fill = new SolidColorBrush(fill)
+                    Fill = fill
                 };
-                fallDurationSec = 4.5 + Random.Shared.NextDouble() * 4.5;
+                verticalStart = height + 14;
+                verticalEnd = -14;
+                durationSec = 5.5 + Random.Shared.NextDouble() * 5.0;
+                driftAmp = 12 + Random.Shared.NextDouble() * 14;
+                pulseOpacity = true;
+            }
+            else if (seasonKey is "spring" or "autumn")
+            {
+                var leafW = 4.2 + Random.Shared.NextDouble() * 3.2;
+                var leafH = 2.2 + Random.Shared.NextDouble() * 1.6;
+                var color = seasonKey == "spring"
+                    ? ((i % 3 == 0)
+                        ? Color.FromArgb((byte)(90 + Random.Shared.Next(75)), 249, 168, 212)
+                        : Color.FromArgb((byte)(80 + Random.Shared.Next(80)), 110, 231, 183))
+                    : ((i % 2 == 0)
+                        ? Color.FromArgb((byte)(100 + Random.Shared.Next(85)), 234, 88, 12)
+                        : Color.FromArgb((byte)(90 + Random.Shared.Next(80)), 245, 158, 11));
+                var fill = new SolidColorBrush(color);
+                fill.Freeze();
+                particle = new System.Windows.Shapes.Ellipse
+                {
+                    Width = leafW,
+                    Height = leafH,
+                    Fill = fill
+                };
+                verticalStart = -14;
+                verticalEnd = height + 14;
+                durationSec = 5.0 + Random.Shared.NextDouble() * 4.5;
+                driftAmp = 16 + Random.Shared.NextDouble() * 18;
+            }
+            else
+            {
+                var size = 2.0 + Random.Shared.NextDouble() * 2.8;
+                var fill = new SolidColorBrush(Color.FromArgb((byte)(110 + Random.Shared.Next(125)), 235, 245, 255));
+                fill.Freeze();
+                particle = new System.Windows.Shapes.Ellipse
+                {
+                    Width = size,
+                    Height = size,
+                    Fill = fill
+                };
+                verticalStart = -14;
+                verticalEnd = height + 14;
+                durationSec = 4.5 + Random.Shared.NextDouble() * 4.5;
                 driftAmp = 10 + Random.Shared.NextDouble() * 14;
             }
 
-            var tt = new TranslateTransform(seedX, -14);
+            var tt = new TranslateTransform(seedX, verticalStart);
             particle.RenderTransform = tt;
             ParticleEffectCanvas.Children.Add(particle);
 
-            var fallAnim = new DoubleAnimation(-14, height + 14, TimeSpan.FromSeconds(fallDurationSec))
+            var vertAnim = new DoubleAnimation(verticalStart, verticalEnd, TimeSpan.FromSeconds(durationSec))
             {
                 BeginTime = TimeSpan.FromSeconds(delaySec),
                 RepeatBehavior = RepeatBehavior.Forever
             };
-            Storyboard.SetTarget(fallAnim, particle);
-            Storyboard.SetTargetProperty(fallAnim, new PropertyPath("(UIElement.RenderTransform).(TranslateTransform.Y)"));
-            sb.Children.Add(fallAnim);
+            Storyboard.SetTarget(vertAnim, particle);
+            Storyboard.SetTargetProperty(vertAnim, new PropertyPath("(UIElement.RenderTransform).(TranslateTransform.Y)"));
+            sb.Children.Add(vertAnim);
 
-            var swayDuration = fallDurationSec * 0.5;
+            var swayDuration = durationSec * 0.5;
             var swayAnim = new DoubleAnimation(seedX - driftAmp, seedX + driftAmp, TimeSpan.FromSeconds(swayDuration))
             {
                 BeginTime = TimeSpan.FromSeconds(delaySec),
@@ -310,6 +362,20 @@ public partial class IslandWindow : Window
             Storyboard.SetTarget(swayAnim, particle);
             Storyboard.SetTargetProperty(swayAnim, new PropertyPath("(UIElement.RenderTransform).(TranslateTransform.X)"));
             sb.Children.Add(swayAnim);
+
+            if (pulseOpacity)
+            {
+                var shimmer = new DoubleAnimation(0.25, 0.95, TimeSpan.FromSeconds(1.6 + Random.Shared.NextDouble() * 1.4))
+                {
+                    BeginTime = TimeSpan.FromSeconds(delaySec),
+                    AutoReverse = true,
+                    RepeatBehavior = RepeatBehavior.Forever,
+                    EasingFunction = new SineEase { EasingMode = EasingMode.EaseInOut }
+                };
+                Storyboard.SetTarget(shimmer, particle);
+                Storyboard.SetTargetProperty(shimmer, new PropertyPath(OpacityProperty));
+                sb.Children.Add(shimmer);
+            }
         }
 
         _particleStoryboard = sb;

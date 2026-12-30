@@ -116,8 +116,8 @@
               </Path.Fill>
             </Path>
 
-            <!-- Procedural Dendritic Frost Ferns & Ice-Grain Mist (Expanded Winter Look) -->
-            <Image x:Name="FrostCornerImage"
+            <!-- Procedural Seasonal Corner/Edge Overlay (Frost, Sunbeams, Spring Bloom, Autumn Foliage, Storm Droplets) -->
+            <Image x:Name="SeasonalOverlayImage"
                    Stretch="Fill"
                    RenderOptions.BitmapScalingMode="HighQuality"
                    IsHitTestVisible="False">
@@ -127,7 +127,7 @@
                   <Style.Triggers>
                     <MultiDataTrigger>
                       <MultiDataTrigger.Conditions>
-                        <Condition Binding="{Binding IsWinterSnowFlavor}" Value="True" />
+                        <Condition Binding="{Binding HasSeasonalFlavor}" Value="True" />
                         <Condition Binding="{Binding IsExpanded}" Value="True" />
                       </MultiDataTrigger.Conditions>
                       <Setter Property="Visibility" Value="Visible" />
