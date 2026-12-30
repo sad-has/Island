@@ -8,6 +8,11 @@ using Island.Infrastructure.Display;
 using Island.Infrastructure.Settings;
 using Island.Infrastructure.Tray;
 using Island.Infrastructure.Windowing;
+using Island.Modules.Clipboard;
+using Island.Modules.Notifications;
+using Island.Modules.QuickActions;
+using Island.Modules.SystemMonitor;
+using Island.Modules.Weather;
 using Island.Themes;
 using Island.UI.ViewModels;
 using Island.UI.Views;
@@ -59,12 +64,14 @@ public partial class App : Application
                 loadedSettings.BackgroundOpacity,
                 loadedSettings.FontScale);
 
-            var moduleRegistry = _serviceProvider.GetRequiredService<IModuleRegistry>();
-            await moduleRegistry.InitializeEnabledModulesAsync(_serviceProvider, loadedSettings.EnabledModuleIds);
+            RegisterModuleDataTemplates(_serviceProvider);
 
             _mainWindow = _serviceProvider.GetRequiredService<IslandWindow>();
             MainWindow = _mainWindow;
             _mainWindow.Show();
+
+            var moduleRegistry = _serviceProvider.GetRequiredService<IModuleRegistry>();
+            await moduleRegistry.InitializeEnabledModulesAsync(_serviceProvider, loadedSettings.EnabledModuleIds);
 
             var windowCoordinator = _serviceProvider.GetRequiredService<IAppWindowCoordinator>();
             var skipOnboarding = e.Args.Contains("--skip-onboarding", StringComparer.OrdinalIgnoreCase);
@@ -129,6 +136,18 @@ public partial class App : Application
         base.OnExit(e);
     }
 
+    private static void RegisterModuleDataTemplates(IServiceProvider serviceProvider)
+    {
+        var contributors = serviceProvider.GetServices<IModulePanelContributor>();
+        foreach (var contributor in contributors)
+        {
+            if (contributor.ResourceDictionaryUri is { } uri)
+            {
+                Current.Resources.MergedDictionaries.Add(new ResourceDictionary { Source = uri });
+            }
+        }
+    }
+
     private static void ConfigureServices(IServiceCollection services)
     {
         services.AddLogging(builder =>
@@ -142,8 +161,14 @@ public partial class App : Application
         services.AddSingleton<IModuleRegistry>(moduleRegistry);
         services.AddSingleton<IActivityCoordinator, ActivityCoordinator>();
         services.AddSingleton<IIslandStateCoordinator, IslandStateCoordinator>();
+        services.AddSingleton<INotificationFeedService, NotificationFeedService>();
 
-        // Future Phase 3 modules will register their services through moduleRegistry.RegisterServices(services).
+        // Register Phase 3 feature modules
+        moduleRegistry.Register(new ClipboardModule());
+        moduleRegistry.Register(new WeatherModule());
+        moduleRegistry.Register(new SystemMonitorModule());
+        moduleRegistry.Register(new QuickActionsModule());
+        moduleRegistry.Register(new NotificationsModule());
         moduleRegistry.RegisterServices(services);
 
         // Infrastructure services

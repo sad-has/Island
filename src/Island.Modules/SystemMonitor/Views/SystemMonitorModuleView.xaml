@@ -1,0 +1,123 @@
+<UserControl x:Class="Island.Modules.SystemMonitor.Views.SystemMonitorModuleView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <ScrollViewer VerticalScrollBarVisibility="Auto">
+    <StackPanel>
+      <!-- Top Controls & Sparkline -->
+      <Grid Margin="0,0,0,8">
+        <Grid.ColumnDefinitions>
+          <ColumnDefinition Width="*" />
+          <ColumnDefinition Width="Auto" />
+          <ColumnDefinition Width="Auto" />
+        </Grid.ColumnDefinitions>
+
+        <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
+          <TextBlock Text="Uptime: "
+                     FontSize="{DynamicResource IslandFontSizeMicro}"
+                     Foreground="{DynamicResource IslandTextMutedBrush}" />
+          <TextBlock Text="{Binding UptimeText}"
+                     FontSize="{DynamicResource IslandFontSizeMicro}"
+                     FontWeight="SemiBold"
+                     Typography.NumeralAlignment="Tabular"
+                     Foreground="{DynamicResource IslandTextSecondaryBrush}" />
+        </StackPanel>
+
+        <ToggleButton Grid.Column="1"
+                      Style="{DynamicResource IslandToggleChipStyle}"
+                      Height="26"
+                      Padding="9,0"
+                      Margin="0,0,5,0"
+                      IsChecked="{Binding EnableHardwareSensors, Mode=OneWay}"
+                      Command="{Binding ToggleHardwareSensorsCommand}"
+                      ToolTip="Toggle optional LibreHardwareMonitor GPU &amp; temperature sensors">
+          <TextBlock Text="Sensors" FontSize="{DynamicResource IslandFontSizeMicro}" />
+        </ToggleButton>
+
+        <Button Grid.Column="2"
+                Style="{DynamicResource IslandChipButtonStyle}"
+                Height="26"
+                Padding="8,0"
+                Command="{Binding RefreshNowCommand}"
+                ToolTip="Sample metrics immediately">
+          <TextBlock Text="↻" FontSize="{DynamicResource IslandFontSizeMicro}" />
+        </Button>
+      </Grid>
+
+      <!-- CPU & RAM Row -->
+      <Grid Margin="0,0,0,8">
+        <Grid.ColumnDefinitions>
+          <ColumnDefinition Width="*" />
+          <ColumnDefinition Width="8" />
+          <ColumnDefinition Width="*" />
+        </Grid.ColumnDefinitions>
+
+        <Border Grid.Column="0"
+                Background="{DynamicResource IslandCardBrush}"
+                BorderBrush="{DynamicResource IslandBorderBrush}"
+                BorderThickness="1"
+                CornerRadius="11"
+                Padding="11,9">
+          <StackPanel>
+            <Grid>
+              <TextBlock Text="CPU" FontSize="{DynamicResource IslandFontSizeMicro}" Foreground="{DynamicResource IslandTextMutedBrush}" />
+              <TextBlock HorizontalAlignment="Right" Text="{Binding CpuText}" FontSize="{DynamicResource IslandFontSizeSmall}" FontWeight="SemiBold" Typography.NumeralAlignment="Tabular" />
+            </Grid>
+            <ProgressBar Height="4" Minimum="0" Maximum="100" Value="{Binding CpuPercent}" Margin="0,6,0,5"
+                         Foreground="{DynamicResource IslandAccentBrush}" Background="{DynamicResource IslandChipBrush}" BorderThickness="0" />
+            <Polyline Points="{Binding CpuSparklinePoints}"
+                      Stroke="{DynamicResource IslandAccentBrush}"
+                      StrokeThickness="1.5"
+                      Height="28"
+                      Stretch="None" />
+          </StackPanel>
+        </Border>
+
+        <Border Grid.Column="2"
+                Background="{DynamicResource IslandCardBrush}"
+                BorderBrush="{DynamicResource IslandBorderBrush}"
+                BorderThickness="1"
+                CornerRadius="11"
+                Padding="11,9">
+          <StackPanel>
+            <Grid>
+              <TextBlock Text="Memory" FontSize="{DynamicResource IslandFontSizeMicro}" Foreground="{DynamicResource IslandTextMutedBrush}" />
+              <TextBlock HorizontalAlignment="Right" Text="{Binding RamText}" FontSize="{DynamicResource IslandFontSizeMicro}" FontWeight="SemiBold" Typography.NumeralAlignment="Tabular" />
+            </Grid>
+            <ProgressBar Height="4" Minimum="0" Maximum="100" Value="{Binding RamPercent}" Margin="0,6,0,8"
+                         Foreground="{DynamicResource IslandStatusHealthyBrush}" Background="{DynamicResource IslandChipBrush}" BorderThickness="0" />
+            <Grid>
+              <TextBlock Text="Disk" FontSize="{DynamicResource IslandFontSizeMicro}" Foreground="{DynamicResource IslandTextMutedBrush}" />
+              <TextBlock HorizontalAlignment="Right" Text="{Binding DiskText}" FontSize="{DynamicResource IslandFontSizeMicro}" Foreground="{DynamicResource IslandTextSecondaryBrush}" />
+            </Grid>
+          </StackPanel>
+        </Border>
+      </Grid>
+
+      <!-- GPU, Temps, Network, Battery -->
+      <Border Background="{DynamicResource IslandCardBrush}"
+              BorderBrush="{DynamicResource IslandBorderBrush}"
+              BorderThickness="1"
+              CornerRadius="11"
+              Padding="11,9">
+        <StackPanel>
+          <Grid Margin="0,0,0,4">
+            <TextBlock Text="GPU Utilization" FontSize="{DynamicResource IslandFontSizeMicro}" Foreground="{DynamicResource IslandTextMutedBrush}" />
+            <TextBlock HorizontalAlignment="Right" Text="{Binding GpuText}" FontSize="{DynamicResource IslandFontSizeMicro}" FontWeight="Medium" />
+          </Grid>
+          <Grid Margin="0,0,0,4">
+            <TextBlock Text="Temperatures" FontSize="{DynamicResource IslandFontSizeMicro}" Foreground="{DynamicResource IslandTextMutedBrush}" />
+            <TextBlock HorizontalAlignment="Right" Text="{Binding TemperaturesText}" FontSize="{DynamicResource IslandFontSizeMicro}" FontWeight="Medium" />
+          </Grid>
+          <Grid Margin="0,0,0,4">
+            <TextBlock Text="Network" FontSize="{DynamicResource IslandFontSizeMicro}" Foreground="{DynamicResource IslandTextMutedBrush}" />
+            <TextBlock HorizontalAlignment="Right" Text="{Binding NetworkText}" FontSize="{DynamicResource IslandFontSizeMicro}" Typography.NumeralAlignment="Tabular" FontWeight="Medium" />
+          </Grid>
+          <Grid>
+            <TextBlock Text="Power / Battery" FontSize="{DynamicResource IslandFontSizeMicro}" Foreground="{DynamicResource IslandTextMutedBrush}" />
+            <TextBlock HorizontalAlignment="Right" Text="{Binding BatteryText}" FontSize="{DynamicResource IslandFontSizeMicro}" FontWeight="Medium" />
+          </Grid>
+        </StackPanel>
+      </Border>
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

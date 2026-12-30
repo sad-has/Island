@@ -4,16 +4,18 @@
 
 ISLAND is a lightweight, modular Dynamic Island control center for Windows 10 and Windows 11, built natively with C#, .NET 10, and WPF.
 
-## Current Milestone: Phase 2 — Visual Experience
+## Current Milestone: Phase 3 — Functional Modules
 
-Phases 1 and 2 deliver the core floating shell and visual experience:
+Phases 1–3 deliver the floating shell, visual experience, and all five native Windows modules:
 - Floating top-centered pill (`Collapsed`, `CompactActivity`, and `Expanded` states) with smooth `CornerRadiusAnimation`
-- Non-focus-stealing Win32 window behavior (`WS_EX_NOACTIVATE`, `WS_EX_TOOLWINDOW`, `HWND_TOPMOST`)
+- Non-focus-stealing Win32 window behavior (`WS_EX_NOACTIVATE`, `WS_EX_TOOLWINDOW`, `HWND_TOPMOST`) with on-demand keyboard focus for search inputs
 - Per-monitor `PerMonitorV2` DPI-aware placement and multi-display switching
-- Expanded module navigation (`Overview` / `Modules`), reusable `WidgetCard`, `EmptyStateView`, and `ErrorStateView` containers
-- Dedicated **Customization Studio** (`SettingsWindow`) with live Dark/Light/System theme switching, accent presets + hex validation, opacity/corner-radius/font-scale/dimension sliders, behavior controls, and About & Credits
-- 3-step first-launch welcome and quick personalization flow (`OnboardingWindow`)
-- Native Win32 system tray icon with styled context menu and atomic JSON settings persistence (`%LocalAppData%\ISLAND\settings.json`)
+- **Clipboard**: Event-driven `WM_CLIPBOARDUPDATE` history with text/image previews, pin, search, pause toggle, sensitive-content filtering, and opt-in SQLite storage
+- **Weather**: Keyless Open-Meteo geocoding + hourly & 7-day forecasts, caching, throttling, offline fallback, and opt-in geolocation
+- **System Monitor**: Native CPU/RAM/disk/battery/network/uptime telemetry with adaptive polling and opt-in hardware sensors
+- **Quick Actions**: Native Core Audio volume/mute, WMI/DDC brightness, PNG screenshot capture, app/folder/`ms-settings:` launchers, and `SendInput` shortcuts
+- **Notifications**: Deduplicated temporary notification cards with Windows `UserNotificationListener` integration
+- Dedicated **Customization Studio** (`SettingsWindow`) and 3-step first-launch welcome wizard (`OnboardingWindow`)
 
 See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), [docs/ROADMAP.md](docs/ROADMAP.md), and [docs/PROGRESS.md](docs/PROGRESS.md) for detailed architecture and roadmap status.
 

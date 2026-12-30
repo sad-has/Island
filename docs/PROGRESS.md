@@ -1,48 +1,41 @@
 # Development Progress Log
 
 ## Phase 1 — Foundation (Completed)
+- Layered solution architecture (`Island.Core`, `Island.Infrastructure`, `Island.Themes`, `Island.UI`, `Island.App`), non-focus-stealing Win32 window (`WS_EX_NOACTIVATE`, `WS_EX_TOOLWINDOW`, `HWND_TOPMOST`), per-monitor DPI positioning, `CornerRadiusAnimation`, native tray icon, and atomic JSON settings.
 
-### Environment Inspection & Setup
-- Workspace initialized cleanly as a Git repository.
-- Host verified: Windows 11 Pro (`10.0.26200`), Git `2.54.0`.
-- Installed and verified `.NET 10.0.405` SDK (user-local at `%LocalAppData%\Microsoft\dotnet`, added to User `PATH` and `DOTNET_ROOT`).
-
-### Completed Phase 1 Deliverables
-- **Solution & Modular Architecture**:
-  - `Island.Core` (`net10.0`): Enums, domain models, service interfaces, `ModuleRegistry`, `ActivityCoordinator`, `IslandStateCoordinator`, and `IslandPlacementCalculator`.
-  - `Island.Infrastructure` (`net10.0-windows`): `Win32DisplayService`, `Win32WindowInteropService`, `JsonSettingsService`, and `Win32TrayIconService`.
-  - `Island.Themes` (`net10.0-windows`): Design tokens, Dark and Light themes, and dynamic `ThemeService`.
-  - `Island.UI` (`net10.0-windows`): `IslandWindow` with Collapsed, CompactActivity, and Expanded states, `CornerRadiusAnimation`, hover dwell & auto-collapse timers, pin-open toggle, alignment cycling, multi-display switching, and styled tooltips/tray menu.
-  - `Island.App` (`net10.0-windows`): DI composition root, single-instance mutex, unhandled exception recovery, and graceful shutdown.
-- **Verification**:
-  - `dotnet build Island.sln`: 0 warnings, 0 errors.
-  - `dotnet test Island.sln`: 14/14 xUnit tests passed (`Island.Core.Tests`: 11/11, `Island.Infrastructure.Tests`: 3/3).
+## Phase 2 — Visual Experience (Completed)
+- Expanded Graphite & Alabaster design system tokens, `WidgetCard`, `EmptyStateView`, `ErrorStateView`, `IslandWindow` module navigation bar, multi-section **Customization Studio** (`SettingsWindow`), 3-step first-launch welcome wizard (`OnboardingWindow`), and multi-resolution `assets/island.ico`.
 
 ---
 
-## Phase 2 — Visual Experience (Completed)
+## Phase 3 — Functional Modules (Completed)
 
-### Completed Phase 2 Deliverables
-- **Expanded Design System (`Island.Themes` & `Island.Core`)**:
-  - Added `WidgetDensity`, `ThemePresets`, and `ThemeDefinition` JSON schema foundation.
-  - Expanded `DesignTokens.xaml`, `DarkTheme.xaml`, and `LightTheme.xaml` with semantic error, warning, window, sidebar, and divider tokens plus dynamic `FontScale` support and hex validation in `ThemeService`.
-  - Added `DWMWA_USE_IMMUTABLE_DARK_MODE` support (`ConfigureStandardWindowTheme`) for native dark/light titlebars on secondary windows.
-  - Added multi-resolution `assets/island.ico` application icon.
-- **Reusable UI Controls & Navigation (`Island.UI`)**:
-  - Built `WidgetCard`, `EmptyStateView`, and `ErrorStateView` user controls plus shared styled `ComboBox`, `Slider`, `TextBox`, `Switch`, `NavPill`, `SidebarNav`, and `ScrollBar` templates in `IslandControls.xaml`.
-  - Upgraded `IslandWindow` with the `Overview` / `Modules` module navigation strip (`Ctrl+Tab` keyboard cycling + click/UIA two-way sync), `WidgetDensity`-driven card padding, Customization Studio launcher button, and honest `EmptyStateView` / `ErrorStateView` handling.
-- **Customization Studio & First-Launch Onboarding**:
-  - Built `SettingsWindow` (`SettingsViewModel`) with 5 sections: **Appearance** (live pill preview, Dark/Light/System theme, accent swatches + hex validation, opacity, corner radius, typography scale), **Layout & Display** (multi-monitor picker, top-edge alignment, widget density, dimensions), **Behavior** (hover-to-expand, clock seconds, animation intensity, delays, welcome guide replay), **Modules** (module status + empty/error states), and **About & Credits** (runtime info, MIT license, GitHub/settings folder links), plus live debounced persistence and `Reset to Defaults`.
-  - Built `OnboardingWindow` (`OnboardingViewModel`) 3-step first-launch welcome and live quick personalization wizard triggered automatically when `HasCompletedOnboarding` is false.
-  - Added `AppWindowCoordinator` (`IAppWindowCoordinator`) for clean single-instance secondary window management.
+### Completed Phase 3 Deliverables
+- **Extensible Module UI & Input Plumbing (`Island.Core`, `Island.UI`, `Island.App`)**:
+  - Added `IModulePanelContributor` so independent modules contribute navigation tabs, overview status chips, `DataTemplate` ResourceDictionaries, and panel visibility callbacks without coupling `Island.UI` to module implementations.
+  - Added on-demand `TextBox` window activation in `IslandWindow` so Clipboard and Weather search inputs accept keyboard typing while keeping hover/button interactions non-focus-stealing.
+  - Updated startup sequencing so `IslandWindow` renders immediately before async module initialization.
+- **Module 1 — Clipboard (`Island.Modules.Clipboard`)**:
+  - Message-only `HwndSource` + `AddClipboardFormatListener` (`WM_CLIPBOARDUPDATE`) capturing text and bounded PNG image previews.
+  - Respects `ExcludeClipboardContentFromMonitorProcessing`, `Clipboard Viewer Ignore`, and `CanIncludeInClipboardHistory = 0`.
+  - Live search, pin, copy-back, delete, clear unpinned, Pause Monitoring toggle, and opt-in SQLite storage (`PersistClipboardHistory = false` by default).
+- **Module 2 — Weather (`Island.Modules.Weather`)**:
+  - Open-Meteo geocoding search and 7-day / hourly forecast + sunrise/sunset + °C/°F unit toggle with zero API key required.
+  - 15-minute local JSON cache (`weather-cache.json`), 15-second manual refresh throttling, offline fallback banner, and strict opt-in `Geolocator` detection.
+- **Module 3 — System Monitor (`Island.Modules.SystemMonitor`)**:
+  - Native Win32 `GetSystemTimes`, `GlobalMemoryStatusEx`, `DriveInfo`, `GetSystemPowerStatus`, `NetworkInterface` throughput, and `Environment.TickCount64` uptime with CPU sparkline and adaptive polling rate (`2s` active / throttled background).
+  - Opt-in `LibreHardwareMonitorLib` GPU/temperature sensors that honestly display `"Unavailable"` when disabled or inaccessible without admin privileges.
+- **Module 4 — Quick Actions (`Island.Modules.QuickActions`)**:
+  - Native Core Audio COM master volume/mute (`IAudioEndpointVolume`), WMI + `dxva2` DDC/CI brightness (or `"Unavailable on this display"`), GDI PNG screenshot capture (clipboard + `Pictures\ISLAND Screenshots\`), app/folder/`ms-settings:` launchers, Win32 `SendInput` keyboard shortcuts, and inline Add/Remove shortcut management.
+- **Module 5 — Notifications (`Island.Modules.Notifications`)**:
+  - Shared deduplicating `NotificationFeedService` + Windows `UserNotificationListener` bridge with graceful fallback if denied or unpackaged, configurable duration, and card dismissal.
 - **Verification**:
-  - `dotnet build Island.sln --no-restore`: 0 warnings, 0 errors.
-  - `dotnet test Island.sln --no-build`: 15/15 xUnit tests passed (`Island.Core.Tests`: 12/12, `Island.Infrastructure.Tests`: 3/3).
-  - Live Windows 11 verification confirmed: first-launch `OnboardingWindow` + skip persistence, `SettingsWindow` Appearance & About sections, Dark ↔ Light theme switching, `Reset to Defaults`, `Overview` / `Modules` tab switching, and steady-state idle CPU (`0 ms` measured across 2-second idle check).
+  - `dotnet build Island.sln --no-restore`: 0 warnings, 0 errors across all 13 projects.
+  - `dotnet test Island.sln --no-build`: 20/20 xUnit tests passed (`Island.Core.Tests`: 12, `Island.Infrastructure.Tests`: 3, `Island.Modules.Tests`: 5).
+  - Live Windows 11 verification across all 5 module panels confirmed live clipboard capture, live Open-Meteo London forecast, live CPU/RAM/disk/network metrics, real audio/brightness/screenshot capture, and live Windows Notification Center connection.
 
-## Next Up: Phase 3 — Functional Modules
-- Implement **Clipboard** (`WM_CLIPBOARDUPDATE`, text/image preview, pin, search, pause, privacy-first opt-in persistence).
-- Implement **System Monitor** (CPU, RAM, disk, battery, network, uptime, optional LibreHardwareMonitor).
-- Implement **Weather** (Open-Meteo caching/throttling, hourly & weekly forecast, sunrise/sunset).
-- Implement **Quick Actions** (volume, brightness, screenshot, apps, folders, settings, shortcuts).
-- Implement **Notifications** (Windows notification listener, deduping, temporary cards, dismissal).
+## Next Up: Phase 4 — Customization & Extensibility
+- Module visibility/ordering toggles and layout presets inside Customization Studio.
+- Community JSON theme loader and live theme editor.
+- Global keyboard shortcuts (`RegisterHotKey`).
+- Full module settings UI in Customization Studio + Reset to Default.

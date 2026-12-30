@@ -470,7 +470,7 @@
                   <TextBlock Text="Expanded Panel Width" FontSize="{DynamicResource IslandFontSizeSmall}" />
                   <TextBlock Grid.Column="1" HorizontalAlignment="Right" Text="{Binding ExpandedWidth, StringFormat={}{0:F0} px}" Foreground="{DynamicResource IslandTextSecondaryBrush}" />
                 </Grid>
-                <Slider Style="{StaticResource IslandSliderStyle}" Minimum="360" Maximum="640" TickFrequency="8" IsSnapToTickEnabled="True" Value="{Binding ExpandedWidth}" Margin="0,0,0,12" />
+                <Slider Style="{StaticResource IslandSliderStyle}" Minimum="360" Maximum="760" TickFrequency="8" IsSnapToTickEnabled="True" Value="{Binding ExpandedWidth}" Margin="0,0,0,12" />
 
                 <Grid Margin="0,0,0,6">
                   <Grid.ColumnDefinitions>
@@ -480,7 +480,7 @@
                   <TextBlock Text="Expanded Panel Height" FontSize="{DynamicResource IslandFontSizeSmall}" />
                   <TextBlock Grid.Column="1" HorizontalAlignment="Right" Text="{Binding ExpandedHeight, StringFormat={}{0:F0} px}" Foreground="{DynamicResource IslandTextSecondaryBrush}" />
                 </Grid>
-                <Slider Style="{StaticResource IslandSliderStyle}" Minimum="200" Maximum="420" TickFrequency="4" IsSnapToTickEnabled="True" Value="{Binding ExpandedHeight}" />
+                <Slider Style="{StaticResource IslandSliderStyle}" Minimum="200" Maximum="560" TickFrequency="4" IsSnapToTickEnabled="True" Value="{Binding ExpandedHeight}" />
               </StackPanel>
             </controls:WidgetCard>
           </StackPanel>

@@ -24,6 +24,41 @@ public sealed record ModuleCardItem(
     string? ErrorMessage);
 
 /// <summary>
+/// Live overview summary chip contributed by an active module.
+/// </summary>
+public sealed record OverviewBadgeItem(string TabId, string Label, string Value);
+
+/// <summary>
+/// Interactive navigation pill entry inside the expanded Island header strip.
+/// </summary>
+public sealed partial class NavigationTabItem : ObservableObject
+{
+    private readonly Action<string> _onSelected;
+
+    public string Id { get; }
+    public string Label { get; }
+
+    [ObservableProperty]
+    private bool _isSelected;
+
+    public NavigationTabItem(string id, string label, bool isSelected, Action<string> onSelected)
+    {
+        Id = id;
+        Label = label;
+        _isSelected = isSelected;
+        _onSelected = onSelected;
+    }
+
+    partial void OnIsSelectedChanged(bool value)
+    {
+        if (value)
+        {
+            _onSelected(Id);
+        }
+    }
+}
+
+/// <summary>
 /// Primary ViewModel for the floating Dynamic Island shell across Collapsed, CompactActivity, and Expanded states.
 /// </summary>
 public sealed partial class IslandShellViewModel : ObservableObject, IDisposable
@@ -34,11 +69,15 @@ public sealed partial class IslandShellViewModel : ObservableObject, IDisposable
     private readonly IIslandStateCoordinator _stateCoordinator;
     private readonly IActivityCoordinator _activityCoordinator;
     private readonly IModuleRegistry _moduleRegistry;
+    private readonly IReadOnlyList<IModulePanelContributor> _panelContributors;
     private readonly IAppWindowCoordinator _windowCoordinator;
     private readonly IServiceProvider _serviceProvider;
     private readonly ILogger<IslandShellViewModel> _logger;
     private readonly DispatcherTimer _clockTimer;
+    private readonly DispatcherTimer _overviewRefreshTimer;
+    private readonly Dictionary<string, (IModulePanelContributor Contributor, object ViewModel)> _modulePanels = new(StringComparer.OrdinalIgnoreCase);
 
+    private IModulePanelContributor? _visibleContributor;
     private bool _disposed;
 
     [ObservableProperty]
@@ -126,21 +165,32 @@ public sealed partial class IslandShellViewModel : ObservableObject, IDisposable
     private bool _isModulesTabSelected;
 
     [ObservableProperty]
+    private bool _isModulePanelSelected;
+
+    [ObservableProperty]
+    private object? _activeModuleViewModel;
+
+    [ObservableProperty]
+    private bool _hasOverviewBadges;
+
+    [ObservableProperty]
     private double _collapsedWidth = 216;
 
     [ObservableProperty]
     private double _collapsedHeight = 36;
 
     [ObservableProperty]
-    private double _expandedWidth = 448;
+    private double _expandedWidth = 520;
 
     [ObservableProperty]
-    private double _expandedHeight = 268;
+    private double _expandedHeight = 336;
 
     [ObservableProperty]
     private double _expandedCornerRadius = 24;
 
     public ObservableCollection<ModuleCardItem> Modules { get; } = [];
+    public ObservableCollection<NavigationTabItem> NavigationTabs { get; } = [];
+    public ObservableCollection<OverviewBadgeItem> OverviewBadges { get; } = [];
 
     public double CollapsedCornerRadius => CollapsedHeight / 2.0;
 
@@ -156,6 +206,7 @@ public sealed partial class IslandShellViewModel : ObservableObject, IDisposable
         IIslandStateCoordinator stateCoordinator,
         IActivityCoordinator activityCoordinator,
         IModuleRegistry moduleRegistry,
+        IEnumerable<IModulePanelContributor> panelContributors,
         IAppWindowCoordinator windowCoordinator,
         IServiceProvider serviceProvider,
         ILogger<IslandShellViewModel> logger)
@@ -166,12 +217,19 @@ public sealed partial class IslandShellViewModel : ObservableObject, IDisposable
         _stateCoordinator = stateCoordinator;
         _activityCoordinator = activityCoordinator;
         _moduleRegistry = moduleRegistry;
+        _panelContributors = panelContributors.OrderBy(c => c.NavigationTab.Order).ToArray();
         _windowCoordinator = windowCoordinator;
         _serviceProvider = serviceProvider;
         _logger = logger;
 
         _clockTimer = new DispatcherTimer(DispatcherPriority.Background);
         _clockTimer.Tick += OnClockTimerTick;
+
+        _overviewRefreshTimer = new DispatcherTimer(DispatcherPriority.Background)
+        {
+            Interval = TimeSpan.FromSeconds(2)
+        };
+        _overviewRefreshTimer.Tick += (_, _) => RefreshOverviewBadges();
 
         _stateCoordinator.StateChanged += OnStateCoordinatorChanged;
         _stateCoordinator.PinChanged += OnPinCoordinatorChanged;
@@ -182,7 +240,7 @@ public sealed partial class IslandShellViewModel : ObservableObject, IDisposable
 
         ApplySettingsToProperties(_settingsService.Current);
         RefreshMonitorInfo();
-        RefreshModuleStatus();
+        RefreshModuleStatusAndTabs();
         RefreshActivity();
         UpdateClockAndScheduleNextTick();
     }
@@ -199,32 +257,66 @@ public sealed partial class IslandShellViewModel : ObservableObject, IDisposable
     [RelayCommand]
     private void SelectTab(string? tabId)
     {
-        var normalized = string.IsNullOrWhiteSpace(tabId) ? "overview" : tabId;
+        var normalized = string.IsNullOrWhiteSpace(tabId) ? "overview" : tabId.Trim();
+        if (!NavigationTabs.Any(t => string.Equals(t.Id, normalized, StringComparison.OrdinalIgnoreCase)))
+        {
+            normalized = "overview";
+        }
+
         SelectedTabId = normalized;
+
+        foreach (var tab in NavigationTabs)
+        {
+            var match = string.Equals(tab.Id, normalized, StringComparison.OrdinalIgnoreCase);
+            if (tab.IsSelected != match)
+            {
+                tab.IsSelected = match;
+            }
+        }
+
         IsOverviewTabSelected = string.Equals(normalized, "overview", StringComparison.OrdinalIgnoreCase);
         IsModulesTabSelected = string.Equals(normalized, "modules", StringComparison.OrdinalIgnoreCase);
-    }
 
-    partial void OnIsOverviewTabSelectedChanged(bool value)
-    {
-        if (value && SelectedTabId != "overview")
+        if (_modulePanels.TryGetValue(normalized, out var entry))
         {
-            SelectTab("overview");
+            ActiveModuleViewModel = entry.ViewModel;
+            IsModulePanelSelected = true;
+            UpdateVisibleModuleNotification(entry.Contributor);
         }
-    }
+        else
+        {
+            ActiveModuleViewModel = null;
+            IsModulePanelSelected = false;
+            UpdateVisibleModuleNotification(null);
+        }
 
-    partial void OnIsModulesTabSelectedChanged(bool value)
-    {
-        if (value && SelectedTabId != "modules")
+        if (IsOverviewTabSelected && IsExpanded)
         {
-            SelectTab("modules");
+            RefreshOverviewBadges();
         }
+
+        UpdateOverviewTimerState();
     }
 
     public void CycleNavigationTab(int direction)
     {
-        var next = IsOverviewTabSelected ? "modules" : "overview";
-        SelectTab(next);
+        if (NavigationTabs.Count <= 1)
+        {
+            return;
+        }
+
+        var currentIndex = -1;
+        for (var i = 0; i < NavigationTabs.Count; i++)
+        {
+            if (string.Equals(NavigationTabs[i].Id, SelectedTabId, StringComparison.OrdinalIgnoreCase))
+            {
+                currentIndex = i;
+                break;
+            }
+        }
+
+        var nextIndex = ((currentIndex + direction) % NavigationTabs.Count + NavigationTabs.Count) % NavigationTabs.Count;
+        SelectTab(NavigationTabs[nextIndex].Id);
     }
 
     [RelayCommand]
@@ -257,7 +349,7 @@ public sealed partial class IslandShellViewModel : ObservableObject, IDisposable
     private async Task RetryModulesAsync()
     {
         await _moduleRegistry.InitializeEnabledModulesAsync(_serviceProvider, _settingsService.Current.EnabledModuleIds);
-        RefreshModuleStatus();
+        RefreshModuleStatusAndTabs();
     }
 
     [RelayCommand]
@@ -393,10 +485,12 @@ public sealed partial class IslandShellViewModel : ObservableObject, IDisposable
         return 1;
     }
 
-    private void RefreshModuleStatus()
+    private void RefreshModuleStatusAndTabs()
     {
         var entries = _moduleRegistry.Entries;
         Modules.Clear();
+        var activeIds = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+
         foreach (var entry in entries)
         {
             Modules.Add(new ModuleCardItem(
@@ -406,6 +500,11 @@ public sealed partial class IslandShellViewModel : ObservableObject, IDisposable
                 entry.Descriptor.Version,
                 entry.State,
                 entry.LastError?.Message));
+
+            if (entry.State == ModuleLifecycleState.Active)
+            {
+                activeIds.Add(entry.Descriptor.Id);
+            }
         }
 
         HasRegisteredModules = entries.Count > 0;
@@ -418,11 +517,100 @@ public sealed partial class IslandShellViewModel : ObservableObject, IDisposable
         if (entries.Count == 0)
         {
             ModuleStatusText = "No feature modules enabled yet";
+        }
+        else
+        {
+            var activeCount = entries.Count(e => e.State == ModuleLifecycleState.Active);
+            ModuleStatusText = $"{activeCount} of {entries.Count} modules active";
+        }
+
+        RebuildNavigationTabs(activeIds);
+        RefreshOverviewBadges();
+    }
+
+    private void RebuildNavigationTabs(HashSet<string> activeModuleIds)
+    {
+        NavigationTabs.Clear();
+        NavigationTabs.Add(new NavigationTabItem("overview", "Overview", SelectedTabId == "overview", id => SelectTab(id)));
+
+        foreach (var contributor in _panelContributors)
+        {
+            var tab = contributor.NavigationTab;
+            if (!activeModuleIds.Contains(tab.Id))
+            {
+                continue;
+            }
+
+            if (!_modulePanels.ContainsKey(tab.Id))
+            {
+                try
+                {
+                    var vm = contributor.CreatePanelViewModel(_serviceProvider);
+                    _modulePanels[tab.Id] = (contributor, vm);
+                }
+                catch (Exception ex)
+                {
+                    _logger.LogError(ex, "Failed to create panel ViewModel for module {ModuleId}.", tab.Id);
+                    continue;
+                }
+            }
+
+            NavigationTabs.Add(new NavigationTabItem(
+                tab.Id,
+                tab.Label,
+                string.Equals(SelectedTabId, tab.Id, StringComparison.OrdinalIgnoreCase),
+                id => SelectTab(id)));
+        }
+
+        NavigationTabs.Add(new NavigationTabItem("modules", "Modules", SelectedTabId == "modules", id => SelectTab(id)));
+        SelectTab(SelectedTabId);
+    }
+
+    private void RefreshOverviewBadges()
+    {
+        OverviewBadges.Clear();
+        foreach (var tab in NavigationTabs)
+        {
+            if (!_modulePanels.TryGetValue(tab.Id, out var pair))
+            {
+                continue;
+            }
+
+            var badgeText = pair.Contributor.GetOverviewBadge();
+            if (!string.IsNullOrWhiteSpace(badgeText))
+            {
+                OverviewBadges.Add(new OverviewBadgeItem(tab.Id, tab.Label, badgeText));
+            }
+        }
+
+        HasOverviewBadges = OverviewBadges.Count > 0;
+    }
+
+    private void UpdateVisibleModuleNotification(IModulePanelContributor? nextVisible)
+    {
+        if (ReferenceEquals(_visibleContributor, nextVisible))
+        {
             return;
         }
 
-        var activeCount = entries.Count(e => e.State == ModuleLifecycleState.Active);
-        ModuleStatusText = $"{activeCount} of {entries.Count} modules active";
+        _visibleContributor?.OnPanelVisibilityChanged(false);
+        _visibleContributor = nextVisible;
+        _visibleContributor?.OnPanelVisibilityChanged(IsExpanded);
+    }
+
+    private void UpdateOverviewTimerState()
+    {
+        if (IsExpanded && IsOverviewTabSelected && _modulePanels.Count > 0 && !_disposed)
+        {
+            if (!_overviewRefreshTimer.IsEnabled)
+            {
+                _overviewRefreshTimer.Start();
+            }
+        }
+        else if (_overviewRefreshTimer.IsEnabled)
+        {
+            _overviewRefreshTimer.Stop();
+        }
     }
 
     private void RefreshActivity()
@@ -469,6 +657,18 @@ public sealed partial class IslandShellViewModel : ObservableObject, IDisposable
             VisualState = state;
             IsExpanded = state == IslandVisualState.Expanded;
             IsActivityState = state == IslandVisualState.CompactActivity;
+
+            if (IsExpanded)
+            {
+                RefreshOverviewBadges();
+                _visibleContributor?.OnPanelVisibilityChanged(true);
+            }
+            else
+            {
+                _visibleContributor?.OnPanelVisibilityChanged(false);
+            }
+
+            UpdateOverviewTimerState();
         });
     }
 
@@ -484,7 +684,7 @@ public sealed partial class IslandShellViewModel : ObservableObject, IDisposable
 
     private void OnModulesChanged(object? sender, EventArgs e)
     {
-        RunOnDispatcher(RefreshModuleStatus);
+        RunOnDispatcher(RefreshModuleStatusAndTabs);
     }
 
     private void OnDisplaysChanged(object? sender, EventArgs e)
@@ -529,6 +729,7 @@ public sealed partial class IslandShellViewModel : ObservableObject, IDisposable
         _disposed = true;
         _clockTimer.Stop();
         _clockTimer.Tick -= OnClockTimerTick;
+        _overviewRefreshTimer.Stop();
 
         _stateCoordinator.StateChanged -= OnStateCoordinatorChanged;
         _stateCoordinator.PinChanged -= OnPinCoordinatorChanged;

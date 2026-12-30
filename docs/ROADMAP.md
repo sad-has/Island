@@ -19,12 +19,12 @@
 - [x] Implement Light & Dark theme switching and live opacity/radius preview
 - [x] Implement first-launch onboarding experience, empty states, and error states
 
-## Phase 3 — Functional Modules
-- [ ] **Clipboard**: Event-driven `WM_CLIPBOARDUPDATE` listener, text/image previews, search, pin, pause monitoring, privacy-by-default (opt-in persistence)
-- [ ] **System Monitor**: Low-overhead CPU, RAM, disk, battery, network throughput, uptime, optional LibreHardwareMonitor GPU/temps with honest "Unavailable" states
-- [ ] **Weather**: Open-Meteo integration, caching/throttling, hourly & 7-day forecast, sunrise/sunset, manual & opt-in location
-- [ ] **Quick Actions**: Real volume/brightness control, screenshot capture, app/folder/Windows settings launchers
-- [ ] **Notifications**: Windows UserNotificationListener / toast feed with deduping, dismissal, and configurable duration
+## Phase 3 — Functional Modules *(Completed)*
+- [x] **Clipboard**: Event-driven `WM_CLIPBOARDUPDATE` listener, text/image previews, search, pin, pause monitoring, privacy-by-default (opt-in SQLite persistence)
+- [x] **System Monitor**: Low-overhead CPU, RAM, disk, battery, network throughput, uptime, optional LibreHardwareMonitor GPU/temps with honest "Unavailable" states
+- [x] **Weather**: Open-Meteo integration, caching/throttling, hourly & 7-day forecast, sunrise/sunset, manual & opt-in location
+- [x] **Quick Actions**: Real Core Audio volume, WMI/DDC brightness, screenshot capture, app/folder/Windows settings launchers, and `SendInput` shortcuts
+- [x] **Notifications**: Windows `UserNotificationListener` + deduplicating notification feed, dismissal, and configurable duration
 
 ## Phase 4 — Customization & Extensibility
 - [ ] Module ordering, enable/disable toggles, and density presets

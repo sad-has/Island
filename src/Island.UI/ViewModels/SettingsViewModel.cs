@@ -92,10 +92,10 @@ public sealed partial class SettingsViewModel : ObservableObject, IDisposable
     private double _collapsedHeight = 36;
 
     [ObservableProperty]
-    private double _expandedWidth = 448;
+    private double _expandedWidth = 520;
 
     [ObservableProperty]
-    private double _expandedHeight = 268;
+    private double _expandedHeight = 336;
 
     [ObservableProperty]
     private double _topMargin = 10;

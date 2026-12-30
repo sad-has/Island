@@ -45,7 +45,7 @@ Island.App (Composition Root, Startup, Lifetime, Tray Wiring)
    - Single-instance mutex guard, `AppWindowCoordinator` secondary window management, unhandled exception recovery, `Microsoft.Extensions.DependencyInjection` container wiring, and graceful shutdown disposal.
 
 6. **`src/Island.Modules/`** (Phase 3+)
-   - Independent pluggable modules (`Clipboard`, `Weather`, `SystemMonitor`, `QuickActions`, `Notifications`) implementing `IIslandModule` and registering via `IModuleRegistry`.
+   - Independent pluggable modules (`Clipboard`, `Weather`, `SystemMonitor`, `QuickActions`, `Notifications`) implementing `IIslandModule` and `IModulePanelContributor`, registering their own services, ViewModels, and `DataTemplate` ResourceDictionaries via `IModuleRegistry`.
 
 ## Key Architectural Decisions
 

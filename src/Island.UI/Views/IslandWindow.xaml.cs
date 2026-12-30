@@ -28,6 +28,7 @@ public partial class IslandWindow : Window
 
     private nint _hwnd;
     private bool _isPointerOverIsland;
+    private bool _isTextInputFocused;
     private bool _pressedInsideCollapsed;
     private IslandVisualState _renderedState = IslandVisualState.Collapsed;
     private ContextMenu? _trayContextMenu;
@@ -58,6 +59,10 @@ public partial class IslandWindow : Window
         SourceInitialized += OnSourceInitialized;
         Loaded += OnLoaded;
         Closing += OnWindowClosing;
+        Deactivated += OnWindowDeactivated;
+
+        IslandSurface.AddHandler(PreviewMouseLeftButtonDownEvent, new MouseButtonEventHandler(OnSurfacePreviewMouseDown), handledEventsToo: true);
+        IslandSurface.AddHandler(Keyboard.LostKeyboardFocusEvent, new KeyboardFocusChangedEventHandler(OnSurfaceLostKeyboardFocus), handledEventsToo: true);
 
         _viewModel.PropertyChanged += OnViewModelPropertyChanged;
         _viewModel.PlacementInvalidated += OnPlacementInvalidated;
@@ -101,6 +106,8 @@ public partial class IslandWindow : Window
             return;
         }
 
+        SourceInitialized -= OnSourceInitialized;
+        Deactivated -= OnWindowDeactivated;
         _hoverExpandTimer.Stop();
         _autoCollapseTimer.Stop();
         _hoverExpandTimer.Tick -= OnHoverExpandTimerTick;
@@ -118,6 +125,11 @@ public partial class IslandWindow : Window
     {
         if (e.PropertyName == nameof(IslandShellViewModel.VisualState))
         {
+            if (_viewModel.VisualState != IslandVisualState.Expanded)
+            {
+                ReleaseTextInputFocus();
+            }
+
             AnimateToState(_viewModel.VisualState);
         }
         else if (e.PropertyName == nameof(IslandShellViewModel.IsPinned))
@@ -187,6 +199,80 @@ public partial class IslandWindow : Window
         }
     }
 
+    private void OnSurfacePreviewMouseDown(object sender, MouseButtonEventArgs e)
+    {
+        if (_hwnd == nint.Zero || e.OriginalSource is not DependencyObject dep)
+        {
+            return;
+        }
+
+        if (FindAncestor<TextBoxBase>(dep) is TextBoxBase)
+        {
+            _isTextInputFocused = true;
+            _autoCollapseTimer.Stop();
+            _windowInterop.SetAllowActivation(_hwnd, true);
+            _windowInterop.BringToForegroundForMenu(_hwnd);
+            Activate();
+        }
+        else if (_isTextInputFocused)
+        {
+            ReleaseTextInputFocus();
+        }
+    }
+
+    private void OnSurfaceLostKeyboardFocus(object sender, KeyboardFocusChangedEventArgs e)
+    {
+        if (!_isTextInputFocused)
+        {
+            return;
+        }
+
+        if (e.NewFocus is DependencyObject next && FindAncestor<TextBoxBase>(next) is not null)
+        {
+            return;
+        }
+
+        ReleaseTextInputFocus();
+    }
+
+    private void OnWindowDeactivated(object? sender, EventArgs e)
+    {
+        if (_isTextInputFocused)
+        {
+            ReleaseTextInputFocus();
+            if (_viewModel.VisualState == IslandVisualState.Expanded && !_viewModel.IsPinned && !_isPointerOverIsland)
+            {
+                ScheduleAutoCollapse();
+            }
+        }
+    }
+
+    private void ReleaseTextInputFocus()
+    {
+        _isTextInputFocused = false;
+        Keyboard.ClearFocus();
+        if (_hwnd != nint.Zero)
+        {
+            _windowInterop.SetAllowActivation(_hwnd, false);
+        }
+    }
+
+    private static T? FindAncestor<T>(DependencyObject current) where T : DependencyObject
+    {
+        var cursor = current;
+        while (cursor is not null)
+        {
+            if (cursor is T match)
+            {
+                return match;
+            }
+
+            cursor = VisualTreeHelper.GetParent(cursor) ?? LogicalTreeHelper.GetParent(cursor);
+        }
+
+        return null;
+    }
+
     private void IslandSurface_MouseLeave(object sender, MouseEventArgs e)
     {
         _isPointerOverIsland = false;
@@ -196,7 +282,7 @@ public partial class IslandWindow : Window
         AnimateHoverScale(1.0);
         IslandSurface.SetResourceReference(Border.BorderBrushProperty, "IslandBorderBrush");
 
-        if (_viewModel.VisualState == IslandVisualState.Expanded && !_viewModel.IsPinned)
+        if (_viewModel.VisualState == IslandVisualState.Expanded && !_viewModel.IsPinned && !_isTextInputFocused)
         {
             ScheduleAutoCollapse();
         }
@@ -249,7 +335,7 @@ public partial class IslandWindow : Window
     private void OnAutoCollapseTimerTick(object? sender, EventArgs e)
     {
         _autoCollapseTimer.Stop();
-        if (!_isPointerOverIsland && !_viewModel.IsPinned && _viewModel.VisualState == IslandVisualState.Expanded)
+        if (!_isPointerOverIsland && !_viewModel.IsPinned && !_isTextInputFocused && _viewModel.VisualState == IslandVisualState.Expanded)
         {
             _viewModel.CollapseFromTimeout();
         }

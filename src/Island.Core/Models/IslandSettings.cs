@@ -16,9 +16,11 @@ public sealed class IslandSettings
     public const double MinCollapsedHeight = 30;
     public const double MaxCollapsedHeight = 56;
     public const double MinExpandedWidth = 340;
-    public const double MaxExpandedWidth = 680;
+    public const double MaxExpandedWidth = 760;
     public const double MinExpandedHeight = 140;
-    public const double MaxExpandedHeight = 480;
+    public const double MaxExpandedHeight = 560;
+    public const int MinClipboardCapacity = 5;
+    public const int MaxClipboardCapacity = 200;
 
     public IslandThemeMode Theme { get; set; } = IslandThemeMode.Dark;
     public string AccentColorHex { get; set; } = "#5B8DEF";
@@ -26,8 +28,8 @@ public sealed class IslandSettings
     public double ExpandedCornerRadius { get; set; } = 24;
     public double CollapsedWidth { get; set; } = 216;
     public double CollapsedHeight { get; set; } = 36;
-    public double ExpandedWidth { get; set; } = 448;
-    public double ExpandedHeight { get; set; } = 268;
+    public double ExpandedWidth { get; set; } = 520;
+    public double ExpandedHeight { get; set; } = 336;
     public double TopMargin { get; set; } = 10;
     public IslandPositionMode PositionMode { get; set; } = IslandPositionMode.TopCenter;
     public string? TargetMonitorDeviceName { get; set; }
@@ -41,6 +43,29 @@ public sealed class IslandSettings
     public bool StartWithWindows { get; set; }
     public bool HasCompletedOnboarding { get; set; }
     public List<string> EnabledModuleIds { get; set; } = [];
+
+    // Module 1: Clipboard (privacy-first defaults)
+    public int ClipboardCapacity { get; set; } = 30;
+    public bool PersistClipboardHistory { get; set; }
+    public bool PauseClipboardMonitoring { get; set; }
+
+    // Module 2: Weather (privacy-first location default)
+    public string? WeatherLocationName { get; set; }
+    public double? WeatherLatitude { get; set; }
+    public double? WeatherLongitude { get; set; }
+    public bool WeatherUseFahrenheit { get; set; }
+    public bool AllowAutomaticLocation { get; set; }
+
+    // Module 3: System Monitor
+    public int SystemMonitorRefreshSeconds { get; set; } = 2;
+    public bool EnableHardwareSensors { get; set; }
+
+    // Module 4: Quick Actions
+    public List<QuickActionShortcut> QuickShortcuts { get; set; } = [];
+
+    // Module 5: Notifications
+    public int NotificationDurationSeconds { get; set; } = 5;
+    public bool EnableSystemNotificationListener { get; set; } = true;
 
     /// <summary>
     /// Creates a fresh instance populated with default values.
@@ -72,7 +97,20 @@ public sealed class IslandSettings
         ShowSecondsInClock = ShowSecondsInClock,
         StartWithWindows = StartWithWindows,
         HasCompletedOnboarding = HasCompletedOnboarding,
-        EnabledModuleIds = [.. EnabledModuleIds]
+        EnabledModuleIds = [.. EnabledModuleIds],
+        ClipboardCapacity = ClipboardCapacity,
+        PersistClipboardHistory = PersistClipboardHistory,
+        PauseClipboardMonitoring = PauseClipboardMonitoring,
+        WeatherLocationName = WeatherLocationName,
+        WeatherLatitude = WeatherLatitude,
+        WeatherLongitude = WeatherLongitude,
+        WeatherUseFahrenheit = WeatherUseFahrenheit,
+        AllowAutomaticLocation = AllowAutomaticLocation,
+        SystemMonitorRefreshSeconds = SystemMonitorRefreshSeconds,
+        EnableHardwareSensors = EnableHardwareSensors,
+        QuickShortcuts = QuickShortcuts.Select(s => s.Clone()).ToList(),
+        NotificationDurationSeconds = NotificationDurationSeconds,
+        EnableSystemNotificationListener = EnableSystemNotificationListener
     };
 
     /// <summary>
@@ -96,6 +134,10 @@ public sealed class IslandSettings
             AccentColorHex = "#5B8DEF";
         }
 
+        ClipboardCapacity = Math.Clamp(ClipboardCapacity, MinClipboardCapacity, MaxClipboardCapacity);
+        SystemMonitorRefreshSeconds = Math.Clamp(SystemMonitorRefreshSeconds, 1, 30);
+        NotificationDurationSeconds = Math.Clamp(NotificationDurationSeconds, 2, 30);
         EnabledModuleIds ??= [];
+        QuickShortcuts ??= [];
     }
 }

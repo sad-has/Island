@@ -1,7 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
-    <TargetFramework>net10.0-windows</TargetFramework>
+    <TargetFramework>net10.0-windows10.0.19041.0</TargetFramework>
     <UseWPF>true</UseWPF>
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <ApplicationIcon>..\..\assets\island.ico</ApplicationIcon>
@@ -14,6 +14,11 @@
     <ProjectReference Include="..\Island.Infrastructure\Island.Infrastructure.csproj" />
     <ProjectReference Include="..\Island.Themes\Island.Themes.csproj" />
     <ProjectReference Include="..\Island.UI\Island.UI.csproj" />
+    <ProjectReference Include="..\Island.Modules\Clipboard\Island.Modules.Clipboard.csproj" />
+    <ProjectReference Include="..\Island.Modules\Weather\Island.Modules.Weather.csproj" />
+    <ProjectReference Include="..\Island.Modules\SystemMonitor\Island.Modules.SystemMonitor.csproj" />
+    <ProjectReference Include="..\Island.Modules\QuickActions\Island.Modules.QuickActions.csproj" />
+    <ProjectReference Include="..\Island.Modules\Notifications\Island.Modules.Notifications.csproj" />
   </ItemGroup>
 
   <ItemGroup>

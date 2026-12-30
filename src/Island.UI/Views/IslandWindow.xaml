@@ -7,6 +7,7 @@
         AllowsTransparency="True"
         WindowStyle="None"
         Background="{x:Null}"
+        Foreground="{DynamicResource IslandTextPrimaryBrush}"
         ShowInTaskbar="False"
         ShowActivated="False"
         Topmost="True"
@@ -259,30 +260,28 @@
           </Grid>
 
           <!-- Module Navigation Strip -->
-          <Grid Grid.Row="1" Margin="0,0,0,8">
-            <Grid.ColumnDefinitions>
-              <ColumnDefinition Width="*" />
-              <ColumnDefinition Width="Auto" />
-            </Grid.ColumnDefinitions>
-
-            <StackPanel Grid.Column="0" Orientation="Horizontal">
-              <RadioButton Style="{StaticResource IslandNavPillRadioStyle}"
-                           GroupName="IslandModuleTabs"
-                           IsChecked="{Binding IsOverviewTabSelected, Mode=TwoWay}"
-                           Command="{Binding SelectTabCommand}"
-                           CommandParameter="overview"
-                           Margin="0,0,6,0"
-                           Content="Overview"
-                           AutomationProperties.Name="Overview tab" />
-              <RadioButton Style="{StaticResource IslandNavPillRadioStyle}"
-                           GroupName="IslandModuleTabs"
-                           IsChecked="{Binding IsModulesTabSelected, Mode=TwoWay}"
-                           Command="{Binding SelectTabCommand}"
-                           CommandParameter="modules"
-                           Content="Modules"
-                           AutomationProperties.Name="Modules tab" />
-            </StackPanel>
-          </Grid>
+          <ScrollViewer Grid.Row="1"
+                        Margin="0,0,0,8"
+                        HorizontalScrollBarVisibility="Hidden"
+                        VerticalScrollBarVisibility="Disabled">
+            <ItemsControl ItemsSource="{Binding NavigationTabs}">
+              <ItemsControl.ItemsPanel>
+                <ItemsPanelTemplate>
+                  <StackPanel Orientation="Horizontal" />
+                </ItemsPanelTemplate>
+              </ItemsControl.ItemsPanel>
+              <ItemsControl.ItemTemplate>
+                <DataTemplate>
+                  <RadioButton Style="{StaticResource IslandNavPillRadioStyle}"
+                               GroupName="IslandModuleTabs"
+                               IsChecked="{Binding IsSelected, Mode=TwoWay}"
+                               Margin="0,0,6,0"
+                               Content="{Binding Label}"
+                               AutomationProperties.Name="{Binding Label}" />
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </ScrollViewer>
 
           <!-- Widget Content Area -->
           <Grid Grid.Row="2">
@@ -295,50 +294,89 @@
                                      Panel.ZIndex="10" />
 
             <!-- Overview View -->
-            <controls:WidgetCard Visibility="{Binding IsOverviewTabSelected, Converter={StaticResource BoolToVis}}"
-                                 Title="{Binding ActiveMonitorSummary}"
-                                 CardPadding="{Binding WidgetDensity, Converter={StaticResource DensityToPadding}}">
-              <controls:WidgetCard.HeaderAccessory>
-                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                  <Ellipse Width="6"
-                           Height="6"
-                           Margin="0,0,6,0"
-                           Fill="{DynamicResource IslandStatusHealthyBrush}" />
-                  <TextBlock Text="Active"
-                             FontFamily="{DynamicResource IslandTextFontFamily}"
-                             FontSize="{DynamicResource IslandFontSizeMicro}"
-                             FontWeight="Medium"
-                             Foreground="{DynamicResource IslandStatusHealthyBrush}" />
-                </StackPanel>
-              </controls:WidgetCard.HeaderAccessory>
+            <ScrollViewer Visibility="{Binding IsOverviewTabSelected, Converter={StaticResource BoolToVis}}"
+                          VerticalScrollBarVisibility="Auto">
+              <StackPanel>
+                <controls:WidgetCard Title="{Binding ActiveMonitorSummary}"
+                                     CardPadding="{Binding WidgetDensity, Converter={StaticResource DensityToPadding}}">
+                  <controls:WidgetCard.HeaderAccessory>
+                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                      <Ellipse Width="6"
+                               Height="6"
+                               Margin="0,0,6,0"
+                               Fill="{DynamicResource IslandStatusHealthyBrush}" />
+                      <TextBlock Text="Active"
+                                 FontFamily="{DynamicResource IslandTextFontFamily}"
+                                 FontSize="{DynamicResource IslandFontSizeMicro}"
+                                 FontWeight="Medium"
+                                 Foreground="{DynamicResource IslandStatusHealthyBrush}" />
+                    </StackPanel>
+                  </controls:WidgetCard.HeaderAccessory>
 
-              <Grid>
-                <StackPanel Orientation="Vertical"
-                            VerticalAlignment="Center"
-                            Visibility="{Binding HasActivity, Converter={StaticResource InverseBoolToVis}}">
-                  <TextBlock Text="{Binding ModuleStatusText}"
-                             TextTrimming="CharacterEllipsis"
-                             FontFamily="{DynamicResource IslandTextFontFamily}"
-                             FontSize="{DynamicResource IslandFontSizeSmall}"
-                             Foreground="{DynamicResource IslandTextSecondaryBrush}" />
-                </StackPanel>
+                  <Grid>
+                    <StackPanel Orientation="Vertical"
+                                VerticalAlignment="Center"
+                                Visibility="{Binding HasActivity, Converter={StaticResource InverseBoolToVis}}">
+                      <TextBlock Text="{Binding ModuleStatusText}"
+                                 TextTrimming="CharacterEllipsis"
+                                 FontFamily="{DynamicResource IslandTextFontFamily}"
+                                 FontSize="{DynamicResource IslandFontSizeSmall}"
+                                 Foreground="{DynamicResource IslandTextSecondaryBrush}" />
+                    </StackPanel>
 
-                <StackPanel VerticalAlignment="Center"
-                            Visibility="{Binding HasActivity, Converter={StaticResource BoolToVis}}">
-                  <TextBlock Text="{Binding ActivityTitle}"
-                             TextTrimming="CharacterEllipsis"
-                             FontFamily="{DynamicResource IslandTextFontFamily}"
-                             FontSize="{DynamicResource IslandFontSizeSmall}"
-                             FontWeight="Medium"
-                             Foreground="{DynamicResource IslandAccentBrush}" />
-                  <TextBlock Text="{Binding ActivitySubtitle}"
-                             TextTrimming="CharacterEllipsis"
-                             FontFamily="{DynamicResource IslandTextFontFamily}"
-                             FontSize="{DynamicResource IslandFontSizeMicro}"
-                             Foreground="{DynamicResource IslandTextSecondaryBrush}" />
-                </StackPanel>
-              </Grid>
-            </controls:WidgetCard>
+                    <StackPanel VerticalAlignment="Center"
+                                Visibility="{Binding HasActivity, Converter={StaticResource BoolToVis}}">
+                      <TextBlock Text="{Binding ActivityTitle}"
+                                 TextTrimming="CharacterEllipsis"
+                                 FontFamily="{DynamicResource IslandTextFontFamily}"
+                                 FontSize="{DynamicResource IslandFontSizeSmall}"
+                                 FontWeight="Medium"
+                                 Foreground="{DynamicResource IslandAccentBrush}" />
+                      <TextBlock Text="{Binding ActivitySubtitle}"
+                                 TextTrimming="CharacterEllipsis"
+                                 FontFamily="{DynamicResource IslandTextFontFamily}"
+                                 FontSize="{DynamicResource IslandFontSizeMicro}"
+                                 Foreground="{DynamicResource IslandTextSecondaryBrush}" />
+                    </StackPanel>
+                  </Grid>
+                </controls:WidgetCard>
+
+                <!-- Live Module Overview Chips -->
+                <ItemsControl ItemsSource="{Binding OverviewBadges}"
+                              Visibility="{Binding HasOverviewBadges, Converter={StaticResource BoolToVis}}"
+                              Margin="0,8,0,0">
+                  <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                      <WrapPanel />
+                    </ItemsPanelTemplate>
+                  </ItemsControl.ItemsPanel>
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                      <Button Style="{StaticResource IslandChipButtonStyle}"
+                              Height="Auto"
+                              Padding="11,7"
+                              Margin="0,0,7,7"
+                              Command="{Binding DataContext.SelectTabCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                              CommandParameter="{Binding TabId}">
+                        <StackPanel Orientation="Vertical">
+                          <TextBlock Text="{Binding Label}"
+                                     FontSize="{DynamicResource IslandFontSizeMicro}"
+                                     Foreground="{DynamicResource IslandTextMutedBrush}" />
+                          <TextBlock Text="{Binding Value}"
+                                     FontSize="{DynamicResource IslandFontSizeSmall}"
+                                     FontWeight="SemiBold"
+                                     Foreground="{DynamicResource IslandTextPrimaryBrush}" />
+                        </StackPanel>
+                      </Button>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+              </StackPanel>
+            </ScrollViewer>
+
+            <!-- Active Module View -->
+            <ContentControl Visibility="{Binding IsModulePanelSelected, Converter={StaticResource BoolToVis}}"
+                            Content="{Binding ActiveModuleViewModel}" />
 
             <!-- Modules View -->
             <Grid Visibility="{Binding IsModulesTabSelected, Converter={StaticResource BoolToVis}}">
