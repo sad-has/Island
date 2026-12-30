@@ -119,19 +119,20 @@ public sealed class Win32TrayIconService : ITrayIconService
     }
 
     /// <summary>
-    /// Generates a crisp 32x32 ARGB rounded-pill tray icon in memory with no external runtime dependencies.
+    /// Generates a crisp 32x32 ARGB Horizon Pill tray icon (capsule + sapphire focus core + 3 equalizer bars)
+    /// in memory with zero external runtime dependencies.
     /// </summary>
     private static nint CreatePillTrayIcon()
     {
         const int size = 32;
         var pixels = new int[size * size];
 
-        // Pill dimensions inside 32x32 canvas: x in [2..29], y in [9..22], corner radius = 6.5
-        const double left = 2.5;
-        const double right = 29.5;
-        const double top = 9.0;
-        const double bottom = 23.0;
-        const double radius = 7.0;
+        // Pill bounds inside 32x32 canvas: x in [1.5..30.5], y in [8.5..23.5], corner radius = 7.5
+        const double left = 1.5;
+        const double right = 30.5;
+        const double top = 8.5;
+        const double bottom = 23.5;
+        const double radius = 7.5;
 
         for (var y = 0; y < size; y++)
         {
@@ -145,29 +146,40 @@ public sealed class Win32TrayIconService : ITrayIconService
                 if (dist <= 0.6)
                 {
                     var alpha = dist <= -0.6 ? 1.0 : Math.Clamp(0.5 - dist / 1.2, 0.0, 1.0);
-                    var isBorder = dist > -1.8;
+                    var isBorder = dist > -1.7;
 
-                    // Dark charcoal pill body (#181A20) with crisp silver-slate rim (#D6DCE6)
-                    byte r = isBorder ? (byte)214 : (byte)24;
-                    byte g = isBorder ? (byte)220 : (byte)26;
-                    byte b = isBorder ? (byte)230 : (byte)32;
+                    // Obsidian glass body (#12161E) with crisp titanium-silver hairline (#DCE5F5)
+                    byte r = isBorder ? (byte)220 : (byte)18;
+                    byte g = isBorder ? (byte)229 : (byte)22;
+                    byte b = isBorder ? (byte)245 : (byte)30;
 
-                    // Subtle accent indicator dot on left inside pill (#5B8DEF)
-                    var dx = px - 9.5;
-                    var dy = py - 16.0;
-                    var dotDist = Math.Sqrt(dx * dx + dy * dy);
-                    if (dotDist <= 2.4 && !isBorder)
+                    if (!isBorder)
                     {
-                        r = 91;
-                        g = 141;
-                        b = 239;
+                        // Sapphire focus core orb on left
+                        var dx = px - 8.5;
+                        var dy = py - 16.0;
+                        var dotDist = Math.Sqrt(dx * dx + dy * dy);
+                        if (dotDist <= 2.7)
+                        {
+                            var coreHighlight = dotDist <= 1.2;
+                            r = coreHighlight ? (byte)147 : (byte)91;
+                            g = coreHighlight ? (byte)197 : (byte)141;
+                            b = coreHighlight ? (byte)253 : (byte)239;
+                        }
+                        else if (IsInsideBar(px, py, 19.3, 16.0, 1.0, 2.5) ||
+                                 IsInsideBar(px, py, 22.3, 16.0, 1.0, 4.3) ||
+                                 IsInsideBar(px, py, 25.3, 16.0, 1.0, 3.0))
+                        {
+                            r = 147;
+                            g = 197;
+                            b = 253;
+                        }
                     }
 
                     var aByte = (byte)Math.Round(alpha * 255);
                     argb = (aByte << 24) | (r << 16) | (g << 8) | b;
                 }
 
-                // Bottom-up DIB or top-down negative height: we use top-down (-size)
                 pixels[y * size + x] = argb;
             }
         }
@@ -209,6 +221,9 @@ public sealed class Win32TrayIconService : ITrayIconService
 
         return hIcon;
     }
+
+    private static bool IsInsideBar(double px, double py, double cx, double cy, double halfW, double halfH) =>
+        Math.Abs(px - cx) <= halfW && Math.Abs(py - cy) <= halfH;
 
     private static double SignedDistanceRoundedBox(double px, double py, double left, double top, double right, double bottom, double radius)
     {

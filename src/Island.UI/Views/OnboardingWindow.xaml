@@ -5,6 +5,7 @@
         xmlns:converters="clr-namespace:Island.UI.Converters"
         xmlns:enums="clr-namespace:Island.Core.Enums;assembly=Island.Core"
         Title="Welcome to ISLAND"
+        Icon="pack://application:,,,/Island.UI;component/Assets/island.ico"
         Width="520"
         Height="440"
         ResizeMode="NoResize"
@@ -35,7 +36,11 @@
     <!-- Header & Step Dots -->
     <Grid Grid.Row="0" Margin="0,0,0,18">
       <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-        <Ellipse Width="8" Height="8" Margin="0,0,8,0" Fill="{DynamicResource IslandAccentBrush}" />
+        <Control Template="{StaticResource IslandBrandMarkTemplate}"
+                 Margin="0,0,9,0"
+                 VerticalAlignment="Center"
+                 IsTabStop="False"
+                 Focusable="False" />
         <TextBlock Text="ISLAND"
                    FontFamily="{DynamicResource IslandDisplayFontFamily}"
                    FontSize="{DynamicResource IslandFontSizeTitle}"
@@ -86,13 +91,29 @@
     <Grid Grid.Row="1">
       <!-- STEP 0: WELCOME -->
       <StackPanel Visibility="{Binding IsStep0, Converter={StaticResource BoolToVis}}">
-        <TextBlock Text="A smarter space on your desktop."
-                   FontFamily="{DynamicResource IslandDisplayFontFamily}"
-                   FontSize="{DynamicResource IslandFontSizeMetric}"
-                   FontWeight="SemiBold"
-                   TextWrapping="Wrap" />
+        <StackPanel Orientation="Horizontal" Margin="0,0,0,14">
+          <Image Source="pack://application:,,,/Island.UI;component/Assets/island-logo.png"
+                 Width="56"
+                 Height="56"
+                 Margin="0,0,14,0"
+                 RenderOptions.BitmapScalingMode="HighQuality"
+                 VerticalAlignment="Center"
+                 AutomationProperties.Name="ISLAND 3D emblem" />
+          <StackPanel VerticalAlignment="Center">
+            <TextBlock Text="A smarter space on your desktop."
+                       FontFamily="{DynamicResource IslandDisplayFontFamily}"
+                       FontSize="{DynamicResource IslandFontSizeMetric}"
+                       FontWeight="SemiBold"
+                       TextWrapping="Wrap"
+                       MaxWidth="380" />
+            <TextBlock Text="Horizon Pill · Windows 10 &amp; Windows 11"
+                       Margin="0,2,0,0"
+                       FontSize="{DynamicResource IslandFontSizeMicro}"
+                       Foreground="{DynamicResource IslandTextMutedBrush}" />
+          </StackPanel>
+        </StackPanel>
         <TextBlock Text="ISLAND lives unobtrusively at the top of your screen, expanding only when you interact with it — without stealing focus from your work or games."
-                   Margin="0,8,0,18"
+                   Margin="0,0,0,16"
                    TextWrapping="Wrap"
                    FontSize="{DynamicResource IslandFontSizeBody}"
                    Foreground="{DynamicResource IslandTextSecondaryBrush}" />

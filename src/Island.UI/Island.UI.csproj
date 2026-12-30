@@ -15,4 +15,9 @@
     <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.0" />
     <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" Version="10.0.0" />
   </ItemGroup>
+
+  <ItemGroup>
+    <Resource Include="..\..\assets\island-logo.png" Link="Assets\island-logo.png" />
+    <Resource Include="..\..\assets\island.ico" Link="Assets\island.ico" />
+  </ItemGroup>
 </Project>

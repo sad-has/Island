@@ -1,6 +1,16 @@
+<div align="center">
+
+<img src="assets/island-logo.png" width="96" height="96" alt="ISLAND App Icon" />
+
 # ISLAND
 
 **A smarter space on your desktop.**
+
+[![Windows 10 / 11](https://img.shields.io/badge/Platform-Windows%2010%20%2F%2011-0078D4?style=flat-square&logo=windows)](#)
+[![.NET 10 WPF](https://img.shields.io/badge/.NET-10.0%20WPF-5B8DEF?style=flat-square)](#)
+[![License: MIT](https://img.shields.io/badge/License-MIT-22C55E?style=flat-square)](LICENSE)
+
+</div>
 
 ISLAND is a lightweight, modular Dynamic Island control center for **Windows 10** and **Windows 11**, built natively with C#, `.NET 10`, and WPF.
 

@@ -345,11 +345,11 @@
             </Grid.ColumnDefinitions>
 
             <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
-              <Ellipse Width="7"
-                       Height="7"
+              <Control Template="{StaticResource IslandBrandMarkTemplate}"
                        Margin="0,0,8,0"
                        VerticalAlignment="Center"
-                       Fill="{DynamicResource IslandAccentBrush}" />
+                       IsTabStop="False"
+                       Focusable="False" />
               <TextBlock Text="ISLAND"
                          VerticalAlignment="Center"
                          FontFamily="{DynamicResource IslandDisplayFontFamily}"

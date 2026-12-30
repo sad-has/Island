@@ -4,6 +4,7 @@
         xmlns:controls="clr-namespace:Island.UI.Controls"
         xmlns:converters="clr-namespace:Island.UI.Converters"
         Title="ISLAND — Customization Studio"
+        Icon="pack://application:,,,/Island.UI;component/Assets/island.ico"
         Width="860"
         Height="610"
         MinWidth="760"
@@ -46,7 +47,11 @@
 
         <StackPanel Grid.Row="0" Margin="6,0,6,20">
           <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-            <Ellipse Width="8" Height="8" Margin="0,0,8,0" Fill="{DynamicResource IslandAccentBrush}" />
+            <Control Template="{StaticResource IslandBrandMarkTemplate}"
+                     Margin="0,0,9,0"
+                     VerticalAlignment="Center"
+                     IsTabStop="False"
+                     Focusable="False" />
             <TextBlock Text="ISLAND"
                        FontFamily="{DynamicResource IslandDisplayFontFamily}"
                        FontSize="{DynamicResource IslandFontSizeTitle}"
@@ -54,7 +59,7 @@
                        Foreground="{DynamicResource IslandTextPrimaryBrush}" />
           </StackPanel>
           <TextBlock Text="Customization Studio"
-                     Margin="16,2,0,0"
+                     Margin="0,4,0,0"
                      FontFamily="{DynamicResource IslandTextFontFamily}"
                      FontSize="{DynamicResource IslandFontSizeMicro}"
                      Foreground="{DynamicResource IslandTextMutedBrush}" />
@@ -803,8 +808,18 @@
 
           <!-- SECTION 5: ABOUT & CREDITS -->
           <StackPanel Visibility="{Binding IsAboutSelected, Converter={StaticResource BoolToVis}}">
-            <TextBlock Text="About ISLAND" FontFamily="{DynamicResource IslandDisplayFontFamily}" FontSize="{DynamicResource IslandFontSizeHeading}" FontWeight="SemiBold" />
-            <TextBlock Text="A smarter space on your desktop — native, lightweight, and privacy-first for Windows 10 and Windows 11." Margin="0,4,0,16" TextWrapping="Wrap" FontSize="{DynamicResource IslandFontSizeSmall}" Foreground="{DynamicResource IslandTextSecondaryBrush}" />
+            <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,0,16">
+              <Image Source="pack://application:,,,/Island.UI;component/Assets/island-logo.png"
+                     Width="52"
+                     Height="52"
+                     Margin="0,0,14,0"
+                     RenderOptions.BitmapScalingMode="HighQuality"
+                     AutomationProperties.Name="ISLAND application logo" />
+              <StackPanel VerticalAlignment="Center">
+                <TextBlock Text="About ISLAND" FontFamily="{DynamicResource IslandDisplayFontFamily}" FontSize="{DynamicResource IslandFontSizeHeading}" FontWeight="SemiBold" />
+                <TextBlock Text="A smarter space on your desktop — native, lightweight, and privacy-first for Windows 10 and Windows 11." Margin="0,3,0,0" TextWrapping="Wrap" MaxWidth="490" FontSize="{DynamicResource IslandFontSizeSmall}" Foreground="{DynamicResource IslandTextSecondaryBrush}" />
+              </StackPanel>
+            </StackPanel>
 
             <controls:WidgetCard Title="Application Information" Margin="0,0,0,14">
               <StackPanel>
