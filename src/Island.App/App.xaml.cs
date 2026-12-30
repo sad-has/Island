@@ -5,7 +5,9 @@ using Island.Core.Interfaces;
 using Island.Core.Modules;
 using Island.Core.Services;
 using Island.Infrastructure.Display;
+using Island.Infrastructure.Hotkeys;
 using Island.Infrastructure.Settings;
+using Island.Infrastructure.Startup;
 using Island.Infrastructure.Tray;
 using Island.Infrastructure.Windowing;
 using Island.Modules.Clipboard;
@@ -57,12 +59,16 @@ public partial class App : Application
             var settingsService = _serviceProvider.GetRequiredService<ISettingsService>();
             var loadedSettings = await settingsService.LoadAsync();
 
+            var communityThemeService = _serviceProvider.GetRequiredService<ICommunityThemeService>();
             var themeService = _serviceProvider.GetRequiredService<IThemeService>();
             themeService.ApplyTheme(
                 loadedSettings.Theme,
                 loadedSettings.AccentColorHex,
                 loadedSettings.BackgroundOpacity,
-                loadedSettings.FontScale);
+                loadedSettings.FontScale,
+                loadedSettings.IconSize,
+                loadedSettings.FontFamilyName,
+                communityThemeService.FindByName(loadedSettings.CommunityThemeName));
 
             RegisterModuleDataTemplates(_serviceProvider);
 
@@ -71,7 +77,10 @@ public partial class App : Application
             _mainWindow.Show();
 
             var moduleRegistry = _serviceProvider.GetRequiredService<IModuleRegistry>();
-            await moduleRegistry.InitializeEnabledModulesAsync(_serviceProvider, loadedSettings.EnabledModuleIds);
+            await moduleRegistry.InitializeEnabledModulesAsync(
+                _serviceProvider,
+                loadedSettings.EnabledModuleIds,
+                loadedSettings.DisabledModuleIds);
 
             var windowCoordinator = _serviceProvider.GetRequiredService<IAppWindowCoordinator>();
             var skipOnboarding = e.Args.Contains("--skip-onboarding", StringComparer.OrdinalIgnoreCase);
@@ -177,8 +186,12 @@ public partial class App : Application
         services.AddSingleton<IDisplayService, Win32DisplayService>();
         services.AddSingleton<IWindowInteropService, Win32WindowInteropService>();
         services.AddSingleton<ITrayIconService, Win32TrayIconService>();
+        services.AddSingleton<IStartupService>(sp =>
+            new RegistryStartupService(sp.GetRequiredService<ILogger<RegistryStartupService>>()));
+        services.AddSingleton<IGlobalHotkeyService, Win32GlobalHotkeyService>();
 
         // Themes & Window Coordination
+        services.AddSingleton<ICommunityThemeService>(_ => new CommunityThemeService());
         services.AddSingleton<IThemeService, ThemeService>();
         services.AddSingleton<IAppWindowCoordinator, AppWindowCoordinator>();
 

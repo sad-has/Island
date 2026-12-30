@@ -10,7 +10,9 @@ using Island.Core.Enums;
 using Island.Core.Interfaces;
 using Island.Core.Models;
 using Island.Core.Modules;
+using Island.Core.Services;
 using Microsoft.Extensions.Logging;
+using Microsoft.Win32;
 
 namespace Island.UI.ViewModels;
 
@@ -24,15 +26,33 @@ public sealed record EnumOption<T>(T Value, string Label) where T : struct, Enum
     public override string ToString() => Label;
 }
 
+public sealed record StringOption(string? Value, string Label)
+{
+    public override string ToString() => Label;
+}
+
+public sealed record StudioModuleItem(
+    string Id,
+    string DisplayName,
+    string Description,
+    string Version,
+    ModuleLifecycleState State,
+    bool IsEnabled,
+    bool CanMoveUp,
+    bool CanMoveDown,
+    string? ErrorMessage);
+
 /// <summary>
-/// ViewModel for ISLAND's Customization Studio (Appearance, Layout, Behavior, Modules, and About).
-/// Applies visual changes instantaneously and debounces local JSON persistence.
+/// ViewModel for ISLAND's Customization Studio covering Appearance, Community Themes, Layout, Behavior, Hotkeys, Modules, and About.
 /// </summary>
 public sealed partial class SettingsViewModel : ObservableObject, IDisposable
 {
     private readonly ISettingsService _settingsService;
     private readonly IDisplayService _displayService;
     private readonly IThemeService _themeService;
+    private readonly ICommunityThemeService _communityThemeService;
+    private readonly IStartupService _startupService;
+    private readonly IGlobalHotkeyService _hotkeyService;
     private readonly IIslandStateCoordinator _stateCoordinator;
     private readonly IModuleRegistry _moduleRegistry;
     private readonly IAppWindowCoordinator _windowCoordinator;
@@ -41,6 +61,7 @@ public sealed partial class SettingsViewModel : ObservableObject, IDisposable
     private readonly DispatcherTimer _saveDebounceTimer;
 
     private bool _suppressSave;
+    private int _selfSaveDepth;
     private bool _disposed;
 
     [ObservableProperty]
@@ -61,8 +82,12 @@ public sealed partial class SettingsViewModel : ObservableObject, IDisposable
     [ObservableProperty]
     private bool _isAboutSelected;
 
+    // Appearance
     [ObservableProperty]
     private IslandThemeMode _selectedTheme = IslandThemeMode.Dark;
+
+    [ObservableProperty]
+    private StringOption? _selectedCommunityTheme;
 
     [ObservableProperty]
     private string _accentColorHex = "#5B8DEF";
@@ -83,7 +108,17 @@ public sealed partial class SettingsViewModel : ObservableObject, IDisposable
     private double _fontScale = 1.0;
 
     [ObservableProperty]
+    private double _iconSize = 16;
+
+    [ObservableProperty]
+    private StringOption? _selectedFontFamily;
+
+    // Layout
+    [ObservableProperty]
     private WidgetDensity _widgetDensity = WidgetDensity.Comfortable;
+
+    [ObservableProperty]
+    private ExpandedLayoutMode _expandedLayout = ExpandedLayoutMode.Standard;
 
     [ObservableProperty]
     private double _collapsedWidth = 216;
@@ -106,6 +141,7 @@ public sealed partial class SettingsViewModel : ObservableObject, IDisposable
     [ObservableProperty]
     private MonitorOption? _selectedMonitor;
 
+    // Behavior & Hotkeys
     [ObservableProperty]
     private bool _expandOnHover = true;
 
@@ -121,6 +157,53 @@ public sealed partial class SettingsViewModel : ObservableObject, IDisposable
     [ObservableProperty]
     private bool _showSecondsInClock;
 
+    [ObservableProperty]
+    private bool _startWithWindows;
+
+    [ObservableProperty]
+    private int _notificationDurationSeconds = 5;
+
+    [ObservableProperty]
+    private string _toggleIslandHotkey = "Ctrl+Alt+Space";
+
+    [ObservableProperty]
+    private string _openClipboardHotkey = "Ctrl+Alt+V";
+
+    [ObservableProperty]
+    private string _openQuickActionsHotkey = "Ctrl+Alt+A";
+
+    [ObservableProperty]
+    private string _hotkeyStatusText = string.Empty;
+
+    [ObservableProperty]
+    private bool _hasHotkeyError;
+
+    // Module Preferences
+    [ObservableProperty]
+    private int _clipboardCapacity = 30;
+
+    [ObservableProperty]
+    private bool _persistClipboardHistory;
+
+    [ObservableProperty]
+    private bool _pauseClipboardMonitoring;
+
+    [ObservableProperty]
+    private bool _weatherUseFahrenheit;
+
+    [ObservableProperty]
+    private bool _allowAutomaticLocation;
+
+    [ObservableProperty]
+    private int _systemMonitorRefreshSeconds = 2;
+
+    [ObservableProperty]
+    private bool _enableHardwareSensors;
+
+    [ObservableProperty]
+    private bool _enableSystemNotificationListener = true;
+
+    // Modules Health
     [ObservableProperty]
     private bool _hasRegisteredModules;
 
@@ -151,11 +234,25 @@ public sealed partial class SettingsViewModel : ObservableObject, IDisposable
         new(IslandThemeMode.System, "Follow Windows")
     ];
 
+    public IReadOnlyList<StringOption> FontFamilyOptions { get; } =
+    [
+        new("Segoe UI Variable", "Segoe UI Variable (Default)"),
+        new("Segoe UI", "Segoe UI Classic"),
+        new("Cascadia Mono", "Cascadia Mono"),
+        new("Consolas", "Consolas")
+    ];
+
     public IReadOnlyList<EnumOption<IslandPositionMode>> PositionOptions { get; } =
     [
         new(IslandPositionMode.TopCenter, "Top Center"),
         new(IslandPositionMode.TopLeft, "Top Left"),
         new(IslandPositionMode.TopRight, "Top Right")
+    ];
+
+    public IReadOnlyList<EnumOption<ExpandedLayoutMode>> ExpandedLayoutOptions { get; } =
+    [
+        new(ExpandedLayoutMode.Standard, "Standard Overview + Chips"),
+        new(ExpandedLayoutMode.CompactGrid, "2-Column Dashboard Grid")
     ];
 
     public IReadOnlyList<EnumOption<WidgetDensity>> DensityOptions { get; } =
@@ -172,8 +269,9 @@ public sealed partial class SettingsViewModel : ObservableObject, IDisposable
         new(AnimationIntensity.None, "Instant (None)")
     ];
 
+    public ObservableCollection<StringOption> CommunityThemeOptions { get; } = [];
     public ObservableCollection<MonitorOption> AvailableMonitors { get; } = [];
-    public ObservableCollection<ModuleCardItem> Modules { get; } = [];
+    public ObservableCollection<StudioModuleItem> Modules { get; } = [];
 
     public string AppVersionText { get; }
     public string RuntimeText { get; } = $".NET {Environment.Version}";
@@ -188,6 +286,9 @@ public sealed partial class SettingsViewModel : ObservableObject, IDisposable
         ISettingsService settingsService,
         IDisplayService displayService,
         IThemeService themeService,
+        ICommunityThemeService communityThemeService,
+        IStartupService startupService,
+        IGlobalHotkeyService hotkeyService,
         IIslandStateCoordinator stateCoordinator,
         IModuleRegistry moduleRegistry,
         IAppWindowCoordinator windowCoordinator,
@@ -197,6 +298,9 @@ public sealed partial class SettingsViewModel : ObservableObject, IDisposable
         _settingsService = settingsService;
         _displayService = displayService;
         _themeService = themeService;
+        _communityThemeService = communityThemeService;
+        _startupService = startupService;
+        _hotkeyService = hotkeyService;
         _stateCoordinator = stateCoordinator;
         _moduleRegistry = moduleRegistry;
         _windowCoordinator = windowCoordinator;
@@ -204,7 +308,7 @@ public sealed partial class SettingsViewModel : ObservableObject, IDisposable
         _logger = logger;
 
         var version = Assembly.GetEntryAssembly()?.GetName().Version;
-        AppVersionText = version is not null ? $"v{version.Major}.{version.Minor}.{version.Build}" : "v0.2.0";
+        AppVersionText = version is not null ? $"v{version.Major}.{version.Minor}.{version.Build}" : "v0.4.0";
 
         _saveDebounceTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(140) };
         _saveDebounceTimer.Tick += OnSaveDebounceTick;
@@ -214,8 +318,10 @@ public sealed partial class SettingsViewModel : ObservableObject, IDisposable
         _settingsService.SettingsChanged += OnExternalSettingsChanged;
 
         RefreshMonitors();
+        RefreshCommunityThemes();
         RefreshModules();
         LoadFromSettings(_settingsService.Current);
+        RefreshHotkeyStatus();
     }
 
     [RelayCommand]
@@ -249,6 +355,78 @@ public sealed partial class SettingsViewModel : ObservableObject, IDisposable
     }
 
     [RelayCommand]
+    private async Task ImportCommunityThemeAsync()
+    {
+        var dialog = new OpenFileDialog
+        {
+            Title = "Import ISLAND Community Theme JSON",
+            Filter = "JSON Theme Files (*.json)|*.json",
+            CheckFileExists = true
+        };
+
+        if (dialog.ShowDialog() != true)
+        {
+            return;
+        }
+
+        try
+        {
+            var imported = await _communityThemeService.ImportThemeAsync(dialog.FileName);
+            RefreshCommunityThemes();
+            SelectedCommunityTheme = CommunityThemeOptions.FirstOrDefault(o =>
+                string.Equals(o.Value, imported.Name, StringComparison.OrdinalIgnoreCase));
+            StatusBannerMessage = $"Imported theme '{imported.Name}'";
+        }
+        catch (Exception ex)
+        {
+            SaveErrorMessage = $"Unable to import theme: {ex.Message}";
+            HasSaveError = true;
+        }
+    }
+
+    [RelayCommand]
+    private async Task ExportCurrentThemeAsync()
+    {
+        try
+        {
+            var isDark = _themeService.CurrentTheme == IslandThemeMode.Dark;
+            var name = $"Custom {(isDark ? "Dark" : "Light")} {DateTime.Now:HHmmss}";
+            var def = new ThemeDefinition
+            {
+                Name = name,
+                Author = "User",
+                Version = "1.0.0",
+                IsDark = isDark,
+                SurfaceColorHex = isDark ? "#111215" : "#F3F5F8",
+                CardColorHex = isDark ? "#1A1C22" : "#FFFFFF",
+                ChipColorHex = isDark ? "#22252D" : "#E8ECF2",
+                BorderColorHex = isDark ? "#2C303A" : "#CFD6E1",
+                TextPrimaryColorHex = isDark ? "#F4F5F7" : "#111827",
+                TextSecondaryColorHex = isDark ? "#9CA3AF" : "#4B5563",
+                TextMutedColorHex = "#6B7280",
+                AccentColorHex = _themeService.IsValidHexColor(AccentColorHex) ? AccentColorHex : "#5B8DEF"
+            };
+
+            await _communityThemeService.ExportThemeAsync(def);
+            RefreshCommunityThemes();
+            SelectedCommunityTheme = CommunityThemeOptions.FirstOrDefault(o => o.Value == def.Name);
+            StatusBannerMessage = $"Exported theme '{def.Name}'";
+        }
+        catch (Exception ex)
+        {
+            SaveErrorMessage = $"Unable to export theme: {ex.Message}";
+            HasSaveError = true;
+        }
+    }
+
+    [RelayCommand]
+    private void OpenThemesFolder()
+    {
+        Directory.CreateDirectory(_communityThemeService.ThemesDirectory);
+        OpenExternalTarget(_communityThemeService.ThemesDirectory);
+    }
+
+    [RelayCommand]
     private void RefreshMonitors()
     {
         var previousDevice = _settingsService.Current.TargetMonitorDeviceName;
@@ -277,6 +455,98 @@ public sealed partial class SettingsViewModel : ObservableObject, IDisposable
     }
 
     [RelayCommand]
+    private async Task ApplyHotkeysAsync()
+    {
+        var chords = new[] { ToggleIslandHotkey, OpenClipboardHotkey, OpenQuickActionsHotkey };
+        foreach (var chord in chords)
+        {
+            if (!string.IsNullOrWhiteSpace(chord) && !HotkeyChordParser.TryParse(chord, out _, out _, out var err))
+            {
+                HasHotkeyError = true;
+                HotkeyStatusText = $"Invalid chord '{chord}': {err}";
+                return;
+            }
+        }
+
+        HasHotkeyError = false;
+        await PersistCurrentValuesAsync();
+        RefreshHotkeyStatus();
+    }
+
+    [RelayCommand]
+    private async Task ToggleModuleEnabledAsync(StudioModuleItem? item)
+    {
+        if (item is null)
+        {
+            return;
+        }
+
+        var nextEnabled = !item.IsEnabled;
+        _selfSaveDepth++;
+        try
+        {
+            await _moduleRegistry.SetModuleEnabledAsync(item.Id, nextEnabled, _serviceProvider);
+
+            var updated = _settingsService.Current.Clone();
+            if (nextEnabled)
+            {
+                updated.DisabledModuleIds.RemoveAll(id => string.Equals(id, item.Id, StringComparison.OrdinalIgnoreCase));
+            }
+            else if (!updated.DisabledModuleIds.Any(id => string.Equals(id, item.Id, StringComparison.OrdinalIgnoreCase)))
+            {
+                updated.DisabledModuleIds.Add(item.Id);
+            }
+
+            await _settingsService.SaveAsync(updated);
+        }
+        finally
+        {
+            _selfSaveDepth--;
+        }
+
+        RefreshModules();
+        StatusBannerMessage = $"{item.DisplayName} {(nextEnabled ? "enabled" : "disabled")}";
+    }
+
+    [RelayCommand]
+    private async Task MoveModuleUpAsync(StudioModuleItem? item) => await MoveModuleAsync(item, -1);
+
+    [RelayCommand]
+    private async Task MoveModuleDownAsync(StudioModuleItem? item) => await MoveModuleAsync(item, +1);
+
+    private async Task MoveModuleAsync(StudioModuleItem? item, int delta)
+    {
+        if (item is null)
+        {
+            return;
+        }
+
+        var currentOrder = Modules.Select(m => m.Id).ToList();
+        var index = currentOrder.FindIndex(id => string.Equals(id, item.Id, StringComparison.OrdinalIgnoreCase));
+        var targetIndex = index + delta;
+        if (index < 0 || targetIndex < 0 || targetIndex >= currentOrder.Count)
+        {
+            return;
+        }
+
+        (currentOrder[index], currentOrder[targetIndex]) = (currentOrder[targetIndex], currentOrder[index]);
+
+        var updated = _settingsService.Current.Clone();
+        updated.ModuleOrder = currentOrder;
+        _selfSaveDepth++;
+        try
+        {
+            await _settingsService.SaveAsync(updated);
+        }
+        finally
+        {
+            _selfSaveDepth--;
+        }
+
+        RefreshModules();
+    }
+
+    [RelayCommand]
     private void PreviewIsland()
     {
         _stateCoordinator.ToggleExpanded();
@@ -285,14 +555,22 @@ public sealed partial class SettingsViewModel : ObservableObject, IDisposable
     [RelayCommand]
     private async Task ResetToDefaultsAsync()
     {
+        _selfSaveDepth++;
         try
         {
             _saveDebounceTimer.Stop();
+            _startupService.SetEnabled(false);
+
             var defaults = await _settingsService.ResetToDefaultsAsync();
-            // Keep onboarding completed so resetting style doesn't immediately pop welcome wizard.
             defaults.HasCompletedOnboarding = true;
             await _settingsService.SaveAsync(defaults);
+
+            await _moduleRegistry.InitializeEnabledModulesAsync(_serviceProvider, defaults.EnabledModuleIds, defaults.DisabledModuleIds);
             LoadFromSettings(defaults);
+            RefreshModules();
+            RefreshHotkeyStatus();
+            var resolvedDark = _themeService.CurrentTheme == IslandThemeMode.Dark;
+            ThemeResolvedChanged?.Invoke(this, resolvedDark);
             HasSaveError = false;
             StatusBannerMessage = "All settings reset to defaults";
         }
@@ -302,12 +580,19 @@ public sealed partial class SettingsViewModel : ObservableObject, IDisposable
             SaveErrorMessage = $"Failed to reset settings: {ex.Message}";
             HasSaveError = true;
         }
+        finally
+        {
+            _selfSaveDepth--;
+        }
     }
 
     [RelayCommand]
     private async Task RetryModulesAsync()
     {
-        await _moduleRegistry.InitializeEnabledModulesAsync(_serviceProvider, _settingsService.Current.EnabledModuleIds);
+        await _moduleRegistry.InitializeEnabledModulesAsync(
+            _serviceProvider,
+            _settingsService.Current.EnabledModuleIds,
+            _settingsService.Current.DisabledModuleIds);
         RefreshModules();
     }
 
@@ -352,19 +637,55 @@ public sealed partial class SettingsViewModel : ObservableObject, IDisposable
         }
     }
 
+    private void RefreshCommunityThemes()
+    {
+        var previous = _settingsService.Current.CommunityThemeName;
+        var themes = _communityThemeService.GetAvailableThemes();
+
+        _suppressSave = true;
+        try
+        {
+            CommunityThemeOptions.Clear();
+            var builtIn = new StringOption(null, "Built-in Theme (None)");
+            CommunityThemeOptions.Add(builtIn);
+
+            foreach (var theme in themes)
+            {
+                CommunityThemeOptions.Add(new StringOption(theme.Name, $"{theme.Name} ({theme.Author})"));
+            }
+
+            SelectedCommunityTheme = CommunityThemeOptions.FirstOrDefault(o =>
+                string.Equals(o.Value, previous, StringComparison.OrdinalIgnoreCase))
+                ?? builtIn;
+        }
+        finally
+        {
+            _suppressSave = false;
+        }
+    }
+
     private void LoadFromSettings(IslandSettings settings)
     {
         _suppressSave = true;
         try
         {
             SelectedTheme = settings.Theme;
+            SelectedCommunityTheme = CommunityThemeOptions.FirstOrDefault(o =>
+                string.Equals(o.Value, settings.CommunityThemeName, StringComparison.OrdinalIgnoreCase))
+                ?? CommunityThemeOptions.FirstOrDefault();
             AccentColorHex = settings.AccentColorHex;
             HasAccentError = false;
             AccentErrorMessage = string.Empty;
             BackgroundOpacity = Math.Round(settings.BackgroundOpacity, 2);
             ExpandedCornerRadius = settings.ExpandedCornerRadius;
             FontScale = Math.Round(settings.FontScale, 2);
+            IconSize = settings.IconSize;
+            SelectedFontFamily = FontFamilyOptions.FirstOrDefault(o =>
+                string.Equals(o.Value, settings.FontFamilyName, StringComparison.OrdinalIgnoreCase))
+                ?? FontFamilyOptions[0];
+
             WidgetDensity = settings.WidgetDensity;
+            ExpandedLayout = settings.ExpandedLayout;
             CollapsedWidth = settings.CollapsedWidth;
             CollapsedHeight = settings.CollapsedHeight;
             ExpandedWidth = settings.ExpandedWidth;
@@ -374,11 +695,28 @@ public sealed partial class SettingsViewModel : ObservableObject, IDisposable
             SelectedMonitor = AvailableMonitors.FirstOrDefault(o =>
                 string.Equals(o.DeviceName, settings.TargetMonitorDeviceName, StringComparison.OrdinalIgnoreCase))
                 ?? AvailableMonitors.FirstOrDefault();
+
             ExpandOnHover = settings.ExpandOnHover;
             HoverExpandDelayMs = settings.HoverExpandDelayMs;
             AutoCollapseDelayMs = settings.AutoCollapseDelayMs;
             AnimationIntensity = settings.AnimationIntensity;
             ShowSecondsInClock = settings.ShowSecondsInClock;
+            StartWithWindows = _startupService.IsEnabled || settings.StartWithWindows;
+            NotificationDurationSeconds = settings.NotificationDurationSeconds;
+
+            ToggleIslandHotkey = settings.ToggleIslandHotkey;
+            OpenClipboardHotkey = settings.OpenClipboardHotkey;
+            OpenQuickActionsHotkey = settings.OpenQuickActionsHotkey;
+
+            ClipboardCapacity = settings.ClipboardCapacity;
+            PersistClipboardHistory = settings.PersistClipboardHistory;
+            PauseClipboardMonitoring = settings.PauseClipboardMonitoring;
+            WeatherUseFahrenheit = settings.WeatherUseFahrenheit;
+            AllowAutomaticLocation = settings.AllowAutomaticLocation;
+            SystemMonitorRefreshSeconds = settings.SystemMonitorRefreshSeconds;
+            EnableHardwareSensors = settings.EnableHardwareSensors;
+            EnableSystemNotificationListener = settings.EnableSystemNotificationListener;
+
             IsDarkResolved = _themeService.CurrentTheme == IslandThemeMode.Dark;
         }
         finally
@@ -388,10 +726,14 @@ public sealed partial class SettingsViewModel : ObservableObject, IDisposable
     }
 
     partial void OnSelectedThemeChanged(IslandThemeMode value) => SchedulePersist();
+    partial void OnSelectedCommunityThemeChanged(StringOption? value) => SchedulePersist();
     partial void OnBackgroundOpacityChanged(double value) => SchedulePersist();
     partial void OnExpandedCornerRadiusChanged(double value) => SchedulePersist();
     partial void OnFontScaleChanged(double value) => SchedulePersist();
+    partial void OnIconSizeChanged(double value) => SchedulePersist();
+    partial void OnSelectedFontFamilyChanged(StringOption? value) => SchedulePersist();
     partial void OnWidgetDensityChanged(WidgetDensity value) => SchedulePersist();
+    partial void OnExpandedLayoutChanged(ExpandedLayoutMode value) => SchedulePersist();
     partial void OnCollapsedWidthChanged(double value) => SchedulePersist();
     partial void OnCollapsedHeightChanged(double value) => SchedulePersist();
     partial void OnExpandedWidthChanged(double value) => SchedulePersist();
@@ -404,6 +746,33 @@ public sealed partial class SettingsViewModel : ObservableObject, IDisposable
     partial void OnAutoCollapseDelayMsChanged(int value) => SchedulePersist();
     partial void OnAnimationIntensityChanged(AnimationIntensity value) => SchedulePersist();
     partial void OnShowSecondsInClockChanged(bool value) => SchedulePersist();
+    partial void OnNotificationDurationSecondsChanged(int value) => SchedulePersist();
+    partial void OnClipboardCapacityChanged(int value) => SchedulePersist();
+    partial void OnPersistClipboardHistoryChanged(bool value) => SchedulePersist();
+    partial void OnPauseClipboardMonitoringChanged(bool value) => SchedulePersist();
+    partial void OnWeatherUseFahrenheitChanged(bool value) => SchedulePersist();
+    partial void OnAllowAutomaticLocationChanged(bool value) => SchedulePersist();
+    partial void OnSystemMonitorRefreshSecondsChanged(int value) => SchedulePersist();
+    partial void OnEnableHardwareSensorsChanged(bool value) => SchedulePersist();
+    partial void OnEnableSystemNotificationListenerChanged(bool value) => SchedulePersist();
+
+    partial void OnStartWithWindowsChanged(bool value)
+    {
+        if (_suppressSave)
+        {
+            return;
+        }
+
+        var (ok, err) = _startupService.SetEnabled(value);
+        if (!ok)
+        {
+            SaveErrorMessage = $"Unable to update Windows startup setting: {err}";
+            HasSaveError = true;
+            return;
+        }
+
+        SchedulePersist();
+    }
 
     partial void OnAccentColorHexChanged(string value)
     {
@@ -445,6 +814,7 @@ public sealed partial class SettingsViewModel : ObservableObject, IDisposable
     {
         var updated = _settingsService.Current.Clone();
         updated.Theme = SelectedTheme;
+        updated.CommunityThemeName = SelectedCommunityTheme?.Value;
         if (_themeService.IsValidHexColor(AccentColorHex))
         {
             updated.AccentColorHex = AccentColorHex.Trim();
@@ -452,7 +822,11 @@ public sealed partial class SettingsViewModel : ObservableObject, IDisposable
         updated.BackgroundOpacity = BackgroundOpacity;
         updated.ExpandedCornerRadius = ExpandedCornerRadius;
         updated.FontScale = FontScale;
+        updated.IconSize = IconSize;
+        updated.FontFamilyName = SelectedFontFamily?.Value ?? "Segoe UI Variable";
+
         updated.WidgetDensity = WidgetDensity;
+        updated.ExpandedLayout = ExpandedLayout;
         updated.CollapsedWidth = CollapsedWidth;
         updated.CollapsedHeight = CollapsedHeight;
         updated.ExpandedWidth = Math.Max(ExpandedWidth, CollapsedWidth + 60);
@@ -460,13 +834,30 @@ public sealed partial class SettingsViewModel : ObservableObject, IDisposable
         updated.TopMargin = TopMargin;
         updated.PositionMode = PositionMode;
         updated.TargetMonitorDeviceName = SelectedMonitor?.DeviceName;
+
         updated.ExpandOnHover = ExpandOnHover;
         updated.HoverExpandDelayMs = HoverExpandDelayMs;
         updated.AutoCollapseDelayMs = AutoCollapseDelayMs;
         updated.AnimationIntensity = AnimationIntensity;
         updated.ShowSecondsInClock = ShowSecondsInClock;
+        updated.StartWithWindows = StartWithWindows;
+        updated.NotificationDurationSeconds = NotificationDurationSeconds;
+
+        updated.ToggleIslandHotkey = ToggleIslandHotkey?.Trim() ?? string.Empty;
+        updated.OpenClipboardHotkey = OpenClipboardHotkey?.Trim() ?? string.Empty;
+        updated.OpenQuickActionsHotkey = OpenQuickActionsHotkey?.Trim() ?? string.Empty;
+
+        updated.ClipboardCapacity = ClipboardCapacity;
+        updated.PersistClipboardHistory = PersistClipboardHistory;
+        updated.PauseClipboardMonitoring = PauseClipboardMonitoring;
+        updated.WeatherUseFahrenheit = WeatherUseFahrenheit;
+        updated.AllowAutomaticLocation = AllowAutomaticLocation;
+        updated.SystemMonitorRefreshSeconds = SystemMonitorRefreshSeconds;
+        updated.EnableHardwareSensors = EnableHardwareSensors;
+        updated.EnableSystemNotificationListener = EnableSystemNotificationListener;
         updated.Normalize();
 
+        _selfSaveDepth++;
         try
         {
             await _settingsService.SaveAsync(updated);
@@ -477,6 +868,8 @@ public sealed partial class SettingsViewModel : ObservableObject, IDisposable
                 IsDarkResolved = resolvedDark;
                 ThemeResolvedChanged?.Invoke(this, resolvedDark);
             }
+
+            RefreshHotkeyStatus();
         }
         catch (Exception ex)
         {
@@ -484,24 +877,69 @@ public sealed partial class SettingsViewModel : ObservableObject, IDisposable
             SaveErrorMessage = $"Unable to save settings: {ex.Message}";
             HasSaveError = true;
         }
+        finally
+        {
+            _selfSaveDepth--;
+        }
+    }
+
+    private void RefreshHotkeyStatus()
+    {
+        var regs = _hotkeyService.Registrations;
+        if (regs.Count == 0)
+        {
+            HasHotkeyError = false;
+            HotkeyStatusText = "Global hotkeys activate when ISLAND shell is running.";
+            return;
+        }
+
+        var failed = regs.Where(r => !r.IsRegistered && !string.Equals(r.ErrorMessage, "Disabled", StringComparison.Ordinal)).ToArray();
+        if (failed.Length > 0)
+        {
+            HasHotkeyError = true;
+            HotkeyStatusText = string.Join(" | ", failed.Select(f => $"{f.ActionId} ({f.Chord}): {f.ErrorMessage}"));
+        }
+        else
+        {
+            HasHotkeyError = false;
+            var activeCount = regs.Count(r => r.IsRegistered);
+            HotkeyStatusText = $"{activeCount} global shortcut(s) active.";
+        }
     }
 
     private void RefreshModules()
     {
-        var entries = _moduleRegistry.Entries;
+        var order = _settingsService.Current.ModuleOrder;
+        var entries = _moduleRegistry.Entries
+            .OrderBy(e =>
+            {
+                var idx = order.FindIndex(id => string.Equals(id, e.Descriptor.Id, StringComparison.OrdinalIgnoreCase));
+                return idx >= 0 ? idx : int.MaxValue;
+            })
+            .ThenBy(e => e.Descriptor.DefaultOrder)
+            .ToArray();
+
         Modules.Clear();
-        foreach (var entry in entries)
+        for (var i = 0; i < entries.Length; i++)
         {
-            Modules.Add(new ModuleCardItem(
+            var entry = entries[i];
+            var isEnabled = entry.State == ModuleLifecycleState.Active ||
+                            (entry.State != ModuleLifecycleState.Stopped &&
+                             !_settingsService.Current.DisabledModuleIds.Any(id => string.Equals(id, entry.Descriptor.Id, StringComparison.OrdinalIgnoreCase)));
+
+            Modules.Add(new StudioModuleItem(
                 entry.Descriptor.Id,
                 entry.Descriptor.DisplayName,
                 entry.Descriptor.Description,
                 entry.Descriptor.Version,
                 entry.State,
+                isEnabled,
+                CanMoveUp: i > 0,
+                CanMoveDown: i < entries.Length - 1,
                 entry.LastError?.Message));
         }
 
-        HasRegisteredModules = entries.Count > 0;
+        HasRegisteredModules = entries.Length > 0;
         var faulted = entries.FirstOrDefault(e => e.State == ModuleLifecycleState.Faulted);
         HasModuleError = faulted is not null;
         ModuleErrorMessage = faulted is not null
@@ -509,26 +947,49 @@ public sealed partial class SettingsViewModel : ObservableObject, IDisposable
             : string.Empty;
     }
 
-    private void OnDisplaysChanged(object? sender, EventArgs e)
-    {
-        RefreshMonitors();
-    }
+    private void OnDisplaysChanged(object? sender, EventArgs e) => RunOnDispatcher(RefreshMonitors);
 
     private void OnModulesChanged(object? sender, EventArgs e)
     {
-        RefreshModules();
-    }
-
-    private void OnExternalSettingsChanged(object? sender, IslandSettings updated)
-    {
-        // Only sync if not actively debouncing edits from this window.
-        if (_saveDebounceTimer.IsEnabled)
+        if (_selfSaveDepth > 0 || _disposed)
         {
             return;
         }
 
-        LoadFromSettings(updated);
-        ThemeResolvedChanged?.Invoke(this, _themeService.CurrentTheme == IslandThemeMode.Dark);
+        RunOnDispatcher(RefreshModules);
+    }
+
+    private void OnExternalSettingsChanged(object? sender, IslandSettings updated)
+    {
+        if (_selfSaveDepth > 0 || _saveDebounceTimer.IsEnabled || _disposed)
+        {
+            return;
+        }
+
+        RunOnDispatcher(() =>
+        {
+            if (_disposed)
+            {
+                return;
+            }
+
+            LoadFromSettings(updated);
+            RefreshModules();
+            RefreshHotkeyStatus();
+            ThemeResolvedChanged?.Invoke(this, _themeService.CurrentTheme == IslandThemeMode.Dark);
+        });
+    }
+
+    private static void RunOnDispatcher(Action action)
+    {
+        var dispatcher = System.Windows.Application.Current?.Dispatcher;
+        if (dispatcher is null || dispatcher.CheckAccess())
+        {
+            action();
+            return;
+        }
+
+        dispatcher.BeginInvoke(action);
     }
 
     public void Dispose()

@@ -26,12 +26,12 @@
 - [x] **Quick Actions**: Real Core Audio volume, WMI/DDC brightness, screenshot capture, app/folder/Windows settings launchers, and `SendInput` shortcuts
 - [x] **Notifications**: Windows `UserNotificationListener` + deduplicating notification feed, dismissal, and configurable duration
 
-## Phase 4 — Customization & Extensibility
-- [ ] Module ordering, enable/disable toggles, and density presets
-- [ ] Multi-layout expanded panel configurations
-- [ ] Community JSON theme loader and live theme editor
-- [ ] Global keyboard shortcuts (`RegisterHotKey`)
-- [ ] Full local persistence + Reset to Default
+## Phase 4 — Customization & Extensibility *(Completed)*
+- [x] Module ordering, enable/disable toggles, and density presets
+- [x] Multi-layout expanded panel configurations
+- [x] Community JSON theme loader and live theme editor
+- [x] Global keyboard shortcuts (`RegisterHotKey`)
+- [x] Full local persistence + Reset to Default
 
 ## Phase 5 — Quality, Performance & Compatibility
 - [ ] Comprehensive unit and integration test suites

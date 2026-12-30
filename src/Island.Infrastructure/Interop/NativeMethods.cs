@@ -169,6 +169,14 @@ internal static class NativeMethods
     public static extern uint RegisterWindowMessageW(string lpString);
 
     [DllImport("user32.dll", SetLastError = true)]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    public static extern bool RegisterHotKey(nint hWnd, int id, uint fsModifiers, uint vk);
+
+    [DllImport("user32.dll", SetLastError = true)]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    public static extern bool UnregisterHotKey(nint hWnd, int id);
+
+    [DllImport("user32.dll", SetLastError = true)]
     public static extern nint CreateIconIndirect(ref ICONINFO piconinfo);
 
     [DllImport("user32.dll", SetLastError = true)]

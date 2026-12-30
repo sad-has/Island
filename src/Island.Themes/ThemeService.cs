@@ -9,7 +9,7 @@ using Microsoft.Win32;
 namespace Island.Themes;
 
 /// <summary>
-/// Manages dynamic WPF ResourceDictionary switching, font scaling, and accent/opacity customization.
+/// Manages dynamic WPF ResourceDictionary switching, community theme overrides, font family/scale, icon sizing, and opacity.
 /// </summary>
 public sealed partial class ThemeService : IThemeService
 {
@@ -26,7 +26,10 @@ public sealed partial class ThemeService : IThemeService
         IslandThemeMode theme,
         string accentColorHex,
         double backgroundOpacity,
-        double fontScale = 1.0)
+        double fontScale = 1.0,
+        double iconSize = 16.0,
+        string? fontFamilyName = null,
+        ThemeDefinition? communityTheme = null)
     {
         var app = Application.Current;
         if (app is null)
@@ -34,7 +37,9 @@ public sealed partial class ThemeService : IThemeService
             return;
         }
 
-        var resolvedTheme = ResolveTheme(theme);
+        var resolvedTheme = communityTheme is not null
+            ? (communityTheme.IsDark ? IslandThemeMode.Dark : IslandThemeMode.Light)
+            : ResolveTheme(theme);
         CurrentTheme = resolvedTheme;
 
         var merged = app.Resources.MergedDictionaries;
@@ -56,9 +61,19 @@ public sealed partial class ThemeService : IThemeService
         merged.Add(nextPalette);
         _activePaletteDictionary = nextPalette;
 
+        if (communityTheme is not null)
+        {
+            ApplyCommunityThemeOverrides(app.Resources, nextPalette, communityTheme);
+        }
+
+        var effectiveAccent = communityTheme is not null && IsValidHexColor(communityTheme.AccentColorHex)
+            ? communityTheme.AccentColorHex
+            : accentColorHex;
+
         ApplyOpacityOverride(app.Resources, nextPalette, backgroundOpacity);
-        ApplyAccentOverride(app.Resources, accentColorHex);
-        ApplyFontScaleOverride(app.Resources, fontScale);
+        ApplyAccentOverride(app.Resources, effectiveAccent);
+        ApplyFontScaleAndFamily(app.Resources, fontScale, fontFamilyName);
+        ApplyIconSize(app.Resources, iconSize);
     }
 
     public bool IsValidHexColor(string? hex) =>
@@ -88,6 +103,48 @@ public sealed partial class ThemeService : IThemeService
         }
 
         return IslandThemeMode.Dark;
+    }
+
+    private static void ApplyCommunityThemeOverrides(ResourceDictionary appResources, ResourceDictionary palette, ThemeDefinition def)
+    {
+        TryOverrideColorAndBrush(appResources, palette, "IslandSurfaceBaseColor", null, def.SurfaceColorHex);
+        TryOverrideColorAndBrush(appResources, palette, "IslandCardColor", "IslandCardBrush", def.CardColorHex);
+        TryOverrideColorAndBrush(appResources, palette, "IslandChipColor", "IslandChipBrush", def.ChipColorHex);
+        TryOverrideColorAndBrush(appResources, palette, "IslandBorderColor", "IslandBorderBrush", def.BorderColorHex);
+        TryOverrideColorAndBrush(appResources, palette, "IslandTextPrimaryColor", "IslandTextPrimaryBrush", def.TextPrimaryColorHex);
+        TryOverrideColorAndBrush(appResources, palette, "IslandTextSecondaryColor", "IslandTextSecondaryBrush", def.TextSecondaryColorHex);
+        TryOverrideColorAndBrush(appResources, palette, "IslandTextMutedColor", "IslandTextMutedBrush", def.TextMutedColorHex);
+    }
+
+    private static void TryOverrideColorAndBrush(
+        ResourceDictionary appResources,
+        ResourceDictionary palette,
+        string colorKey,
+        string? brushKey,
+        string hex)
+    {
+        if (string.IsNullOrWhiteSpace(hex))
+        {
+            return;
+        }
+
+        try
+        {
+            if (ColorConverter.ConvertFromString(hex.Trim()) is Color c)
+            {
+                palette[colorKey] = c;
+                if (brushKey is not null)
+                {
+                    var brush = new SolidColorBrush(c);
+                    brush.Freeze();
+                    appResources[brushKey] = brush;
+                }
+            }
+        }
+        catch
+        {
+            // Ignore invalid color entries cleanly.
+        }
     }
 
     private static void ApplyOpacityOverride(ResourceDictionary appResources, ResourceDictionary palette, double opacity)
@@ -137,7 +194,7 @@ public sealed partial class ThemeService : IThemeService
         }
     }
 
-    private static void ApplyFontScaleOverride(ResourceDictionary appResources, double fontScale)
+    private static void ApplyFontScaleAndFamily(ResourceDictionary appResources, double fontScale, string? fontFamilyName)
     {
         var clamped = Math.Clamp(fontScale, IslandSettings.MinFontScale, IslandSettings.MaxFontScale);
         appResources["IslandFontSizeMicro"] = Math.Round(11.0 * clamped, 1);
@@ -146,5 +203,29 @@ public sealed partial class ThemeService : IThemeService
         appResources["IslandFontSizeTitle"] = Math.Round(15.0 * clamped, 1);
         appResources["IslandFontSizeHeading"] = Math.Round(18.0 * clamped, 1);
         appResources["IslandFontSizeMetric"] = Math.Round(22.0 * clamped, 1);
+
+        var familySpec = fontFamilyName switch
+        {
+            "Segoe UI" => "Segoe UI",
+            "Cascadia Mono" => "Cascadia Mono, Consolas",
+            "Consolas" => "Consolas",
+            _ => "Segoe UI Variable Display, Segoe UI"
+        };
+
+        var textSpec = fontFamilyName switch
+        {
+            "Segoe UI" => "Segoe UI",
+            "Cascadia Mono" => "Cascadia Mono, Consolas",
+            "Consolas" => "Consolas",
+            _ => "Segoe UI Variable Text, Segoe UI"
+        };
+
+        appResources["IslandDisplayFontFamily"] = new FontFamily(familySpec);
+        appResources["IslandTextFontFamily"] = new FontFamily(textSpec);
+    }
+
+    private static void ApplyIconSize(ResourceDictionary appResources, double iconSize)
+    {
+        appResources["IslandIconSize"] = Math.Clamp(iconSize, IslandSettings.MinIconSize, IslandSettings.MaxIconSize);
     }
 }

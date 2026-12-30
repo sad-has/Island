@@ -54,6 +54,7 @@ public sealed class ModuleRegistry : IModuleRegistry
     public async Task InitializeEnabledModulesAsync(
         IServiceProvider serviceProvider,
         IReadOnlyCollection<string>? enabledModuleIds,
+        IReadOnlyCollection<string>? disabledModuleIds = null,
         CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(serviceProvider);
@@ -61,26 +62,65 @@ public sealed class ModuleRegistry : IModuleRegistry
         var enabledSet = enabledModuleIds is { Count: > 0 }
             ? new HashSet<string>(enabledModuleIds, StringComparer.OrdinalIgnoreCase)
             : null;
+        var disabledSet = disabledModuleIds is { Count: > 0 }
+            ? new HashSet<string>(disabledModuleIds, StringComparer.OrdinalIgnoreCase)
+            : null;
 
         foreach (var entry in Entries)
         {
-            var shouldEnable = enabledSet is not null
-                ? enabledSet.Contains(entry.Descriptor.Id)
-                : entry.Descriptor.EnabledByDefault;
+            if (entry.State == ModuleLifecycleState.Active)
+            {
+                continue;
+            }
+
+            bool shouldEnable;
+            if (disabledSet is not null && disabledSet.Contains(entry.Descriptor.Id))
+            {
+                shouldEnable = false;
+            }
+            else if (enabledSet is not null)
+            {
+                shouldEnable = enabledSet.Contains(entry.Descriptor.Id);
+            }
+            else
+            {
+                shouldEnable = entry.Descriptor.EnabledByDefault;
+            }
 
             if (!shouldEnable)
             {
                 continue;
             }
 
-            entry.State = ModuleLifecycleState.Initializing;
-            entry.LastError = null;
-            ModulesChanged?.Invoke(this, EventArgs.Empty);
+            await StartEntryAsync(entry, serviceProvider, cancellationToken).ConfigureAwait(false);
+        }
+    }
 
+    public async Task SetModuleEnabledAsync(
+        string moduleId,
+        bool enabled,
+        IServiceProvider serviceProvider,
+        CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(serviceProvider);
+
+        var entry = Entries.FirstOrDefault(e => string.Equals(e.Descriptor.Id, moduleId, StringComparison.OrdinalIgnoreCase));
+        if (entry is null)
+        {
+            return;
+        }
+
+        if (enabled && entry.State != ModuleLifecycleState.Active)
+        {
+            await StartEntryAsync(entry, serviceProvider, cancellationToken).ConfigureAwait(false);
+        }
+        else if (!enabled && entry.State == ModuleLifecycleState.Active)
+        {
             try
             {
-                await entry.Module.InitializeAsync(serviceProvider, cancellationToken).ConfigureAwait(false);
-                entry.State = ModuleLifecycleState.Active;
+                await entry.Module.ShutdownAsync(cancellationToken).ConfigureAwait(false);
+                entry.State = ModuleLifecycleState.Stopped;
+                entry.LastError = null;
             }
             catch (Exception ex) when (ex is not OperationCanceledException)
             {
@@ -90,6 +130,26 @@ public sealed class ModuleRegistry : IModuleRegistry
 
             ModulesChanged?.Invoke(this, EventArgs.Empty);
         }
+    }
+
+    private async Task StartEntryAsync(ModuleRegistrationEntry entry, IServiceProvider serviceProvider, CancellationToken cancellationToken)
+    {
+        entry.State = ModuleLifecycleState.Initializing;
+        entry.LastError = null;
+        ModulesChanged?.Invoke(this, EventArgs.Empty);
+
+        try
+        {
+            await entry.Module.InitializeAsync(serviceProvider, cancellationToken).ConfigureAwait(false);
+            entry.State = ModuleLifecycleState.Active;
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            entry.State = ModuleLifecycleState.Faulted;
+            entry.LastError = ex;
+        }
+
+        ModulesChanged?.Invoke(this, EventArgs.Empty);
     }
 
     public async Task ShutdownAllAsync(CancellationToken cancellationToken = default)

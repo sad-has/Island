@@ -27,13 +27,15 @@ Island.App (Composition Root, Startup, Lifetime, Tray Wiring)
    - Win32 P/Invoke implementations isolated behind `Island.Core` interfaces:
      - `Win32DisplayService`: Multi-monitor enumeration via `EnumDisplayMonitors`, `GetMonitorInfo`, and per-monitor DPI via `GetDpiForMonitor` (`SHCore.dll`).
      - `Win32WindowInteropService`: `WS_EX_NOACTIVATE`, `WS_EX_TOOLWINDOW`, `WM_MOUSEACTIVATE` (`MA_NOACTIVATE`), `HWND_TOPMOST` placement, and Windows 11 DWM integration with graceful Windows 10 fallbacks.
+     - `Win32GlobalHotkeyService`: Native `RegisterHotKey` / `UnregisterHotKey` and `WM_HOTKEY` hook handling validated by `HotkeyChordParser`.
+     - `RegistryStartupService`: User-scoped `HKCU\Software\Microsoft\Windows\CurrentVersion\Run` launch registration requiring zero admin privileges.
      - `JsonSettingsService`: Atomic local JSON persistence under `%LocalAppData%\ISLAND\settings.json` with safe fallback and defaults reset.
      - `Win32TrayIconService`: Lightweight native `Shell_NotifyIconW` system tray icon with no WinForms dependency.
 
 3. **`Island.Themes`** (`net10.0-windows`, `UseWPF=true`)
-   - Centralized design tokens (`Colors`, `Brushes`, `Typography`, `Radii`, `Spacing`).
-   - Dark-first Graphite & Charcoal default theme (`Themes/DarkTheme.xaml`) and Light theme foundation (`Themes/LightTheme.xaml`).
-   - Theme switching service (`IThemeService`) prepared for community JSON themes in Phase 4.
+   - Centralized design tokens (`Colors`, `Brushes`, `Typography`, `Radii`, `Spacing`, `IslandIconSize`).
+   - Dark-first Graphite & Charcoal default theme (`Themes/DarkTheme.xaml`) and Light theme (`Themes/LightTheme.xaml`).
+   - `ThemeService` and `CommunityThemeService` supporting `%LocalAppData%\ISLAND\Themes\*.json` community `ThemeDefinition` packs, custom typography families, font scaling, and icon sizes.
 
 4. **`Island.UI`** (`net10.0-windows`, `UseWPF=true`)
    - `IslandWindow`: Transparent, non-activating, top-centered floating host window using a static outer surface bounds envelope so expansion/collapse animations run purely inside WPF's visual tree without per-frame Win32 `SetWindowPos` jitter.

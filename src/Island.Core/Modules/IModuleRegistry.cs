@@ -8,7 +8,12 @@ public interface IModuleRegistry
     IReadOnlyList<ModuleRegistrationEntry> Entries { get; }
     void Register(IIslandModule module);
     void RegisterServices(Microsoft.Extensions.DependencyInjection.IServiceCollection services);
-    Task InitializeEnabledModulesAsync(IServiceProvider serviceProvider, IReadOnlyCollection<string>? enabledModuleIds, CancellationToken cancellationToken = default);
+    Task InitializeEnabledModulesAsync(
+        IServiceProvider serviceProvider,
+        IReadOnlyCollection<string>? enabledModuleIds,
+        IReadOnlyCollection<string>? disabledModuleIds = null,
+        CancellationToken cancellationToken = default);
+    Task SetModuleEnabledAsync(string moduleId, bool enabled, IServiceProvider serviceProvider, CancellationToken cancellationToken = default);
     Task ShutdownAllAsync(CancellationToken cancellationToken = default);
     event EventHandler? ModulesChanged;
 }

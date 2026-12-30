@@ -11,6 +11,8 @@ public sealed class IslandSettings
     public const double MaxOpacity = 1.0;
     public const double MinFontScale = 0.85;
     public const double MaxFontScale = 1.25;
+    public const double MinIconSize = 12;
+    public const double MaxIconSize = 22;
     public const double MinCollapsedWidth = 160;
     public const double MaxCollapsedWidth = 340;
     public const double MinCollapsedHeight = 30;
@@ -23,15 +25,19 @@ public sealed class IslandSettings
     public const int MaxClipboardCapacity = 200;
 
     public IslandThemeMode Theme { get; set; } = IslandThemeMode.Dark;
+    public string? CommunityThemeName { get; set; }
     public string AccentColorHex { get; set; } = "#5B8DEF";
     public double BackgroundOpacity { get; set; } = 0.94;
     public double ExpandedCornerRadius { get; set; } = 24;
+    public string FontFamilyName { get; set; } = "Segoe UI Variable";
+    public double IconSize { get; set; } = 16;
     public double CollapsedWidth { get; set; } = 216;
     public double CollapsedHeight { get; set; } = 36;
     public double ExpandedWidth { get; set; } = 520;
     public double ExpandedHeight { get; set; } = 336;
     public double TopMargin { get; set; } = 10;
     public IslandPositionMode PositionMode { get; set; } = IslandPositionMode.TopCenter;
+    public ExpandedLayoutMode ExpandedLayout { get; set; } = ExpandedLayoutMode.Standard;
     public string? TargetMonitorDeviceName { get; set; }
     public bool ExpandOnHover { get; set; } = true;
     public int HoverExpandDelayMs { get; set; } = 180;
@@ -43,6 +49,13 @@ public sealed class IslandSettings
     public bool StartWithWindows { get; set; }
     public bool HasCompletedOnboarding { get; set; }
     public List<string> EnabledModuleIds { get; set; } = [];
+    public List<string> DisabledModuleIds { get; set; } = [];
+    public List<string> ModuleOrder { get; set; } = [];
+
+    // Global Keyboard Shortcuts
+    public string ToggleIslandHotkey { get; set; } = "Ctrl+Alt+Space";
+    public string OpenClipboardHotkey { get; set; } = "Ctrl+Alt+V";
+    public string OpenQuickActionsHotkey { get; set; } = "Ctrl+Alt+A";
 
     // Module 1: Clipboard (privacy-first defaults)
     public int ClipboardCapacity { get; set; } = 30;
@@ -78,15 +91,19 @@ public sealed class IslandSettings
     public IslandSettings Clone() => new()
     {
         Theme = Theme,
+        CommunityThemeName = CommunityThemeName,
         AccentColorHex = AccentColorHex,
         BackgroundOpacity = BackgroundOpacity,
         ExpandedCornerRadius = ExpandedCornerRadius,
+        FontFamilyName = FontFamilyName,
+        IconSize = IconSize,
         CollapsedWidth = CollapsedWidth,
         CollapsedHeight = CollapsedHeight,
         ExpandedWidth = ExpandedWidth,
         ExpandedHeight = ExpandedHeight,
         TopMargin = TopMargin,
         PositionMode = PositionMode,
+        ExpandedLayout = ExpandedLayout,
         TargetMonitorDeviceName = TargetMonitorDeviceName,
         ExpandOnHover = ExpandOnHover,
         HoverExpandDelayMs = HoverExpandDelayMs,
@@ -98,6 +115,11 @@ public sealed class IslandSettings
         StartWithWindows = StartWithWindows,
         HasCompletedOnboarding = HasCompletedOnboarding,
         EnabledModuleIds = [.. EnabledModuleIds],
+        DisabledModuleIds = [.. DisabledModuleIds],
+        ModuleOrder = [.. ModuleOrder],
+        ToggleIslandHotkey = ToggleIslandHotkey,
+        OpenClipboardHotkey = OpenClipboardHotkey,
+        OpenQuickActionsHotkey = OpenQuickActionsHotkey,
         ClipboardCapacity = ClipboardCapacity,
         PersistClipboardHistory = PersistClipboardHistory,
         PauseClipboardMonitoring = PauseClipboardMonitoring,
@@ -128,6 +150,11 @@ public sealed class IslandSettings
         HoverExpandDelayMs = Math.Clamp(HoverExpandDelayMs, 0, 2000);
         AutoCollapseDelayMs = Math.Clamp(AutoCollapseDelayMs, 300, 15000);
         FontScale = Math.Clamp(FontScale, MinFontScale, MaxFontScale);
+        IconSize = Math.Clamp(IconSize, MinIconSize, MaxIconSize);
+        if (string.IsNullOrWhiteSpace(FontFamilyName))
+        {
+            FontFamilyName = "Segoe UI Variable";
+        }
 
         if (string.IsNullOrWhiteSpace(AccentColorHex) || !AccentColorHex.StartsWith('#'))
         {
@@ -138,6 +165,8 @@ public sealed class IslandSettings
         SystemMonitorRefreshSeconds = Math.Clamp(SystemMonitorRefreshSeconds, 1, 30);
         NotificationDurationSeconds = Math.Clamp(NotificationDurationSeconds, 2, 30);
         EnabledModuleIds ??= [];
+        DisabledModuleIds ??= [];
+        ModuleOrder ??= [];
         QuickShortcuts ??= [];
     }
 }

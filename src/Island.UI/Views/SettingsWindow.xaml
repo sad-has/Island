@@ -4,10 +4,10 @@
         xmlns:controls="clr-namespace:Island.UI.Controls"
         xmlns:converters="clr-namespace:Island.UI.Converters"
         Title="ISLAND — Customization Studio"
-        Width="840"
-        Height="590"
-        MinWidth="740"
-        MinHeight="500"
+        Width="860"
+        Height="610"
+        MinWidth="760"
+        MinHeight="520"
         WindowStartupLocation="CenterScreen"
         Background="{DynamicResource IslandWindowBackgroundBrush}"
         Foreground="{DynamicResource IslandTextPrimaryBrush}"
@@ -44,13 +44,9 @@
           <RowDefinition Height="Auto" />
         </Grid.RowDefinitions>
 
-        <!-- Studio Header -->
         <StackPanel Grid.Row="0" Margin="6,0,6,20">
           <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-            <Ellipse Width="8"
-                     Height="8"
-                     Margin="0,0,8,0"
-                     Fill="{DynamicResource IslandAccentBrush}" />
+            <Ellipse Width="8" Height="8" Margin="0,0,8,0" Fill="{DynamicResource IslandAccentBrush}" />
             <TextBlock Text="ISLAND"
                        FontFamily="{DynamicResource IslandDisplayFontFamily}"
                        FontSize="{DynamicResource IslandFontSizeTitle}"
@@ -64,7 +60,6 @@
                      Foreground="{DynamicResource IslandTextMutedBrush}" />
         </StackPanel>
 
-        <!-- Navigation Items -->
         <StackPanel Grid.Row="1">
           <RadioButton Style="{StaticResource IslandSidebarNavStyle}"
                        GroupName="StudioNav"
@@ -83,7 +78,7 @@
                        IsChecked="{Binding IsBehaviorSelected, Mode=TwoWay}"
                        Command="{Binding SelectSectionCommand}"
                        CommandParameter="behavior"
-                       Content="Behavior" />
+                       Content="Behavior &amp; Hotkeys" />
           <RadioButton Style="{StaticResource IslandSidebarNavStyle}"
                        GroupName="StudioNav"
                        IsChecked="{Binding IsModulesSelected, Mode=TwoWay}"
@@ -98,7 +93,6 @@
                        Content="About &amp; Credits" />
         </StackPanel>
 
-        <!-- Live Island Toggle -->
         <Button Grid.Row="2"
                 Style="{StaticResource IslandChipButtonStyle}"
                 Height="34"
@@ -117,7 +111,6 @@
         <RowDefinition Height="Auto" />
       </Grid.RowDefinitions>
 
-      <!-- Save Error State -->
       <controls:ErrorStateView Grid.Row="0"
                                Margin="22,16,22,0"
                                Visibility="{Binding HasSaveError, Converter={StaticResource BoolToVis}}"
@@ -126,76 +119,62 @@
                                ActionText="Dismiss"
                                ActionCommand="{Binding DismissSaveErrorCommand}" />
 
-      <!-- Scrollable Section Host -->
-      <ScrollViewer Grid.Row="1"
-                    VerticalScrollBarVisibility="Auto"
-                    Padding="24,20">
+      <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" Padding="24,20">
         <Grid>
-          <!-- SECTION 1: APPEARANCE & THEME -->
+          <!-- SECTION 1: APPEARANCE & COMMUNITY THEMES -->
           <StackPanel Visibility="{Binding IsAppearanceSelected, Converter={StaticResource BoolToVis}}">
-            <TextBlock Text="Appearance &amp; Theme"
+            <TextBlock Text="Appearance &amp; Themes"
                        FontFamily="{DynamicResource IslandDisplayFontFamily}"
                        FontSize="{DynamicResource IslandFontSizeHeading}"
                        FontWeight="SemiBold"
                        Foreground="{DynamicResource IslandTextPrimaryBrush}" />
-            <TextBlock Text="Personalize ISLAND's surface tone, accent color, opacity, corner geometry, and typography scale."
+            <TextBlock Text="Customize built-in palettes, community JSON themes, typography, icon size, opacity, and geometry."
                        Margin="0,4,0,16"
                        TextWrapping="Wrap"
                        FontSize="{DynamicResource IslandFontSizeSmall}"
                        Foreground="{DynamicResource IslandTextSecondaryBrush}" />
 
-            <!-- Live Preview Strip -->
-            <controls:WidgetCard Title="Live Theme Preview"
-                                 Subtitle="Updates immediately as you adjust theme settings"
-                                 Margin="0,0,0,14">
+            <controls:WidgetCard Title="Live Theme Preview" Margin="0,0,0,14">
               <Border Background="{DynamicResource IslandWindowBackgroundBrush}"
                       BorderBrush="{DynamicResource IslandDividerBrush}"
                       BorderThickness="1"
                       CornerRadius="10"
                       Padding="16,14">
-                <StackPanel HorizontalAlignment="Center">
-                  <Border Width="220"
-                          Height="34"
-                          CornerRadius="17"
-                          Background="{DynamicResource IslandSurfaceBrush}"
-                          BorderBrush="{DynamicResource IslandBorderBrush}"
-                          BorderThickness="1"
-                          Padding="14,0">
-                    <Grid>
-                      <StackPanel Orientation="Horizontal" VerticalAlignment="Center" HorizontalAlignment="Left">
-                        <Ellipse Width="6" Height="6" Margin="0,0,8,0" Fill="{DynamicResource IslandAccentBrush}" />
-                        <TextBlock Text="ISLAND Pill"
-                                   FontWeight="SemiBold"
-                                   FontSize="{DynamicResource IslandFontSizeSmall}"
-                                   Foreground="{DynamicResource IslandTextPrimaryBrush}" />
-                      </StackPanel>
-                      <TextBlock Text="Live"
-                                 VerticalAlignment="Center"
-                                 HorizontalAlignment="Right"
-                                 FontSize="{DynamicResource IslandFontSizeMicro}"
-                                 Foreground="{DynamicResource IslandAccentBrush}" />
-                    </Grid>
-                  </Border>
-                </StackPanel>
+                <Border Width="220"
+                        Height="34"
+                        CornerRadius="17"
+                        Background="{DynamicResource IslandSurfaceBrush}"
+                        BorderBrush="{DynamicResource IslandBorderBrush}"
+                        BorderThickness="1"
+                        Padding="14,0">
+                  <Grid>
+                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center" HorizontalAlignment="Left">
+                      <Ellipse Width="6" Height="6" Margin="0,0,8,0" Fill="{DynamicResource IslandAccentBrush}" />
+                      <TextBlock Text="ISLAND Pill"
+                                 FontWeight="SemiBold"
+                                 FontSize="{DynamicResource IslandFontSizeSmall}"
+                                 Foreground="{DynamicResource IslandTextPrimaryBrush}" />
+                    </StackPanel>
+                    <TextBlock Text="Live"
+                               VerticalAlignment="Center"
+                               HorizontalAlignment="Right"
+                               FontSize="{DynamicResource IslandFontSizeMicro}"
+                               Foreground="{DynamicResource IslandAccentBrush}" />
+                  </Grid>
+                </Border>
               </Border>
             </controls:WidgetCard>
 
-            <!-- Theme & Accent Card -->
-            <controls:WidgetCard Title="Color &amp; Accent" Margin="0,0,0,14">
+            <controls:WidgetCard Title="Color, Accent &amp; Community Themes" Margin="0,0,0,14">
               <StackPanel>
-                <Grid Margin="0,2,0,14">
+                <Grid Margin="0,2,0,12">
                   <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*" />
-                    <ColumnDefinition Width="210" />
+                    <ColumnDefinition Width="220" />
                   </Grid.ColumnDefinitions>
                   <StackPanel VerticalAlignment="Center">
-                    <TextBlock Text="Color Theme"
-                               FontSize="{DynamicResource IslandFontSizeSmall}"
-                               FontWeight="Medium"
-                               Foreground="{DynamicResource IslandTextPrimaryBrush}" />
-                    <TextBlock Text="Choose Graphite Dark, Matte Light, or match Windows"
-                               FontSize="{DynamicResource IslandFontSizeMicro}"
-                               Foreground="{DynamicResource IslandTextMutedBrush}" />
+                    <TextBlock Text="Color Theme" FontSize="{DynamicResource IslandFontSizeSmall}" FontWeight="Medium" />
+                    <TextBlock Text="Choose Graphite Dark, Matte Light, or Follow Windows" FontSize="{DynamicResource IslandFontSizeMicro}" Foreground="{DynamicResource IslandTextMutedBrush}" />
                   </StackPanel>
                   <ComboBox Grid.Column="1"
                             Style="{StaticResource IslandComboBoxStyle}"
@@ -204,50 +183,52 @@
                             SelectedValue="{Binding SelectedTheme}" />
                 </Grid>
 
-                <TextBlock Text="Accent Color"
-                           FontSize="{DynamicResource IslandFontSizeSmall}"
-                           FontWeight="Medium"
-                           Foreground="{DynamicResource IslandTextPrimaryBrush}" />
+                <Grid Margin="0,0,0,12">
+                  <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="220" />
+                  </Grid.ColumnDefinitions>
+                  <StackPanel VerticalAlignment="Center">
+                    <TextBlock Text="Community Theme Pack" FontSize="{DynamicResource IslandFontSizeSmall}" FontWeight="Medium" />
+                    <TextBlock Text="Load custom JSON themes from %LocalAppData%\ISLAND\Themes" FontSize="{DynamicResource IslandFontSizeMicro}" Foreground="{DynamicResource IslandTextMutedBrush}" />
+                  </StackPanel>
+                  <ComboBox Grid.Column="1"
+                            Style="{StaticResource IslandComboBoxStyle}"
+                            ItemsSource="{Binding CommunityThemeOptions}"
+                            SelectedItem="{Binding SelectedCommunityTheme}" />
+                </Grid>
+
+                <StackPanel Orientation="Horizontal" Margin="0,0,0,14">
+                  <Button Style="{StaticResource IslandChipButtonStyle}" Height="28" Margin="0,0,6,0" Command="{Binding ImportCommunityThemeCommand}" Content="Import JSON..." />
+                  <Button Style="{StaticResource IslandChipButtonStyle}" Height="28" Margin="0,0,6,0" Command="{Binding ExportCurrentThemeCommand}" Content="Save Current as Theme" />
+                  <Button Style="{StaticResource IslandChipButtonStyle}" Height="28" Command="{Binding OpenThemesFolderCommand}" Content="Open Folder" />
+                </StackPanel>
+
+                <TextBlock Text="Accent Color" FontSize="{DynamicResource IslandFontSizeSmall}" FontWeight="Medium" />
                 <Grid Margin="0,8,0,0">
                   <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*" />
                     <ColumnDefinition Width="130" />
                   </Grid.ColumnDefinitions>
-
                   <ItemsControl ItemsSource="{Binding AccentPresets}">
                     <ItemsControl.ItemsPanel>
-                      <ItemsPanelTemplate>
-                        <StackPanel Orientation="Horizontal" />
-                      </ItemsPanelTemplate>
+                      <ItemsPanelTemplate><StackPanel Orientation="Horizontal" /></ItemsPanelTemplate>
                     </ItemsControl.ItemsPanel>
                     <ItemsControl.ItemTemplate>
                       <DataTemplate>
-                        <Button Width="26"
-                                Height="26"
-                                Margin="0,0,8,0"
-                                Cursor="Hand"
-                                ToolTip="{Binding Name}"
+                        <Button Width="26" Height="26" Margin="0,0,8,0" Cursor="Hand" ToolTip="{Binding Name}"
                                 Command="{Binding DataContext.SelectAccentCommand, RelativeSource={RelativeSource AncestorType=Window}}"
                                 CommandParameter="{Binding Hex}">
                           <Button.Template>
                             <ControlTemplate TargetType="Button">
-                              <Border Width="26"
-                                      Height="26"
-                                      CornerRadius="13"
-                                      Background="{Binding Hex, Converter={StaticResource HexToBrush}}"
-                                      BorderBrush="{DynamicResource IslandBorderHoverBrush}"
-                                      BorderThickness="1.5" />
+                              <Border Width="26" Height="26" CornerRadius="13" Background="{Binding Hex, Converter={StaticResource HexToBrush}}" BorderBrush="{DynamicResource IslandBorderHoverBrush}" BorderThickness="1.5" />
                             </ControlTemplate>
                           </Button.Template>
                         </Button>
                       </DataTemplate>
                     </ItemsControl.ItemTemplate>
                   </ItemsControl>
-
-                  <TextBox Grid.Column="1"
-                           Style="{StaticResource IslandTextBoxStyle}"
-                           Text="{Binding AccentColorHex, UpdateSourceTrigger=PropertyChanged}"
-                           ToolTip="Custom #RRGGBB hex value" />
+                  <TextBox Grid.Column="1" Style="{StaticResource IslandTextBoxStyle}" Text="{Binding AccentColorHex, UpdateSourceTrigger=PropertyChanged}" />
                 </Grid>
 
                 <TextBlock Text="{Binding AccentErrorMessage}"
@@ -258,103 +239,50 @@
               </StackPanel>
             </controls:WidgetCard>
 
-            <!-- Surface & Typography Card -->
-            <controls:WidgetCard Title="Surface &amp; Typography">
+            <controls:WidgetCard Title="Surface, Typography &amp; Icons">
               <StackPanel>
-                <!-- Opacity -->
                 <Grid Margin="0,0,0,12">
                   <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*" />
-                    <ColumnDefinition Width="52" />
+                    <ColumnDefinition Width="220" />
                   </Grid.ColumnDefinitions>
-                  <TextBlock Text="Background Opacity"
-                             FontSize="{DynamicResource IslandFontSizeSmall}"
-                             Foreground="{DynamicResource IslandTextPrimaryBrush}" />
-                  <TextBlock Grid.Column="1"
-                             HorizontalAlignment="Right"
-                             Text="{Binding BackgroundOpacity, StringFormat={}{0:P0}}"
-                             FontSize="{DynamicResource IslandFontSizeSmall}"
-                             Typography.NumeralAlignment="Tabular"
-                             Foreground="{DynamicResource IslandTextSecondaryBrush}" />
+                  <TextBlock VerticalAlignment="Center" Text="Font Family" FontSize="{DynamicResource IslandFontSizeSmall}" FontWeight="Medium" />
+                  <ComboBox Grid.Column="1" Style="{StaticResource IslandComboBoxStyle}" ItemsSource="{Binding FontFamilyOptions}" SelectedItem="{Binding SelectedFontFamily}" />
                 </Grid>
-                <Slider Style="{StaticResource IslandSliderStyle}"
-                        Minimum="0.45"
-                        Maximum="1.0"
-                        SmallChange="0.01"
-                        LargeChange="0.05"
-                        TickFrequency="0.01"
-                        IsSnapToTickEnabled="True"
-                        Value="{Binding BackgroundOpacity}"
-                        Margin="0,0,0,14" />
 
-                <!-- Corner Radius -->
-                <Grid Margin="0,0,0,12">
-                  <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="*" />
-                    <ColumnDefinition Width="52" />
-                  </Grid.ColumnDefinitions>
-                  <TextBlock Text="Expanded Corner Radius"
-                             FontSize="{DynamicResource IslandFontSizeSmall}"
-                             Foreground="{DynamicResource IslandTextPrimaryBrush}" />
-                  <TextBlock Grid.Column="1"
-                             HorizontalAlignment="Right"
-                             Text="{Binding ExpandedCornerRadius, StringFormat={}{0:F0} px}"
-                             FontSize="{DynamicResource IslandFontSizeSmall}"
-                             Typography.NumeralAlignment="Tabular"
-                             Foreground="{DynamicResource IslandTextSecondaryBrush}" />
+                <Grid Margin="0,0,0,6">
+                  <TextBlock Text="Background Opacity" FontSize="{DynamicResource IslandFontSizeSmall}" />
+                  <TextBlock HorizontalAlignment="Right" Text="{Binding BackgroundOpacity, StringFormat={}{0:P0}}" Foreground="{DynamicResource IslandTextSecondaryBrush}" />
                 </Grid>
-                <Slider Style="{StaticResource IslandSliderStyle}"
-                        Minimum="12"
-                        Maximum="36"
-                        SmallChange="1"
-                        LargeChange="2"
-                        TickFrequency="1"
-                        IsSnapToTickEnabled="True"
-                        Value="{Binding ExpandedCornerRadius}"
-                        Margin="0,0,0,14" />
+                <Slider Style="{StaticResource IslandSliderStyle}" Minimum="0.45" Maximum="1.0" SmallChange="0.01" TickFrequency="0.01" IsSnapToTickEnabled="True" Value="{Binding BackgroundOpacity}" Margin="0,0,0,12" />
 
-                <!-- Font Scale -->
-                <Grid Margin="0,0,0,12">
-                  <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="*" />
-                    <ColumnDefinition Width="52" />
-                  </Grid.ColumnDefinitions>
-                  <TextBlock Text="Typography Scale"
-                             FontSize="{DynamicResource IslandFontSizeSmall}"
-                             Foreground="{DynamicResource IslandTextPrimaryBrush}" />
-                  <TextBlock Grid.Column="1"
-                             HorizontalAlignment="Right"
-                             Text="{Binding FontScale, StringFormat={}{0:P0}}"
-                             FontSize="{DynamicResource IslandFontSizeSmall}"
-                             Typography.NumeralAlignment="Tabular"
-                             Foreground="{DynamicResource IslandTextSecondaryBrush}" />
+                <Grid Margin="0,0,0,6">
+                  <TextBlock Text="Expanded Corner Radius" FontSize="{DynamicResource IslandFontSizeSmall}" />
+                  <TextBlock HorizontalAlignment="Right" Text="{Binding ExpandedCornerRadius, StringFormat={}{0:F0} px}" Foreground="{DynamicResource IslandTextSecondaryBrush}" />
                 </Grid>
-                <Slider Style="{StaticResource IslandSliderStyle}"
-                        Minimum="0.85"
-                        Maximum="1.25"
-                        SmallChange="0.05"
-                        LargeChange="0.05"
-                        TickFrequency="0.05"
-                        IsSnapToTickEnabled="True"
-                        Value="{Binding FontScale}" />
+                <Slider Style="{StaticResource IslandSliderStyle}" Minimum="12" Maximum="36" TickFrequency="1" IsSnapToTickEnabled="True" Value="{Binding ExpandedCornerRadius}" Margin="0,0,0,12" />
+
+                <Grid Margin="0,0,0,6">
+                  <TextBlock Text="Typography Scale" FontSize="{DynamicResource IslandFontSizeSmall}" />
+                  <TextBlock HorizontalAlignment="Right" Text="{Binding FontScale, StringFormat={}{0:P0}}" Foreground="{DynamicResource IslandTextSecondaryBrush}" />
+                </Grid>
+                <Slider Style="{StaticResource IslandSliderStyle}" Minimum="0.85" Maximum="1.25" TickFrequency="0.05" IsSnapToTickEnabled="True" Value="{Binding FontScale}" Margin="0,0,0,12" />
+
+                <Grid Margin="0,0,0,6">
+                  <TextBlock Text="Icon Size" FontSize="{DynamicResource IslandFontSizeSmall}" />
+                  <TextBlock HorizontalAlignment="Right" Text="{Binding IconSize, StringFormat={}{0:F0} px}" Foreground="{DynamicResource IslandTextSecondaryBrush}" />
+                </Grid>
+                <Slider Style="{StaticResource IslandSliderStyle}" Minimum="12" Maximum="22" TickFrequency="1" IsSnapToTickEnabled="True" Value="{Binding IconSize}" />
               </StackPanel>
             </controls:WidgetCard>
           </StackPanel>
 
           <!-- SECTION 2: LAYOUT & DISPLAY -->
           <StackPanel Visibility="{Binding IsLayoutSelected, Converter={StaticResource BoolToVis}}">
-            <TextBlock Text="Layout &amp; Display"
-                       FontFamily="{DynamicResource IslandDisplayFontFamily}"
-                       FontSize="{DynamicResource IslandFontSizeHeading}"
-                       FontWeight="SemiBold"
-                       Foreground="{DynamicResource IslandTextPrimaryBrush}" />
-            <TextBlock Text="Configure display placement, anchor alignment, widget spacing density, and pill dimensions."
-                       Margin="0,4,0,16"
-                       TextWrapping="Wrap"
-                       FontSize="{DynamicResource IslandFontSizeSmall}"
-                       Foreground="{DynamicResource IslandTextSecondaryBrush}" />
+            <TextBlock Text="Layout &amp; Display" FontFamily="{DynamicResource IslandDisplayFontFamily}" FontSize="{DynamicResource IslandFontSizeHeading}" FontWeight="SemiBold" />
+            <TextBlock Text="Configure display placement, expanded layout mode, widget spacing density, and pill dimensions." Margin="0,4,0,16" FontSize="{DynamicResource IslandFontSizeSmall}" Foreground="{DynamicResource IslandTextSecondaryBrush}" />
 
-            <controls:WidgetCard Title="Screen Placement" Margin="0,0,0,14">
+            <controls:WidgetCard Title="Screen Placement &amp; Layout" Margin="0,0,0,14">
               <StackPanel>
                 <Grid Margin="0,2,0,12">
                   <Grid.ColumnDefinitions>
@@ -362,24 +290,9 @@
                     <ColumnDefinition Width="220" />
                     <ColumnDefinition Width="Auto" />
                   </Grid.ColumnDefinitions>
-                  <StackPanel VerticalAlignment="Center">
-                    <TextBlock Text="Target Display"
-                               FontSize="{DynamicResource IslandFontSizeSmall}"
-                               FontWeight="Medium"
-                               Foreground="{DynamicResource IslandTextPrimaryBrush}" />
-                    <TextBlock Text="Select which monitor hosts ISLAND"
-                               FontSize="{DynamicResource IslandFontSizeMicro}"
-                               Foreground="{DynamicResource IslandTextMutedBrush}" />
-                  </StackPanel>
-                  <ComboBox Grid.Column="1"
-                            Style="{StaticResource IslandComboBoxStyle}"
-                            ItemsSource="{Binding AvailableMonitors}"
-                            SelectedItem="{Binding SelectedMonitor}" />
-                  <Button Grid.Column="2"
-                          Style="{StaticResource IslandChipButtonStyle}"
-                          Margin="8,0,0,0"
-                          Command="{Binding RefreshMonitorsCommand}"
-                          Content="Refresh" />
+                  <TextBlock VerticalAlignment="Center" Text="Target Display" FontSize="{DynamicResource IslandFontSizeSmall}" FontWeight="Medium" />
+                  <ComboBox Grid.Column="1" Style="{StaticResource IslandComboBoxStyle}" ItemsSource="{Binding AvailableMonitors}" SelectedItem="{Binding SelectedMonitor}" />
+                  <Button Grid.Column="2" Style="{StaticResource IslandChipButtonStyle}" Margin="8,0,0,0" Command="{Binding RefreshMonitorsCommand}" Content="Refresh" />
                 </Grid>
 
                 <Grid Margin="0,0,0,12">
@@ -387,16 +300,8 @@
                     <ColumnDefinition Width="*" />
                     <ColumnDefinition Width="220" />
                   </Grid.ColumnDefinitions>
-                  <TextBlock VerticalAlignment="Center"
-                             Text="Top-Edge Alignment"
-                             FontSize="{DynamicResource IslandFontSizeSmall}"
-                             FontWeight="Medium"
-                             Foreground="{DynamicResource IslandTextPrimaryBrush}" />
-                  <ComboBox Grid.Column="1"
-                            Style="{StaticResource IslandComboBoxStyle}"
-                            ItemsSource="{Binding PositionOptions}"
-                            SelectedValuePath="Value"
-                            SelectedValue="{Binding PositionMode}" />
+                  <TextBlock VerticalAlignment="Center" Text="Top-Edge Alignment" FontSize="{DynamicResource IslandFontSizeSmall}" FontWeight="Medium" />
+                  <ComboBox Grid.Column="1" Style="{StaticResource IslandComboBoxStyle}" ItemsSource="{Binding PositionOptions}" SelectedValuePath="Value" SelectedValue="{Binding PositionMode}" />
                 </Grid>
 
                 <Grid Margin="0,0,0,12">
@@ -404,198 +309,170 @@
                     <ColumnDefinition Width="*" />
                     <ColumnDefinition Width="220" />
                   </Grid.ColumnDefinitions>
-                  <TextBlock VerticalAlignment="Center"
-                             Text="Widget Density"
-                             FontSize="{DynamicResource IslandFontSizeSmall}"
-                             FontWeight="Medium"
-                             Foreground="{DynamicResource IslandTextPrimaryBrush}" />
-                  <ComboBox Grid.Column="1"
-                            Style="{StaticResource IslandComboBoxStyle}"
-                            ItemsSource="{Binding DensityOptions}"
-                            SelectedValuePath="Value"
-                            SelectedValue="{Binding WidgetDensity}" />
+                  <TextBlock VerticalAlignment="Center" Text="Overview Layout Mode" FontSize="{DynamicResource IslandFontSizeSmall}" FontWeight="Medium" />
+                  <ComboBox Grid.Column="1" Style="{StaticResource IslandComboBoxStyle}" ItemsSource="{Binding ExpandedLayoutOptions}" SelectedValuePath="Value" SelectedValue="{Binding ExpandedLayout}" />
                 </Grid>
 
-                <Grid>
+                <Grid Margin="0,0,0,12">
                   <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*" />
-                    <ColumnDefinition Width="52" />
+                    <ColumnDefinition Width="220" />
                   </Grid.ColumnDefinitions>
-                  <TextBlock Text="Top Screen Margin"
-                             FontSize="{DynamicResource IslandFontSizeSmall}"
-                             Foreground="{DynamicResource IslandTextPrimaryBrush}" />
-                  <TextBlock Grid.Column="1"
-                             HorizontalAlignment="Right"
-                             Text="{Binding TopMargin, StringFormat={}{0:F0} px}"
-                             FontSize="{DynamicResource IslandFontSizeSmall}"
-                             Typography.NumeralAlignment="Tabular"
-                             Foreground="{DynamicResource IslandTextSecondaryBrush}" />
+                  <TextBlock VerticalAlignment="Center" Text="Widget Density" FontSize="{DynamicResource IslandFontSizeSmall}" FontWeight="Medium" />
+                  <ComboBox Grid.Column="1" Style="{StaticResource IslandComboBoxStyle}" ItemsSource="{Binding DensityOptions}" SelectedValuePath="Value" SelectedValue="{Binding WidgetDensity}" />
                 </Grid>
-                <Slider Style="{StaticResource IslandSliderStyle}"
-                        Minimum="0"
-                        Maximum="48"
-                        TickFrequency="1"
-                        IsSnapToTickEnabled="True"
-                        Value="{Binding TopMargin}" />
+
+                <Grid Margin="0,0,0,6">
+                  <TextBlock Text="Top Screen Margin" FontSize="{DynamicResource IslandFontSizeSmall}" />
+                  <TextBlock HorizontalAlignment="Right" Text="{Binding TopMargin, StringFormat={}{0:F0} px}" Foreground="{DynamicResource IslandTextSecondaryBrush}" />
+                </Grid>
+                <Slider Style="{StaticResource IslandSliderStyle}" Minimum="0" Maximum="48" TickFrequency="1" IsSnapToTickEnabled="True" Value="{Binding TopMargin}" />
               </StackPanel>
             </controls:WidgetCard>
 
             <controls:WidgetCard Title="Island Dimensions">
               <StackPanel>
                 <Grid Margin="0,0,0,6">
-                  <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="*" />
-                    <ColumnDefinition Width="56" />
-                  </Grid.ColumnDefinitions>
                   <TextBlock Text="Collapsed Pill Width" FontSize="{DynamicResource IslandFontSizeSmall}" />
-                  <TextBlock Grid.Column="1" HorizontalAlignment="Right" Text="{Binding CollapsedWidth, StringFormat={}{0:F0} px}" Foreground="{DynamicResource IslandTextSecondaryBrush}" />
+                  <TextBlock HorizontalAlignment="Right" Text="{Binding CollapsedWidth, StringFormat={}{0:F0} px}" Foreground="{DynamicResource IslandTextSecondaryBrush}" />
                 </Grid>
                 <Slider Style="{StaticResource IslandSliderStyle}" Minimum="160" Maximum="320" TickFrequency="4" IsSnapToTickEnabled="True" Value="{Binding CollapsedWidth}" Margin="0,0,0,12" />
 
                 <Grid Margin="0,0,0,6">
-                  <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="*" />
-                    <ColumnDefinition Width="56" />
-                  </Grid.ColumnDefinitions>
                   <TextBlock Text="Collapsed Pill Height" FontSize="{DynamicResource IslandFontSizeSmall}" />
-                  <TextBlock Grid.Column="1" HorizontalAlignment="Right" Text="{Binding CollapsedHeight, StringFormat={}{0:F0} px}" Foreground="{DynamicResource IslandTextSecondaryBrush}" />
+                  <TextBlock HorizontalAlignment="Right" Text="{Binding CollapsedHeight, StringFormat={}{0:F0} px}" Foreground="{DynamicResource IslandTextSecondaryBrush}" />
                 </Grid>
                 <Slider Style="{StaticResource IslandSliderStyle}" Minimum="30" Maximum="52" TickFrequency="2" IsSnapToTickEnabled="True" Value="{Binding CollapsedHeight}" Margin="0,0,0,12" />
 
                 <Grid Margin="0,0,0,6">
-                  <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="*" />
-                    <ColumnDefinition Width="56" />
-                  </Grid.ColumnDefinitions>
                   <TextBlock Text="Expanded Panel Width" FontSize="{DynamicResource IslandFontSizeSmall}" />
-                  <TextBlock Grid.Column="1" HorizontalAlignment="Right" Text="{Binding ExpandedWidth, StringFormat={}{0:F0} px}" Foreground="{DynamicResource IslandTextSecondaryBrush}" />
+                  <TextBlock HorizontalAlignment="Right" Text="{Binding ExpandedWidth, StringFormat={}{0:F0} px}" Foreground="{DynamicResource IslandTextSecondaryBrush}" />
                 </Grid>
                 <Slider Style="{StaticResource IslandSliderStyle}" Minimum="360" Maximum="760" TickFrequency="8" IsSnapToTickEnabled="True" Value="{Binding ExpandedWidth}" Margin="0,0,0,12" />
 
                 <Grid Margin="0,0,0,6">
-                  <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="*" />
-                    <ColumnDefinition Width="56" />
-                  </Grid.ColumnDefinitions>
                   <TextBlock Text="Expanded Panel Height" FontSize="{DynamicResource IslandFontSizeSmall}" />
-                  <TextBlock Grid.Column="1" HorizontalAlignment="Right" Text="{Binding ExpandedHeight, StringFormat={}{0:F0} px}" Foreground="{DynamicResource IslandTextSecondaryBrush}" />
+                  <TextBlock HorizontalAlignment="Right" Text="{Binding ExpandedHeight, StringFormat={}{0:F0} px}" Foreground="{DynamicResource IslandTextSecondaryBrush}" />
                 </Grid>
                 <Slider Style="{StaticResource IslandSliderStyle}" Minimum="200" Maximum="560" TickFrequency="4" IsSnapToTickEnabled="True" Value="{Binding ExpandedHeight}" />
               </StackPanel>
             </controls:WidgetCard>
           </StackPanel>
 
-          <!-- SECTION 3: BEHAVIOR -->
+          <!-- SECTION 3: BEHAVIOR & HOTKEYS -->
           <StackPanel Visibility="{Binding IsBehaviorSelected, Converter={StaticResource BoolToVis}}">
-            <TextBlock Text="Interaction &amp; Behavior"
-                       FontFamily="{DynamicResource IslandDisplayFontFamily}"
-                       FontSize="{DynamicResource IslandFontSizeHeading}"
-                       FontWeight="SemiBold"
-                       Foreground="{DynamicResource IslandTextPrimaryBrush}" />
-            <TextBlock Text="Fine-tune hover activation, collapse timing, motion intensity, and clock formatting."
-                       Margin="0,4,0,16"
-                       TextWrapping="Wrap"
-                       FontSize="{DynamicResource IslandFontSizeSmall}"
-                       Foreground="{DynamicResource IslandTextSecondaryBrush}" />
+            <TextBlock Text="Behavior &amp; Hotkeys" FontFamily="{DynamicResource IslandDisplayFontFamily}" FontSize="{DynamicResource IslandFontSizeHeading}" FontWeight="SemiBold" />
+            <TextBlock Text="Configure hover behavior, startup integration, timings, notification duration, and global shortcuts." Margin="0,4,0,16" FontSize="{DynamicResource IslandFontSizeSmall}" Foreground="{DynamicResource IslandTextSecondaryBrush}" />
 
-            <controls:WidgetCard Title="Interactions" Margin="0,0,0,14">
+            <controls:WidgetCard Title="General Behavior &amp; Startup" Margin="0,0,0,14">
               <StackPanel>
-                <Grid Margin="0,2,0,14">
-                  <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="*" />
-                    <ColumnDefinition Width="Auto" />
-                  </Grid.ColumnDefinitions>
+                <Grid Margin="0,2,0,12">
                   <StackPanel VerticalAlignment="Center">
-                    <TextBlock Text="Expand on Pointer Hover"
-                               FontSize="{DynamicResource IslandFontSizeSmall}"
-                               FontWeight="Medium" />
-                    <TextBlock Text="Automatically expand when hovering the collapsed pill"
-                               FontSize="{DynamicResource IslandFontSizeMicro}"
-                               Foreground="{DynamicResource IslandTextMutedBrush}" />
+                    <TextBlock Text="Start with Windows" FontSize="{DynamicResource IslandFontSizeSmall}" FontWeight="Medium" />
+                    <TextBlock Text="Registers ISLAND in HKCU Run for automatic sign-in launch" FontSize="{DynamicResource IslandFontSizeMicro}" Foreground="{DynamicResource IslandTextMutedBrush}" />
                   </StackPanel>
-                  <ToggleButton Grid.Column="1"
-                                Style="{StaticResource IslandSwitchToggleStyle}"
-                                IsChecked="{Binding ExpandOnHover}" />
+                  <ToggleButton HorizontalAlignment="Right" Style="{StaticResource IslandSwitchToggleStyle}" IsChecked="{Binding StartWithWindows}" />
                 </Grid>
 
-                <Grid Margin="0,0,0,14">
-                  <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="*" />
-                    <ColumnDefinition Width="Auto" />
-                  </Grid.ColumnDefinitions>
+                <Grid Margin="0,0,0,12">
                   <StackPanel VerticalAlignment="Center">
-                    <TextBlock Text="Show Seconds in Clock"
-                               FontSize="{DynamicResource IslandFontSizeSmall}"
-                               FontWeight="Medium" />
-                    <TextBlock Text="Updates every second when enabled (uses minute-aligned wakeups when off)"
-                               FontSize="{DynamicResource IslandFontSizeMicro}"
-                               Foreground="{DynamicResource IslandTextMutedBrush}" />
+                    <TextBlock Text="Expand on Pointer Hover" FontSize="{DynamicResource IslandFontSizeSmall}" FontWeight="Medium" />
+                    <TextBlock Text="Automatically expand when hovering the collapsed pill" FontSize="{DynamicResource IslandFontSizeMicro}" Foreground="{DynamicResource IslandTextMutedBrush}" />
                   </StackPanel>
-                  <ToggleButton Grid.Column="1"
-                                Style="{StaticResource IslandSwitchToggleStyle}"
-                                IsChecked="{Binding ShowSecondsInClock}" />
+                  <ToggleButton HorizontalAlignment="Right" Style="{StaticResource IslandSwitchToggleStyle}" IsChecked="{Binding ExpandOnHover}" />
                 </Grid>
 
-                <Grid>
+                <Grid Margin="0,0,0,12">
+                  <StackPanel VerticalAlignment="Center">
+                    <TextBlock Text="Show Seconds in Clock" FontSize="{DynamicResource IslandFontSizeSmall}" FontWeight="Medium" />
+                    <TextBlock Text="Uses minute-aligned idle wakeups when disabled" FontSize="{DynamicResource IslandFontSizeMicro}" Foreground="{DynamicResource IslandTextMutedBrush}" />
+                  </StackPanel>
+                  <ToggleButton HorizontalAlignment="Right" Style="{StaticResource IslandSwitchToggleStyle}" IsChecked="{Binding ShowSecondsInClock}" />
+                </Grid>
+
+                <Grid Margin="0,0,0,12">
                   <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*" />
                     <ColumnDefinition Width="210" />
                   </Grid.ColumnDefinitions>
-                  <TextBlock VerticalAlignment="Center"
-                             Text="Animation Intensity"
-                             FontSize="{DynamicResource IslandFontSizeSmall}"
-                             FontWeight="Medium" />
-                  <ComboBox Grid.Column="1"
-                            Style="{StaticResource IslandComboBoxStyle}"
-                            ItemsSource="{Binding AnimationOptions}"
-                            SelectedValuePath="Value"
-                            SelectedValue="{Binding AnimationIntensity}" />
+                  <TextBlock VerticalAlignment="Center" Text="Animation Intensity" FontSize="{DynamicResource IslandFontSizeSmall}" FontWeight="Medium" />
+                  <ComboBox Grid.Column="1" Style="{StaticResource IslandComboBoxStyle}" ItemsSource="{Binding AnimationOptions}" SelectedValuePath="Value" SelectedValue="{Binding AnimationIntensity}" />
                 </Grid>
+
+                <Grid Margin="0,0,0,6">
+                  <TextBlock Text="Hover Dwell Delay" FontSize="{DynamicResource IslandFontSizeSmall}" />
+                  <TextBlock HorizontalAlignment="Right" Text="{Binding HoverExpandDelayMs, StringFormat={}{0} ms}" Foreground="{DynamicResource IslandTextSecondaryBrush}" />
+                </Grid>
+                <Slider Style="{StaticResource IslandSliderStyle}" Minimum="0" Maximum="800" TickFrequency="20" IsSnapToTickEnabled="True" Value="{Binding HoverExpandDelayMs}" Margin="0,0,0,10" />
+
+                <Grid Margin="0,0,0,6">
+                  <TextBlock Text="Auto-Collapse Delay" FontSize="{DynamicResource IslandFontSizeSmall}" />
+                  <TextBlock HorizontalAlignment="Right" Text="{Binding AutoCollapseDelayMs, StringFormat={}{0} ms}" Foreground="{DynamicResource IslandTextSecondaryBrush}" />
+                </Grid>
+                <Slider Style="{StaticResource IslandSliderStyle}" Minimum="400" Maximum="5000" TickFrequency="100" IsSnapToTickEnabled="True" Value="{Binding AutoCollapseDelayMs}" Margin="0,0,0,10" />
+
+                <Grid Margin="0,0,0,6">
+                  <TextBlock Text="Notification Duration" FontSize="{DynamicResource IslandFontSizeSmall}" />
+                  <TextBlock HorizontalAlignment="Right" Text="{Binding NotificationDurationSeconds, StringFormat={}{0} s}" Foreground="{DynamicResource IslandTextSecondaryBrush}" />
+                </Grid>
+                <Slider Style="{StaticResource IslandSliderStyle}" Minimum="2" Maximum="30" TickFrequency="1" IsSnapToTickEnabled="True" Value="{Binding NotificationDurationSeconds}" Margin="0,0,0,12" />
+
+                <Button Style="{StaticResource IslandChipButtonStyle}" HorizontalAlignment="Left" Command="{Binding OpenOnboardingCommand}" Content="Replay Welcome Guide" />
               </StackPanel>
             </controls:WidgetCard>
 
-            <controls:WidgetCard Title="Timings &amp; Onboarding">
+            <controls:WidgetCard Title="Global Keyboard Shortcuts" Subtitle="Uses native RegisterHotKey (e.g. Ctrl+Alt+Space, Ctrl+Shift+V)">
               <StackPanel>
-                <Grid Margin="0,0,0,6">
+                <Grid Margin="0,4,0,8">
                   <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*" />
-                    <ColumnDefinition Width="64" />
+                    <ColumnDefinition Width="180" />
                   </Grid.ColumnDefinitions>
-                  <TextBlock Text="Hover Dwell Delay" FontSize="{DynamicResource IslandFontSizeSmall}" />
-                  <TextBlock Grid.Column="1" HorizontalAlignment="Right" Text="{Binding HoverExpandDelayMs, StringFormat={}{0} ms}" Foreground="{DynamicResource IslandTextSecondaryBrush}" />
+                  <TextBlock VerticalAlignment="Center" Text="Toggle Island" FontSize="{DynamicResource IslandFontSizeSmall}" />
+                  <TextBox Grid.Column="1" Style="{StaticResource IslandTextBoxStyle}" Text="{Binding ToggleIslandHotkey, UpdateSourceTrigger=PropertyChanged}" />
                 </Grid>
-                <Slider Style="{StaticResource IslandSliderStyle}" Minimum="0" Maximum="800" TickFrequency="20" IsSnapToTickEnabled="True" Value="{Binding HoverExpandDelayMs}" Margin="0,0,0,12" />
 
-                <Grid Margin="0,0,0,6">
+                <Grid Margin="0,0,0,8">
                   <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*" />
-                    <ColumnDefinition Width="64" />
+                    <ColumnDefinition Width="180" />
                   </Grid.ColumnDefinitions>
-                  <TextBlock Text="Auto-Collapse Delay" FontSize="{DynamicResource IslandFontSizeSmall}" />
-                  <TextBlock Grid.Column="1" HorizontalAlignment="Right" Text="{Binding AutoCollapseDelayMs, StringFormat={}{0} ms}" Foreground="{DynamicResource IslandTextSecondaryBrush}" />
+                  <TextBlock VerticalAlignment="Center" Text="Open Clipboard Tab" FontSize="{DynamicResource IslandFontSizeSmall}" />
+                  <TextBox Grid.Column="1" Style="{StaticResource IslandTextBoxStyle}" Text="{Binding OpenClipboardHotkey, UpdateSourceTrigger=PropertyChanged}" />
                 </Grid>
-                <Slider Style="{StaticResource IslandSliderStyle}" Minimum="400" Maximum="5000" TickFrequency="100" IsSnapToTickEnabled="True" Value="{Binding AutoCollapseDelayMs}" Margin="0,0,0,14" />
 
-                <Button Style="{StaticResource IslandChipButtonStyle}"
-                        HorizontalAlignment="Left"
-                        Command="{Binding OpenOnboardingCommand}"
-                        Content="Replay Welcome Guide" />
+                <Grid Margin="0,0,0,10">
+                  <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="180" />
+                  </Grid.ColumnDefinitions>
+                  <TextBlock VerticalAlignment="Center" Text="Open Quick Actions Tab" FontSize="{DynamicResource IslandFontSizeSmall}" />
+                  <TextBox Grid.Column="1" Style="{StaticResource IslandTextBoxStyle}" Text="{Binding OpenQuickActionsHotkey, UpdateSourceTrigger=PropertyChanged}" />
+                </Grid>
+
+                <Grid>
+                  <TextBlock VerticalAlignment="Center" Text="{Binding HotkeyStatusText}" TextWrapping="Wrap" Margin="0,0,12,0" FontSize="{DynamicResource IslandFontSizeMicro}">
+                    <TextBlock.Style>
+                      <Style TargetType="TextBlock">
+                        <Setter Property="Foreground" Value="{DynamicResource IslandTextSecondaryBrush}" />
+                        <Style.Triggers>
+                          <DataTrigger Binding="{Binding HasHotkeyError}" Value="True">
+                            <Setter Property="Foreground" Value="{DynamicResource IslandStatusErrorBrush}" />
+                          </DataTrigger>
+                        </Style.Triggers>
+                      </Style>
+                    </TextBlock.Style>
+                  </TextBlock>
+                  <Button HorizontalAlignment="Right" Style="{StaticResource IslandChipButtonStyle}" Command="{Binding ApplyHotkeysCommand}" Content="Apply Hotkeys" />
+                </Grid>
               </StackPanel>
             </controls:WidgetCard>
           </StackPanel>
 
-          <!-- SECTION 4: MODULES -->
+          <!-- SECTION 4: MODULES CONFIGURATION & ORDERING -->
           <StackPanel Visibility="{Binding IsModulesSelected, Converter={StaticResource BoolToVis}}">
-            <TextBlock Text="Modules"
-                       FontFamily="{DynamicResource IslandDisplayFontFamily}"
-                       FontSize="{DynamicResource IslandFontSizeHeading}"
-                       FontWeight="SemiBold"
-                       Foreground="{DynamicResource IslandTextPrimaryBrush}" />
-            <TextBlock Text="Manage active ISLAND integrations and monitor module lifecycle health."
-                       Margin="0,4,0,16"
-                       TextWrapping="Wrap"
-                       FontSize="{DynamicResource IslandFontSizeSmall}"
-                       Foreground="{DynamicResource IslandTextSecondaryBrush}" />
+            <TextBlock Text="Modules &amp; Preferences" FontFamily="{DynamicResource IslandDisplayFontFamily}" FontSize="{DynamicResource IslandFontSizeHeading}" FontWeight="SemiBold" />
+            <TextBlock Text="Enable, disable, reorder module tabs, and configure individual module preferences." Margin="0,4,0,16" FontSize="{DynamicResource IslandFontSizeSmall}" Foreground="{DynamicResource IslandTextSecondaryBrush}" />
 
             <controls:ErrorStateView Visibility="{Binding HasModuleError, Converter={StaticResource BoolToVis}}"
                                      Margin="0,0,0,14"
@@ -605,51 +482,107 @@
                                      ActionCommand="{Binding RetryModulesCommand}" />
 
             <controls:EmptyStateView Visibility="{Binding HasRegisteredModules, Converter={StaticResource InverseBoolToVis}}"
-                                     Title="No Feature Modules Registered Yet"
-                                     Description="ISLAND's modular host is active. Native Clipboard, Weather, System Monitor, Quick Actions, and Notification modules arrive in Phase 3." />
+                                     Title="No Feature Modules Registered"
+                                     Description="Registered modules appear here for ordering and configuration." />
 
             <ItemsControl Visibility="{Binding HasRegisteredModules, Converter={StaticResource BoolToVis}}"
-                          ItemsSource="{Binding Modules}">
+                          ItemsSource="{Binding Modules}"
+                          Margin="0,0,0,14">
               <ItemsControl.ItemTemplate>
                 <DataTemplate>
                   <Border Background="{DynamicResource IslandCardBrush}"
                           BorderBrush="{DynamicResource IslandBorderBrush}"
                           BorderThickness="1"
                           CornerRadius="{DynamicResource IslandCardRadius}"
-                          Padding="14,12"
-                          Margin="0,0,0,10">
+                          Padding="13,10"
+                          Margin="0,0,0,8">
                     <Grid>
                       <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="*" />
                         <ColumnDefinition Width="Auto" />
                       </Grid.ColumnDefinitions>
                       <StackPanel>
-                        <TextBlock Text="{Binding DisplayName}" FontWeight="SemiBold" FontSize="{DynamicResource IslandFontSizeBody}" />
-                        <TextBlock Text="{Binding Description}" Margin="0,2,0,0" FontSize="{DynamicResource IslandFontSizeMicro}" Foreground="{DynamicResource IslandTextSecondaryBrush}" />
+                        <StackPanel Orientation="Horizontal">
+                          <TextBlock Text="{Binding DisplayName}" FontWeight="SemiBold" FontSize="{DynamicResource IslandFontSizeBody}" />
+                          <TextBlock Text="{Binding State, StringFormat={}  •  {0}}" VerticalAlignment="Center" FontSize="{DynamicResource IslandFontSizeMicro}" Foreground="{DynamicResource IslandAccentBrush}" />
+                        </StackPanel>
+                        <TextBlock Text="{Binding Description}" Margin="0,2,0,0" TextTrimming="CharacterEllipsis" FontSize="{DynamicResource IslandFontSizeMicro}" Foreground="{DynamicResource IslandTextSecondaryBrush}" />
                       </StackPanel>
-                      <StackPanel Grid.Column="1" VerticalAlignment="Center" HorizontalAlignment="Right">
-                        <TextBlock Text="{Binding State}" FontWeight="SemiBold" FontSize="{DynamicResource IslandFontSizeMicro}" Foreground="{DynamicResource IslandAccentBrush}" HorizontalAlignment="Right" />
-                        <TextBlock Text="{Binding Version}" FontSize="{DynamicResource IslandFontSizeMicro}" Foreground="{DynamicResource IslandTextMutedBrush}" HorizontalAlignment="Right" />
+
+                      <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center" Margin="10,0,0,0">
+                        <Button Style="{DynamicResource IslandIconButtonStyle}" Width="26" Height="26" Margin="0,0,4,0" IsEnabled="{Binding CanMoveUp}"
+                                AutomationProperties.Name="{Binding DisplayName, StringFormat={}Move {0} up}"
+                                Command="{Binding DataContext.MoveModuleUpCommand, RelativeSource={RelativeSource AncestorType=Window}}" CommandParameter="{Binding}" ToolTip="Move left / up">
+                          <TextBlock Text="↑" FontSize="11" />
+                        </Button>
+                        <Button Style="{DynamicResource IslandIconButtonStyle}" Width="26" Height="26" Margin="0,0,10,0" IsEnabled="{Binding CanMoveDown}"
+                                AutomationProperties.Name="{Binding DisplayName, StringFormat={}Move {0} down}"
+                                Command="{Binding DataContext.MoveModuleDownCommand, RelativeSource={RelativeSource AncestorType=Window}}" CommandParameter="{Binding}" ToolTip="Move right / down">
+                          <TextBlock Text="↓" FontSize="11" />
+                        </Button>
+                        <ToggleButton Style="{StaticResource IslandSwitchToggleStyle}"
+                                      AutomationProperties.Name="{Binding DisplayName, StringFormat={}Toggle {0} module}"
+                                      IsChecked="{Binding IsEnabled, Mode=OneWay}"
+                                      Command="{Binding DataContext.ToggleModuleEnabledCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                                      CommandParameter="{Binding}" />
                       </StackPanel>
                     </Grid>
                   </Border>
                 </DataTemplate>
               </ItemsControl.ItemTemplate>
             </ItemsControl>
+
+            <controls:WidgetCard Title="Module Preferences">
+              <StackPanel>
+                <Grid Margin="0,0,0,6">
+                  <TextBlock Text="Clipboard History Capacity" FontSize="{DynamicResource IslandFontSizeSmall}" />
+                  <TextBlock HorizontalAlignment="Right" Text="{Binding ClipboardCapacity, StringFormat={}{0} entries}" Foreground="{DynamicResource IslandTextSecondaryBrush}" />
+                </Grid>
+                <Slider Style="{StaticResource IslandSliderStyle}" Minimum="5" Maximum="200" TickFrequency="5" IsSnapToTickEnabled="True" Value="{Binding ClipboardCapacity}" Margin="0,0,0,10" />
+
+                <Grid Margin="0,0,0,10">
+                  <TextBlock VerticalAlignment="Center" Text="Persist Clipboard History to Local SQLite" FontSize="{DynamicResource IslandFontSizeSmall}" />
+                  <ToggleButton HorizontalAlignment="Right" Style="{StaticResource IslandSwitchToggleStyle}" IsChecked="{Binding PersistClipboardHistory}" />
+                </Grid>
+
+                <Grid Margin="0,0,0,10">
+                  <TextBlock VerticalAlignment="Center" Text="Pause Clipboard Monitoring" FontSize="{DynamicResource IslandFontSizeSmall}" />
+                  <ToggleButton HorizontalAlignment="Right" Style="{StaticResource IslandSwitchToggleStyle}" IsChecked="{Binding PauseClipboardMonitoring}" />
+                </Grid>
+
+                <Grid Margin="0,0,0,10">
+                  <TextBlock VerticalAlignment="Center" Text="Use Fahrenheit (°F) in Weather" FontSize="{DynamicResource IslandFontSizeSmall}" />
+                  <ToggleButton HorizontalAlignment="Right" Style="{StaticResource IslandSwitchToggleStyle}" IsChecked="{Binding WeatherUseFahrenheit}" />
+                </Grid>
+
+                <Grid Margin="0,0,0,10">
+                  <TextBlock VerticalAlignment="Center" Text="Allow Automatic Weather Geolocation" FontSize="{DynamicResource IslandFontSizeSmall}" />
+                  <ToggleButton HorizontalAlignment="Right" Style="{StaticResource IslandSwitchToggleStyle}" IsChecked="{Binding AllowAutomaticLocation}" />
+                </Grid>
+
+                <Grid Margin="0,0,0,6">
+                  <TextBlock Text="System Monitor Active Refresh Interval" FontSize="{DynamicResource IslandFontSizeSmall}" />
+                  <TextBlock HorizontalAlignment="Right" Text="{Binding SystemMonitorRefreshSeconds, StringFormat={}{0} s}" Foreground="{DynamicResource IslandTextSecondaryBrush}" />
+                </Grid>
+                <Slider Style="{StaticResource IslandSliderStyle}" Minimum="1" Maximum="30" TickFrequency="1" IsSnapToTickEnabled="True" Value="{Binding SystemMonitorRefreshSeconds}" Margin="0,0,0,10" />
+
+                <Grid Margin="0,0,0,10">
+                  <TextBlock VerticalAlignment="Center" Text="Enable LibreHardwareMonitor GPU &amp; Temp Sensors" FontSize="{DynamicResource IslandFontSizeSmall}" />
+                  <ToggleButton HorizontalAlignment="Right" Style="{StaticResource IslandSwitchToggleStyle}" IsChecked="{Binding EnableHardwareSensors}" />
+                </Grid>
+
+                <Grid>
+                  <TextBlock VerticalAlignment="Center" Text="Mirror Windows Toast Notifications" FontSize="{DynamicResource IslandFontSizeSmall}" />
+                  <ToggleButton HorizontalAlignment="Right" Style="{StaticResource IslandSwitchToggleStyle}" IsChecked="{Binding EnableSystemNotificationListener}" />
+                </Grid>
+              </StackPanel>
+            </controls:WidgetCard>
           </StackPanel>
 
           <!-- SECTION 5: ABOUT & CREDITS -->
           <StackPanel Visibility="{Binding IsAboutSelected, Converter={StaticResource BoolToVis}}">
-            <TextBlock Text="About ISLAND"
-                       FontFamily="{DynamicResource IslandDisplayFontFamily}"
-                       FontSize="{DynamicResource IslandFontSizeHeading}"
-                       FontWeight="SemiBold"
-                       Foreground="{DynamicResource IslandTextPrimaryBrush}" />
-            <TextBlock Text="A smarter space on your desktop — native, lightweight, and privacy-first for Windows 10 and Windows 11."
-                       Margin="0,4,0,16"
-                       TextWrapping="Wrap"
-                       FontSize="{DynamicResource IslandFontSizeSmall}"
-                       Foreground="{DynamicResource IslandTextSecondaryBrush}" />
+            <TextBlock Text="About ISLAND" FontFamily="{DynamicResource IslandDisplayFontFamily}" FontSize="{DynamicResource IslandFontSizeHeading}" FontWeight="SemiBold" />
+            <TextBlock Text="A smarter space on your desktop — native, lightweight, and privacy-first for Windows 10 and Windows 11." Margin="0,4,0,16" TextWrapping="Wrap" FontSize="{DynamicResource IslandFontSizeSmall}" Foreground="{DynamicResource IslandTextSecondaryBrush}" />
 
             <controls:WidgetCard Title="Application Information" Margin="0,0,0,14">
               <StackPanel>
@@ -671,35 +604,25 @@
                 </Grid>
 
                 <StackPanel Orientation="Horizontal">
-                  <Button Style="{StaticResource IslandPrimaryButtonStyle}"
-                          Margin="0,0,8,0"
-                          Command="{Binding OpenGitHubCommand}"
-                          Content="GitHub Repository" />
-                  <Button Style="{StaticResource IslandChipButtonStyle}"
-                          Height="34"
-                          Command="{Binding OpenSettingsFolderCommand}"
-                          Content="Open Settings Folder" />
+                  <Button Style="{StaticResource IslandPrimaryButtonStyle}" Margin="0,0,8,0" Command="{Binding OpenGitHubCommand}" Content="GitHub Repository" />
+                  <Button Style="{StaticResource IslandChipButtonStyle}" Height="34" Command="{Binding OpenSettingsFolderCommand}" Content="Open Settings Folder" />
                 </StackPanel>
               </StackPanel>
             </controls:WidgetCard>
 
-            <controls:WidgetCard Title="Open-Source Credits" Subtitle="Built cleanly with native Windows APIs and trusted .NET libraries">
+            <controls:WidgetCard Title="Open-Source Credits" Subtitle="Built cleanly with native Windows APIs and trusted open-source projects">
               <StackPanel>
                 <TextBlock Text="• .NET 10 &amp; Windows Presentation Foundation (WPF)" FontSize="{DynamicResource IslandFontSizeSmall}" Foreground="{DynamicResource IslandTextSecondaryBrush}" Margin="0,0,0,4" />
-                <TextBlock Text="• CommunityToolkit.Mvvm (MIT)" FontSize="{DynamicResource IslandFontSizeSmall}" Foreground="{DynamicResource IslandTextSecondaryBrush}" Margin="0,0,0,4" />
-                <TextBlock Text="• Microsoft.Extensions.DependencyInjection &amp; Logging (MIT)" FontSize="{DynamicResource IslandFontSizeSmall}" Foreground="{DynamicResource IslandTextSecondaryBrush}" Margin="0,0,0,4" />
-                <TextBlock Text="• xUnit Test Framework (Apache 2.0)" FontSize="{DynamicResource IslandFontSizeSmall}" Foreground="{DynamicResource IslandTextSecondaryBrush}" />
+                <TextBlock Text="• CommunityToolkit.Mvvm &amp; Microsoft.Extensions.DependencyInjection (MIT)" FontSize="{DynamicResource IslandFontSizeSmall}" Foreground="{DynamicResource IslandTextSecondaryBrush}" Margin="0,0,0,4" />
+                <TextBlock Text="• Microsoft.Data.Sqlite (MIT) &amp; LibreHardwareMonitorLib (MPL-2.0)" FontSize="{DynamicResource IslandFontSizeSmall}" Foreground="{DynamicResource IslandTextSecondaryBrush}" Margin="0,0,0,4" />
+                <TextBlock Text="• Open-Meteo Free Weather API &amp; xUnit Test Framework" FontSize="{DynamicResource IslandFontSizeSmall}" Foreground="{DynamicResource IslandTextSecondaryBrush}" />
               </StackPanel>
             </controls:WidgetCard>
           </StackPanel>
         </Grid>
       </ScrollViewer>
 
-      <!-- Footer Action Bar -->
-      <Border Grid.Row="2"
-              BorderBrush="{DynamicResource IslandDividerBrush}"
-              BorderThickness="0,1,0,0"
-              Padding="24,12">
+      <Border Grid.Row="2" BorderBrush="{DynamicResource IslandDividerBrush}" BorderThickness="0,1,0,0" Padding="24,12">
         <Grid>
           <Grid.ColumnDefinitions>
             <ColumnDefinition Width="Auto" />
@@ -707,23 +630,9 @@
             <ColumnDefinition Width="Auto" />
           </Grid.ColumnDefinitions>
 
-          <Button Grid.Column="0"
-                  Style="{StaticResource IslandChipButtonStyle}"
-                  Height="34"
-                  Command="{Binding ResetToDefaultsCommand}"
-                  Content="Reset to Defaults" />
-
-          <TextBlock Grid.Column="1"
-                     Margin="14,0"
-                     VerticalAlignment="Center"
-                     Text="{Binding StatusBannerMessage}"
-                     FontSize="{DynamicResource IslandFontSizeMicro}"
-                     Foreground="{DynamicResource IslandTextSecondaryBrush}" />
-
-          <Button Grid.Column="2"
-                  Style="{StaticResource IslandPrimaryButtonStyle}"
-                  Click="CloseButton_Click"
-                  Content="Done" />
+          <Button Grid.Column="0" Style="{StaticResource IslandChipButtonStyle}" Height="34" Command="{Binding ResetToDefaultsCommand}" Content="Reset to Defaults" />
+          <TextBlock Grid.Column="1" Margin="14,0" VerticalAlignment="Center" Text="{Binding StatusBannerMessage}" FontSize="{DynamicResource IslandFontSizeMicro}" Foreground="{DynamicResource IslandTextSecondaryBrush}" />
+          <Button Grid.Column="2" Style="{StaticResource IslandPrimaryButtonStyle}" Click="CloseButton_Click" Content="Done" />
         </Grid>
       </Border>
     </Grid>

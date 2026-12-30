@@ -34,8 +34,24 @@
   - `dotnet test Island.sln --no-build`: 20/20 xUnit tests passed (`Island.Core.Tests`: 12, `Island.Infrastructure.Tests`: 3, `Island.Modules.Tests`: 5).
   - Live Windows 11 verification across all 5 module panels confirmed live clipboard capture, live Open-Meteo London forecast, live CPU/RAM/disk/network metrics, real audio/brightness/screenshot capture, and live Windows Notification Center connection.
 
-## Next Up: Phase 4 — Customization & Extensibility
-- Module visibility/ordering toggles and layout presets inside Customization Studio.
-- Community JSON theme loader and live theme editor.
-- Global keyboard shortcuts (`RegisterHotKey`).
-- Full module settings UI in Customization Studio + Reset to Default.
+## Phase 4 — Customization & Extensibility (Completed)
+
+### Completed Phase 4 Deliverables
+- **Global Keyboard Shortcuts (`HotkeyChordParser` & `Win32GlobalHotkeyService`)**:
+  - Added chord validation requiring modifier + primary key tokens and native Win32 `RegisterHotKey` / `WM_HOTKEY` dispatch with conflict detection (error `1409` / clear per-action diagnostics) for Toggle Island (`Ctrl+Alt+Space`), Open Clipboard (`Ctrl+Alt+V`), and Open Quick Actions (`Ctrl+Alt+A`).
+- **Community JSON Themes & Typography (`CommunityThemeService` & `ThemeService`)**:
+  - Added local community theme discovery, import, export, and folder browsing under `%LocalAppData%\ISLAND\Themes\*.json`, plus font family selection, dynamic icon sizing (`IslandIconSize`), font scaling, opacity, corner radius, and accent color customization.
+- **Multi-Layout Expanded Overview & Windows Startup (`ExpandedLayoutMode` & `RegistryStartupService`)**:
+  - Added `Standard` (chip strip) and `CompactGrid` (`2-Column Dashboard Grid`) overview layouts in `IslandWindow`.
+  - Added user-scoped `HKCU\Software\Microsoft\Windows\CurrentVersion\Run` startup registration without requiring elevation.
+- **Runtime Module Ordering & Lifecycle Toggles (`ModuleRegistry` & Customization Studio)**:
+  - Added persisted `ModuleOrder` and `DisabledModuleIds` support with runtime `SetModuleEnabledAsync`, UI ordering controls (`↑`/`↓`), enable/disable toggles, notification duration tuning, Dispatcher-safe settings updates, and full Reset to Defaults.
+- **Verification**:
+  - `dotnet build Island.sln --no-restore`: 0 warnings, 0 errors across all 13 projects (`v0.4.0`).
+  - `dotnet test Island.sln --no-build`: 32/32 xUnit tests passed (`Island.Core.Tests`: 22, `Island.Infrastructure.Tests`: 5, `Island.Modules.Tests`: 5).
+  - Live Windows 11 UIAutomation verification confirmed `3 global shortcut(s) active`, community theme JSON export, `2-Column Dashboard Grid` overview layout rendering, live module reordering and enable/disable toggling, and clean Reset to Defaults with zero save errors.
+
+## Next Up: Phase 5 — Quality, Performance & Compatibility
+- Comprehensive unit and integration test suites & multi-monitor mixed-DPI verification.
+- Idle CPU & memory profiling across long-running sessions.
+- Keyboard navigation, screen reader (`AutomationProperties`), reduced-motion accessibility, and Windows 10/11 compatibility checks.

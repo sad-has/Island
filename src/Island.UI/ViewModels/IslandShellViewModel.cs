@@ -70,6 +70,8 @@ public sealed partial class IslandShellViewModel : ObservableObject, IDisposable
     private readonly IActivityCoordinator _activityCoordinator;
     private readonly IModuleRegistry _moduleRegistry;
     private readonly IReadOnlyList<IModulePanelContributor> _panelContributors;
+    private readonly ICommunityThemeService _communityThemeService;
+    private readonly IGlobalHotkeyService _hotkeyService;
     private readonly IAppWindowCoordinator _windowCoordinator;
     private readonly IServiceProvider _serviceProvider;
     private readonly ILogger<IslandShellViewModel> _logger;
@@ -78,6 +80,7 @@ public sealed partial class IslandShellViewModel : ObservableObject, IDisposable
     private readonly Dictionary<string, (IModulePanelContributor Contributor, object ViewModel)> _modulePanels = new(StringComparer.OrdinalIgnoreCase);
 
     private IModulePanelContributor? _visibleContributor;
+    private bool _hotkeysInitialized;
     private bool _disposed;
 
     [ObservableProperty]
@@ -188,6 +191,9 @@ public sealed partial class IslandShellViewModel : ObservableObject, IDisposable
     [ObservableProperty]
     private double _expandedCornerRadius = 24;
 
+    [ObservableProperty]
+    private bool _isCompactGridLayout;
+
     public ObservableCollection<ModuleCardItem> Modules { get; } = [];
     public ObservableCollection<NavigationTabItem> NavigationTabs { get; } = [];
     public ObservableCollection<OverviewBadgeItem> OverviewBadges { get; } = [];
@@ -207,6 +213,8 @@ public sealed partial class IslandShellViewModel : ObservableObject, IDisposable
         IActivityCoordinator activityCoordinator,
         IModuleRegistry moduleRegistry,
         IEnumerable<IModulePanelContributor> panelContributors,
+        ICommunityThemeService communityThemeService,
+        IGlobalHotkeyService hotkeyService,
         IAppWindowCoordinator windowCoordinator,
         IServiceProvider serviceProvider,
         ILogger<IslandShellViewModel> logger)
@@ -218,6 +226,8 @@ public sealed partial class IslandShellViewModel : ObservableObject, IDisposable
         _activityCoordinator = activityCoordinator;
         _moduleRegistry = moduleRegistry;
         _panelContributors = panelContributors.OrderBy(c => c.NavigationTab.Order).ToArray();
+        _communityThemeService = communityThemeService;
+        _hotkeyService = hotkeyService;
         _windowCoordinator = windowCoordinator;
         _serviceProvider = serviceProvider;
         _logger = logger;
@@ -237,12 +247,56 @@ public sealed partial class IslandShellViewModel : ObservableObject, IDisposable
         _moduleRegistry.ModulesChanged += OnModulesChanged;
         _displayService.DisplaysChanged += OnDisplaysChanged;
         _settingsService.SettingsChanged += OnSettingsChanged;
+        _hotkeyService.HotkeyTriggered += OnHotkeyTriggered;
 
         ApplySettingsToProperties(_settingsService.Current);
         RefreshMonitorInfo();
         RefreshModuleStatusAndTabs();
         RefreshActivity();
         UpdateClockAndScheduleNextTick();
+    }
+
+    public void InitializeHotkeys(nint hwnd)
+    {
+        _hotkeyService.Initialize(hwnd);
+        _hotkeysInitialized = true;
+        ApplyConfiguredHotkeys(_settingsService.Current);
+    }
+
+    private void ApplyConfiguredHotkeys(IslandSettings settings)
+    {
+        if (!_hotkeysInitialized)
+        {
+            return;
+        }
+
+        _hotkeyService.ApplyHotkeys(new Dictionary<string, string>
+        {
+            ["toggle"] = settings.ToggleIslandHotkey,
+            ["clipboard"] = settings.OpenClipboardHotkey,
+            ["quick-actions"] = settings.OpenQuickActionsHotkey
+        });
+    }
+
+    private void OnHotkeyTriggered(object? sender, string actionId)
+    {
+        RunOnDispatcher(() =>
+        {
+            switch (actionId)
+            {
+                case "toggle":
+                    _stateCoordinator.ToggleExpanded();
+                    break;
+                case "clipboard":
+                    _stateCoordinator.Expand(causedByHover: false);
+                    SelectTab("clipboard");
+                    break;
+                case "quick-actions":
+                    _stateCoordinator.Expand(causedByHover: false);
+                    SelectTab("quick-actions");
+                    break;
+            }
+        });
     }
 
     public DisplayMonitorInfo ResolveTargetMonitor() =>
@@ -458,8 +512,17 @@ public sealed partial class IslandShellViewModel : ObservableObject, IDisposable
             _ => HorizontalAlignment.Center
         };
 
-        _themeService.ApplyTheme(settings.Theme, settings.AccentColorHex, settings.BackgroundOpacity, settings.FontScale);
+        var community = _communityThemeService.FindByName(settings.CommunityThemeName);
+        _themeService.ApplyTheme(
+            settings.Theme,
+            settings.AccentColorHex,
+            settings.BackgroundOpacity,
+            settings.FontScale,
+            settings.IconSize,
+            settings.FontFamilyName,
+            community);
         IsDarkTheme = _themeService.CurrentTheme == IslandThemeMode.Dark;
+        IsCompactGridLayout = settings.ExpandedLayout == ExpandedLayoutMode.CompactGrid;
     }
 
     private void RefreshMonitorInfo()
@@ -533,7 +596,16 @@ public sealed partial class IslandShellViewModel : ObservableObject, IDisposable
         NavigationTabs.Clear();
         NavigationTabs.Add(new NavigationTabItem("overview", "Overview", SelectedTabId == "overview", id => SelectTab(id)));
 
-        foreach (var contributor in _panelContributors)
+        var order = _settingsService.Current.ModuleOrder;
+        var orderedContributors = _panelContributors
+            .OrderBy(c =>
+            {
+                var idx = order.FindIndex(id => string.Equals(id, c.NavigationTab.Id, StringComparison.OrdinalIgnoreCase));
+                return idx >= 0 ? idx : int.MaxValue;
+            })
+            .ThenBy(c => c.NavigationTab.Order);
+
+        foreach (var contributor in orderedContributors)
         {
             var tab = contributor.NavigationTab;
             if (!activeModuleIds.Contains(tab.Id))
@@ -701,7 +773,9 @@ public sealed partial class IslandShellViewModel : ObservableObject, IDisposable
         RunOnDispatcher(() =>
         {
             ApplySettingsToProperties(updated);
+            ApplyConfiguredHotkeys(updated);
             RefreshMonitorInfo();
+            RefreshModuleStatusAndTabs();
             UpdateClockAndScheduleNextTick();
             PlacementInvalidated?.Invoke(this, EventArgs.Empty);
         });
@@ -737,5 +811,6 @@ public sealed partial class IslandShellViewModel : ObservableObject, IDisposable
         _moduleRegistry.ModulesChanged -= OnModulesChanged;
         _displayService.DisplaysChanged -= OnDisplaysChanged;
         _settingsService.SettingsChanged -= OnSettingsChanged;
+        _hotkeyService.HotkeyTriggered -= OnHotkeyTriggered;
     }
 }

@@ -15,5 +15,6 @@
   <ItemGroup>
     <ProjectReference Include="..\..\src\Island.Core\Island.Core.csproj" />
     <ProjectReference Include="..\..\src\Island.Infrastructure\Island.Infrastructure.csproj" />
+    <ProjectReference Include="..\..\src\Island.Themes\Island.Themes.csproj" />
   </ItemGroup>
 </Project>

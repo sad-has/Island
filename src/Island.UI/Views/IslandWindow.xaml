@@ -341,15 +341,32 @@
                   </Grid>
                 </controls:WidgetCard>
 
-                <!-- Live Module Overview Chips -->
+                <!-- Live Module Overview Chips (Wrap or 2-Column Dashboard Grid) -->
                 <ItemsControl ItemsSource="{Binding OverviewBadges}"
                               Visibility="{Binding HasOverviewBadges, Converter={StaticResource BoolToVis}}"
                               Margin="0,8,0,0">
-                  <ItemsControl.ItemsPanel>
-                    <ItemsPanelTemplate>
-                      <WrapPanel />
-                    </ItemsPanelTemplate>
-                  </ItemsControl.ItemsPanel>
+                  <ItemsControl.Style>
+                    <Style TargetType="ItemsControl">
+                      <Setter Property="ItemsPanel">
+                        <Setter.Value>
+                          <ItemsPanelTemplate>
+                            <WrapPanel />
+                          </ItemsPanelTemplate>
+                        </Setter.Value>
+                      </Setter>
+                      <Style.Triggers>
+                        <DataTrigger Binding="{Binding IsCompactGridLayout}" Value="True">
+                          <Setter Property="ItemsPanel">
+                            <Setter.Value>
+                              <ItemsPanelTemplate>
+                                <UniformGrid Columns="2" />
+                              </ItemsPanelTemplate>
+                            </Setter.Value>
+                          </Setter>
+                        </DataTrigger>
+                      </Style.Triggers>
+                    </Style>
+                  </ItemsControl.Style>
                   <ItemsControl.ItemTemplate>
                     <DataTemplate>
                       <Button Style="{StaticResource IslandChipButtonStyle}"

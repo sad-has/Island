@@ -88,6 +88,8 @@ public partial class IslandWindow : Window
         _trayIconService.UpdateTooltip("ISLAND — Dynamic Control Center");
         _trayIconService.LeftClicked += OnTrayLeftClicked;
         _trayIconService.RightClicked += OnTrayRightClicked;
+
+        _viewModel.InitializeHotkeys(_hwnd);
     }
 
     private void OnLoaded(object sender, RoutedEventArgs e)

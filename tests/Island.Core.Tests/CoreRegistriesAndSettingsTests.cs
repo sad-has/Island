@@ -1,3 +1,4 @@
+using Island.Core.Enums;
 using Island.Core.Models;
 using Island.Core.Modules;
 using Island.Core.Services;
@@ -92,6 +93,80 @@ public sealed class CoreRegistriesAndSettingsTests
             Assert.StartsWith("#", preset.Hex);
             Assert.Equal(7, preset.Hex.Length);
         });
+    }
+
+    [Theory]
+    [InlineData("Ctrl+Alt+Space", HotkeyChordParser.KeyModifiers.Control | HotkeyChordParser.KeyModifiers.Alt, 0x20u)]
+    [InlineData("Ctrl+Shift+V", HotkeyChordParser.KeyModifiers.Control | HotkeyChordParser.KeyModifiers.Shift, (uint)'V')]
+    [InlineData("Win+F9", HotkeyChordParser.KeyModifiers.Win, 0x78u)]
+    public void HotkeyChordParser_AcceptsValidChords(string chord, HotkeyChordParser.KeyModifiers expectedMods, uint expectedVk)
+    {
+        var ok = HotkeyChordParser.TryParse(chord, out var mods, out var vk, out var error);
+        Assert.True(ok, error);
+        Assert.Null(error);
+        Assert.Equal(expectedMods, mods);
+        Assert.Equal(expectedVk, vk);
+    }
+
+    [Theory]
+    [InlineData("")]
+    [InlineData("Space")]
+    [InlineData("Ctrl+Alt")]
+    [InlineData("Ctrl+A+B")]
+    [InlineData("Ctrl+NotAKey")]
+    public void HotkeyChordParser_RejectsInvalidChords(string chord)
+    {
+        var ok = HotkeyChordParser.TryParse(chord, out _, out _, out var error);
+        Assert.False(ok);
+        Assert.False(string.IsNullOrWhiteSpace(error));
+    }
+
+    [Fact]
+    public async Task ModuleRegistry_HonorsDisabledIdsAndSupportsRuntimeToggle()
+    {
+        var registry = new ModuleRegistry();
+        var shutdowns = new List<string>();
+        registry.Register(new StubModule("mod.a", 1, false, shutdowns));
+        registry.Register(new StubModule("mod.b", 2, false, shutdowns));
+
+        using var provider = new ServiceCollection().BuildServiceProvider();
+        await registry.InitializeEnabledModulesAsync(provider, enabledModuleIds: null, disabledModuleIds: ["mod.b"]);
+
+        Assert.Equal(ModuleLifecycleState.Active, registry.Entries[0].State);
+        Assert.Equal(ModuleLifecycleState.Registered, registry.Entries[1].State);
+
+        await registry.SetModuleEnabledAsync("mod.b", true, provider);
+        Assert.Equal(ModuleLifecycleState.Active, registry.Entries[1].State);
+
+        await registry.SetModuleEnabledAsync("mod.a", false, provider);
+        Assert.Equal(ModuleLifecycleState.Stopped, registry.Entries[0].State);
+        Assert.Contains("mod.a", shutdowns);
+    }
+
+    [Fact]
+    public void IslandSettings_NormalizesPhase4PropertiesAndDeepClones()
+    {
+        var original = new IslandSettings
+        {
+            IconSize = 99,
+            FontFamilyName = "   ",
+            ExpandedLayout = ExpandedLayoutMode.CompactGrid,
+            DisabledModuleIds = ["weather"],
+            ModuleOrder = ["clipboard", "quick-actions"],
+            ToggleIslandHotkey = "Ctrl+Alt+Space"
+        };
+
+        original.Normalize();
+        Assert.Equal(IslandSettings.MaxIconSize, original.IconSize);
+        Assert.Equal("Segoe UI Variable", original.FontFamilyName);
+
+        var clone = original.Clone();
+        clone.DisabledModuleIds.Add("notifications");
+        clone.ModuleOrder.Add("system-monitor");
+
+        Assert.Single(original.DisabledModuleIds);
+        Assert.Equal(2, original.ModuleOrder.Count);
+        Assert.Equal(ExpandedLayoutMode.CompactGrid, clone.ExpandedLayout);
     }
 
     private sealed class StubModule(
