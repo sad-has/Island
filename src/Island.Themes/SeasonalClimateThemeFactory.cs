@@ -3,96 +3,43 @@ using Island.Core.Models;
 namespace Island.Themes;
 
 /// <summary>
-/// Resolves seasonal and weather-adaptive variants for climate community theme packs.
+/// Resolves seasonal and weather-adaptive variants for dark-first climate community theme packs.
 /// </summary>
 public static class SeasonalClimateThemeFactory
 {
     public const string DefaultPackName = "Seasonal Climate";
+    public const string CurrentPackVersion = "1.1.0";
+
+    private static ThemePaletteVariant CreateDarkVariant(string label, string key, string borderHex, string accentHex) => new()
+    {
+        Label = label,
+        SeasonKey = key,
+        IsDark = true,
+        SurfaceColorHex = "#111215",
+        CardColorHex = "#1A1C22",
+        ChipColorHex = "#22252D",
+        BorderColorHex = borderHex,
+        TextPrimaryColorHex = "#F4F5F7",
+        TextSecondaryColorHex = "#9CA3AF",
+        TextMutedColorHex = "#6B7280",
+        AccentColorHex = accentHex
+    };
 
     public static ThemeDefinition BuildDefaultPack()
     {
-        var winter = new ThemePaletteVariant
-        {
-            Label = "Winter Snowfall",
-            SeasonKey = "winter",
-            IsDark = false,
-            SurfaceColorHex = "#EBF3FC",
-            CardColorHex = "#F7FBFF",
-            ChipColorHex = "#DCEAF8",
-            BorderColorHex = "#B7CDE3",
-            TextPrimaryColorHex = "#0F1E30",
-            TextSecondaryColorHex = "#3A526B",
-            TextMutedColorHex = "#627B94",
-            AccentColorHex = "#2563EB"
-        };
-
-        var spring = new ThemePaletteVariant
-        {
-            Label = "Spring Verdant Bloom",
-            SeasonKey = "spring",
-            IsDark = true,
-            SurfaceColorHex = "#0E1713",
-            CardColorHex = "#15231D",
-            ChipColorHex = "#1D2F27",
-            BorderColorHex = "#2D4A3D",
-            TextPrimaryColorHex = "#EEF7F2",
-            TextSecondaryColorHex = "#9EC2B0",
-            TextMutedColorHex = "#6A907D",
-            AccentColorHex = "#34D399"
-        };
-
-        var summer = new ThemePaletteVariant
-        {
-            Label = "Summer Solstice Sun",
-            SeasonKey = "summer",
-            IsDark = true,
-            SurfaceColorHex = "#18130E",
-            CardColorHex = "#221B14",
-            ChipColorHex = "#2E251A",
-            BorderColorHex = "#483827",
-            TextPrimaryColorHex = "#FAF6F0",
-            TextSecondaryColorHex = "#CBBAA4",
-            TextMutedColorHex = "#907F6B",
-            AccentColorHex = "#F59E0B"
-        };
-
-        var autumn = new ThemePaletteVariant
-        {
-            Label = "Autumn Maple Harvest",
-            SeasonKey = "autumn",
-            IsDark = true,
-            SurfaceColorHex = "#191210",
-            CardColorHex = "#241A16",
-            ChipColorHex = "#31231E",
-            BorderColorHex = "#4D352D",
-            TextPrimaryColorHex = "#FAF3EF",
-            TextSecondaryColorHex = "#CAB2A7",
-            TextMutedColorHex = "#90776D",
-            AccentColorHex = "#EA580C"
-        };
-
-        var rainy = new ThemePaletteVariant
-        {
-            Label = "Storm & Rain Mist",
-            SeasonKey = "rainy",
-            IsDark = true,
-            SurfaceColorHex = "#0D141D",
-            CardColorHex = "#141E2B",
-            ChipColorHex = "#1C293A",
-            BorderColorHex = "#2D425A",
-            TextPrimaryColorHex = "#EAF3FC",
-            TextSecondaryColorHex = "#9BB3CC",
-            TextMutedColorHex = "#68819C",
-            AccentColorHex = "#38BDF8"
-        };
+        var winter = CreateDarkVariant("Winter Snowfall", "winter", "#334155", "#7DD3FC");
+        var spring = CreateDarkVariant("Spring Verdant Bloom", "spring", "#2D4A3D", "#34D399");
+        var summer = CreateDarkVariant("Summer Solstice Sun", "summer", "#483827", "#F59E0B");
+        var autumn = CreateDarkVariant("Autumn Maple Harvest", "autumn", "#4C352D", "#EA580C");
+        var rainy = CreateDarkVariant("Storm & Rain Mist", "rainy", "#2D425A", "#38BDF8");
 
         return new ThemeDefinition
         {
             Name = DefaultPackName,
             Author = "ISLAND Community",
-            Version = "1.0.0",
+            Version = CurrentPackVersion,
             ClimateMode = "auto-season",
-            IsDark = winter.IsDark,
+            IsDark = true,
             SurfaceColorHex = winter.SurfaceColorHex,
             CardColorHex = winter.CardColorHex,
             ChipColorHex = winter.ChipColorHex,

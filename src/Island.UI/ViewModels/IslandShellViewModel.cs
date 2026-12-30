@@ -208,10 +208,22 @@ public sealed partial class IslandShellViewModel : ObservableObject, IDisposable
     private Thickness _surfaceBorderThickness = new(1);
 
     [ObservableProperty]
+    private bool _hasVisibleBorder = true;
+
+    [ObservableProperty]
     private bool _hasSeasonalFlavor;
 
     [ObservableProperty]
     private bool _isWinterSnowFlavor;
+
+    [ObservableProperty]
+    private bool _isFloatingWinterSnow;
+
+    [ObservableProperty]
+    private bool _isNotchWinterSnow;
+
+    [ObservableProperty]
+    private string _seasonalSeasonKey = string.Empty;
 
     [ObservableProperty]
     private string _seasonalBadgeText = string.Empty;
@@ -555,11 +567,12 @@ public sealed partial class IslandShellViewModel : ObservableObject, IDisposable
         HostSurfaceMargin = IsAppleNotchStyle
             ? new Thickness(24, 0, 24, 28)
             : new Thickness(24, 8, 24, 28);
+        var b = Math.Clamp(settings.BorderThickness, IslandSettings.MinBorderThickness, IslandSettings.MaxBorderThickness);
+        HasVisibleBorder = b > 0.05;
         SurfaceBorderThickness = settings.IslandStyle switch
         {
-            IslandStyleMode.AppleNotch => new Thickness(1, 0, 1, 1),
-            IslandStyleMode.ArchitecturalHud => new Thickness(1.5),
-            _ => new Thickness(1)
+            IslandStyleMode.AppleNotch => new Thickness(b, 0, b, b),
+            _ => new Thickness(b)
         };
 
         var climateContext = _climateStateProvider?.GetCurrentClimate(settings.WeatherLatitude)
@@ -585,6 +598,9 @@ public sealed partial class IslandShellViewModel : ObservableObject, IDisposable
         {
             HasSeasonalFlavor = false;
             IsWinterSnowFlavor = false;
+            IsFloatingWinterSnow = false;
+            IsNotchWinterSnow = false;
+            SeasonalSeasonKey = string.Empty;
             SeasonalBadgeText = string.Empty;
             SeasonalIconGeometry = string.Empty;
             return;
@@ -592,7 +608,10 @@ public sealed partial class IslandShellViewModel : ObservableObject, IDisposable
 
         HasSeasonalFlavor = true;
         var key = seasonKey.Trim().ToLowerInvariant();
+        SeasonalSeasonKey = key;
         IsWinterSnowFlavor = key == "winter";
+        IsFloatingWinterSnow = IsWinterSnowFlavor && !IsAppleNotchStyle;
+        IsNotchWinterSnow = IsWinterSnowFlavor && IsAppleNotchStyle;
         SeasonalBadgeText = key switch
         {
             "winter" => "Snowy",

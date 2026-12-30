@@ -79,7 +79,8 @@ public sealed class CustomizationServicesTests : IDisposable
             new ThemeClimateContext(new DateTimeOffset(2026, 12, 30, 12, 0, 0, TimeSpan.Zero), Latitude: 51.5));
         Assert.NotNull(decNorth);
         Assert.Equal("winter", decNorth.ActiveSeasonKey);
-        Assert.Equal("#EBF3FC", decNorth.SurfaceColorHex);
+        Assert.True(decNorth.IsDark);
+        Assert.Equal("#111215", decNorth.SurfaceColorHex);
 
         var aprNorth = service.ResolveTheme(SeasonalClimateThemeFactory.DefaultPackName,
             new ThemeClimateContext(new DateTimeOffset(2026, 4, 15, 12, 0, 0, TimeSpan.Zero), TemperatureCelsius: 18.0, Latitude: 51.5));

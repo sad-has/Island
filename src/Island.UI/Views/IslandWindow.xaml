@@ -32,71 +32,163 @@
         SnapsToDevicePixels="True"
         Margin="{Binding HostSurfaceMargin}">
 
-    <Border x:Name="IslandSurface"
-            HorizontalAlignment="{Binding IslandHorizontalAlignment}"
-            VerticalAlignment="Top"
-            Width="216"
-            Height="36"
-            CornerRadius="18"
-            Background="{DynamicResource IslandSurfaceBrush}"
-            BorderBrush="{DynamicResource IslandBorderBrush}"
-            BorderThickness="{Binding SurfaceBorderThickness}"
-            Cursor="Hand"
-            RenderTransformOrigin="0.5,0.5"
-            AutomationProperties.Name="ISLAND floating control center"
-            MouseEnter="IslandSurface_MouseEnter"
-            MouseLeave="IslandSurface_MouseLeave"
-            MouseLeftButtonDown="IslandSurface_MouseLeftButtonDown"
-            MouseLeftButtonUp="IslandSurface_MouseLeftButtonUp">
+    <Grid HorizontalAlignment="{Binding IslandHorizontalAlignment}"
+          VerticalAlignment="Top">
 
-      <Border.RenderTransform>
-        <ScaleTransform x:Name="IslandHoverScale" ScaleX="1" ScaleY="1" />
-      </Border.RenderTransform>
+      <!-- Organic Sculpted Snow Drift Resting on Top of the Pill Roof (Floating Styles) -->
+      <Border x:Name="FloatingSnowCap"
+              IsHitTestVisible="False"
+              Panel.ZIndex="2"
+              Width="{Binding ActualWidth, ElementName=IslandSurface}"
+              Margin="0,-6,0,0"
+              Padding="22,0"
+              VerticalAlignment="Top"
+              Visibility="{Binding IsFloatingWinterSnow, Converter={StaticResource BoolToVis}}">
+        <Path Height="8"
+              Stretch="Fill"
+              Data="M 0,9 C 12,4 28,6 44,2 C 62,0 82,5 104,2 C 126,0 148,5 170,2 C 194,0 218,6 240,3 C 262,1 284,6 306,2 C 328,0 350,5 370,3 C 386,1 394,5 400,9 Z">
+          <Path.Fill>
+            <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+              <GradientStop Color="#FFF8FBFF" Offset="0.0" />
+              <GradientStop Color="#FFE3EFFD" Offset="0.6" />
+              <GradientStop Color="#FFC4DAF6" Offset="1.0" />
+            </LinearGradientBrush>
+          </Path.Fill>
+        </Path>
+      </Border>
 
-      <Border.Effect>
-        <DropShadowEffect BlurRadius="18"
-                          ShadowDepth="5"
-                          Direction="270"
-                          Opacity="0.46"
-                          Color="#000000"
-                          RenderingBias="Performance" />
-      </Border.Effect>
+      <Border x:Name="IslandSurface"
+              VerticalAlignment="Top"
+              Width="216"
+              Height="36"
+              CornerRadius="18"
+              Background="{DynamicResource IslandSurfaceBrush}"
+              BorderBrush="{DynamicResource IslandBorderBrush}"
+              BorderThickness="{Binding SurfaceBorderThickness}"
+              Cursor="Hand"
+              RenderTransformOrigin="0.5,0.5"
+              AutomationProperties.Name="ISLAND floating control center"
+              SizeChanged="IslandSurface_SizeChanged"
+              MouseEnter="IslandSurface_MouseEnter"
+              MouseLeave="IslandSurface_MouseLeave"
+              MouseLeftButtonDown="IslandSurface_MouseLeftButtonDown"
+              MouseLeftButtonUp="IslandSurface_MouseLeftButtonUp">
 
-      <Grid>
-        <!-- Inner 1px specular bevel -->
-        <Border IsHitTestVisible="False"
-                BorderBrush="{DynamicResource IslandInnerBevelBrush}"
-                BorderThickness="{Binding SurfaceBorderThickness}"
-                CornerRadius="{Binding CornerRadius, ElementName=IslandSurface}" />
+        <Border.RenderTransform>
+          <ScaleTransform x:Name="IslandHoverScale" ScaleX="1" ScaleY="1" />
+        </Border.RenderTransform>
 
-        <!-- Subtle Frosty Snowfall Watermark when Expanded & Winter Snowfall is active -->
-        <Canvas IsHitTestVisible="False"
+        <Border.Effect>
+          <DropShadowEffect BlurRadius="18"
+                            ShadowDepth="5"
+                            Direction="270"
+                            Opacity="0.46"
+                            Color="#000000"
+                            RenderingBias="Performance" />
+        </Border.Effect>
+
+        <Grid>
+          <!-- Inner 1px specular bevel (hidden when borderless 0.0 px) -->
+          <Border IsHitTestVisible="False"
+                  Visibility="{Binding HasVisibleBorder, Converter={StaticResource BoolToVis}}"
+                  BorderBrush="{DynamicResource IslandInnerBevelBrush}"
+                  BorderThickness="1"
+                  CornerRadius="{Binding CornerRadius, ElementName=IslandSurface}" />
+
+          <!-- Clipped Frosted Ice Corners & Expanded Snowfall Container -->
+          <Grid x:Name="SeasonalEffectsHost"
+                IsHitTestVisible="False"
                 ClipToBounds="True">
-          <Canvas.Style>
-            <Style TargetType="Canvas">
-              <Setter Property="Visibility" Value="Collapsed" />
-              <Style.Triggers>
-                <MultiDataTrigger>
-                  <MultiDataTrigger.Conditions>
-                    <Condition Binding="{Binding IsWinterSnowFlavor}" Value="True" />
-                    <Condition Binding="{Binding IsExpanded}" Value="True" />
-                  </MultiDataTrigger.Conditions>
-                  <Setter Property="Visibility" Value="Visible" />
-                </MultiDataTrigger>
-              </Style.Triggers>
-            </Style>
-          </Canvas.Style>
-          <Path Canvas.Right="22"
-                Canvas.Bottom="18"
-                Opacity="0.14"
-                Data="M 16,1 V 31 M 3,8.5 L 29,23.5 M 29,8.5 L 3,23.5 M 12,5 L 16,9 L 20,5 M 12,27 L 16,23 L 20,27"
-                Stroke="{DynamicResource IslandAccentBrush}"
-                StrokeThickness="1.5"
-                StrokeStartLineCap="Round"
-                StrokeEndLineCap="Round" />
-          <Ellipse Canvas.Right="64" Canvas.Bottom="34" Width="5" Height="5" Opacity="0.18" Fill="{DynamicResource IslandAccentBrush}" />
-          <Ellipse Canvas.Left="24" Canvas.Bottom="22" Width="4" Height="4" Opacity="0.15" Fill="{DynamicResource IslandAccentBrush}" />
-        </Canvas>
+
+            <!-- Apple Notch Top Inner Frost Rim (when docked flush at Y=0) -->
+            <Path VerticalAlignment="Top"
+                  Height="6"
+                  Stretch="Fill"
+                  Opacity="0.88"
+                  Visibility="{Binding IsNotchWinterSnow, Converter={StaticResource BoolToVis}}"
+                  Data="M 0,0 H 400 V 3 C 380,6 355,2 330,4 C 300,7 272,2 242,4 C 210,7 178,2 146,5 C 115,2 82,6 52,3 C 28,2 12,5 0,2 Z">
+              <Path.Fill>
+                <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                  <GradientStop Color="#FFF5FAFF" Offset="0" />
+                  <GradientStop Color="#55C9E0FA" Offset="1" />
+                </LinearGradientBrush>
+              </Path.Fill>
+            </Path>
+
+            <!-- Frosted Ice Crystals in Left & Right Corners (Expanded Snowfall Look) -->
+            <Grid>
+              <Grid.Style>
+                <Style TargetType="Grid">
+                  <Setter Property="Visibility" Value="Collapsed" />
+                  <Style.Triggers>
+                    <MultiDataTrigger>
+                      <MultiDataTrigger.Conditions>
+                        <Condition Binding="{Binding IsWinterSnowFlavor}" Value="True" />
+                        <Condition Binding="{Binding IsExpanded}" Value="True" />
+                      </MultiDataTrigger.Conditions>
+                      <Setter Property="Visibility" Value="Visible" />
+                    </MultiDataTrigger>
+                  </Style.Triggers>
+                </Style>
+              </Grid.Style>
+
+              <!-- Left Corner Ice Mist & Frost Fractures -->
+              <Border Width="110"
+                      HorizontalAlignment="Left"
+                      VerticalAlignment="Stretch">
+                <Border.Background>
+                  <RadialGradientBrush Center="0,1" GradientOrigin="0,1" RadiusX="1.0" RadiusY="0.75">
+                    <GradientStop Color="#38E2EEFF" Offset="0" />
+                    <GradientStop Color="#12C4DCF8" Offset="0.45" />
+                    <GradientStop Color="#00E2EEFF" Offset="1" />
+                  </RadialGradientBrush>
+                </Border.Background>
+              </Border>
+              <Path HorizontalAlignment="Left"
+                    VerticalAlignment="Bottom"
+                    Margin="2,0,0,2"
+                    Opacity="0.42"
+                    Data="M 0,68 L 18,44 L 34,54 M 18,44 L 24,22 L 10,8 M 24,22 L 48,14 M 0,36 L 14,32 M 6,68 L 44,58 L 62,68 M 34,54 L 54,40"
+                    Stroke="#FFEAF3FF"
+                    StrokeThickness="0.85"
+                    StrokeStartLineCap="Round"
+                    StrokeEndLineCap="Round" />
+
+              <!-- Right Corner Ice Mist & Frost Fractures (matching reference screenshot) -->
+              <Border Width="125"
+                      HorizontalAlignment="Right"
+                      VerticalAlignment="Stretch">
+                <Border.Background>
+                  <RadialGradientBrush Center="1,0.5" GradientOrigin="1,0.4" RadiusX="1.0" RadiusY="0.85">
+                    <GradientStop Color="#40E4F0FF" Offset="0" />
+                    <GradientStop Color="#16C4DCF8" Offset="0.48" />
+                    <GradientStop Color="#00E4F0FF" Offset="1" />
+                  </RadialGradientBrush>
+                </Border.Background>
+              </Border>
+              <Path HorizontalAlignment="Right"
+                    VerticalAlignment="Top"
+                    Margin="0,2,2,0"
+                    Opacity="0.45"
+                    Data="M 90,0 L 66,22 L 84,38 M 66,22 L 42,14 L 22,0 M 42,14 L 34,36 M 90,28 L 72,44 L 86,66 M 60,48 L 36,54 M 80,10 L 54,6"
+                    Stroke="#FFF0F7FF"
+                    StrokeThickness="0.85"
+                    StrokeStartLineCap="Round"
+                    StrokeEndLineCap="Round" />
+              <Path HorizontalAlignment="Right"
+                    VerticalAlignment="Bottom"
+                    Margin="0,0,2,2"
+                    Opacity="0.40"
+                    Data="M 88,68 L 66,46 L 44,56 M 66,46 L 76,22 M 44,56 L 26,68 M 88,36 L 68,30"
+                    Stroke="#FFE8F2FF"
+                    StrokeThickness="0.8"
+                    StrokeStartLineCap="Round"
+                    StrokeEndLineCap="Round" />
+            </Grid>
+
+            <!-- Live Animated Falling Snow / Seasonal Particles (Active ONLY when Expanded) -->
+            <Canvas x:Name="ParticleEffectCanvas" ClipToBounds="True" />
+          </Grid>
 
         <!-- COLLAPSED STATE -->
         <Grid x:Name="CollapsedLayer"
@@ -502,7 +594,8 @@
             </Grid>
           </Grid>
         </Grid>
-      </Grid>
-    </Border>
+        </Grid>
+      </Border>
+    </Grid>
   </Grid>
 </Window>

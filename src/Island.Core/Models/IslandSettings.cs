@@ -13,6 +13,8 @@ public sealed class IslandSettings
     public const double MaxFontScale = 1.25;
     public const double MinIconSize = 12;
     public const double MaxIconSize = 22;
+    public const double MinBorderThickness = 0.0;
+    public const double MaxBorderThickness = 4.0;
     public const double MinCollapsedWidth = 160;
     public const double MaxCollapsedWidth = 340;
     public const double MinCollapsedHeight = 30;
@@ -29,6 +31,7 @@ public sealed class IslandSettings
     public string AccentColorHex { get; set; } = "#5B8DEF";
     public double BackgroundOpacity { get; set; } = 0.94;
     public double ExpandedCornerRadius { get; set; } = 24;
+    public double BorderThickness { get; set; } = 1.0;
     public string FontFamilyName { get; set; } = "Segoe UI Variable";
     public double IconSize { get; set; } = 16;
     public double CollapsedWidth { get; set; } = 216;
@@ -96,6 +99,7 @@ public sealed class IslandSettings
         AccentColorHex = AccentColorHex,
         BackgroundOpacity = BackgroundOpacity,
         ExpandedCornerRadius = ExpandedCornerRadius,
+        BorderThickness = BorderThickness,
         FontFamilyName = FontFamilyName,
         IconSize = IconSize,
         CollapsedWidth = CollapsedWidth,
@@ -144,6 +148,7 @@ public sealed class IslandSettings
     {
         BackgroundOpacity = Math.Clamp(BackgroundOpacity, MinOpacity, MaxOpacity);
         ExpandedCornerRadius = Math.Clamp(ExpandedCornerRadius, 12, 36);
+        BorderThickness = Math.Clamp(BorderThickness, MinBorderThickness, MaxBorderThickness);
         CollapsedWidth = Math.Clamp(CollapsedWidth, MinCollapsedWidth, MaxCollapsedWidth);
         CollapsedHeight = Math.Clamp(CollapsedHeight, MinCollapsedHeight, MaxCollapsedHeight);
         ExpandedWidth = Math.Clamp(ExpandedWidth, Math.Max(MinExpandedWidth, CollapsedWidth + 60), MaxExpandedWidth);

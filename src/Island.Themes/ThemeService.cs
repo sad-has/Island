@@ -88,7 +88,7 @@ public sealed partial class ThemeService : IThemeService
 
     private static bool IsDefaultOrSeasonalAccent(string? hex) =>
         string.IsNullOrWhiteSpace(hex) ||
-        hex.Trim().ToUpperInvariant() is "#5B8DEF" or "#2563EB" or "#34D399" or "#F59E0B" or "#EA580C" or "#38BDF8";
+        hex.Trim().ToUpperInvariant() is "#5B8DEF" or "#7DD3FC" or "#2563EB" or "#34D399" or "#F59E0B" or "#EA580C" or "#38BDF8";
 
     [GeneratedRegex("^#(?:[0-9A-Fa-f]{6}|[0-9A-Fa-f]{8})$")]
     private static partial Regex HexColorRegex();

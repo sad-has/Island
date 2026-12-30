@@ -118,6 +118,9 @@ public sealed partial class SettingsViewModel : ObservableObject, IDisposable
     private bool _previewIsWinterSnow;
 
     [ObservableProperty]
+    private bool _previewIsFloatingWinterSnow;
+
+    [ObservableProperty]
     private string _previewSeasonalLabel = "Live";
 
     [ObservableProperty]
@@ -134,6 +137,9 @@ public sealed partial class SettingsViewModel : ObservableObject, IDisposable
 
     [ObservableProperty]
     private double _expandedCornerRadius = 24;
+
+    [ObservableProperty]
+    private double _borderThickness = 1.0;
 
     [ObservableProperty]
     private double _fontScale = 1.0;
@@ -833,6 +839,7 @@ public sealed partial class SettingsViewModel : ObservableObject, IDisposable
             AccentErrorMessage = string.Empty;
             BackgroundOpacity = Math.Round(settings.BackgroundOpacity, 2);
             ExpandedCornerRadius = settings.ExpandedCornerRadius;
+            BorderThickness = Math.Round(settings.BorderThickness, 1);
             FontScale = Math.Round(settings.FontScale, 2);
             IconSize = settings.IconSize;
             SelectedFontFamily = FontFamilyOptions.FirstOrDefault(o =>
@@ -915,6 +922,12 @@ public sealed partial class SettingsViewModel : ObservableObject, IDisposable
     }
     partial void OnBackgroundOpacityChanged(double value) => SchedulePersist();
     partial void OnExpandedCornerRadiusChanged(double value) => SchedulePersist();
+
+    partial void OnBorderThicknessChanged(double value)
+    {
+        UpdatePreviewAndClimateState();
+        SchedulePersist();
+    }
     partial void OnFontScaleChanged(double value) => SchedulePersist();
     partial void OnIconSizeChanged(double value) => SchedulePersist();
     partial void OnSelectedFontFamilyChanged(StringOption? value) => SchedulePersist();
@@ -1022,6 +1035,7 @@ public sealed partial class SettingsViewModel : ObservableObject, IDisposable
         }
         updated.BackgroundOpacity = BackgroundOpacity;
         updated.ExpandedCornerRadius = ExpandedCornerRadius;
+        updated.BorderThickness = BorderThickness;
         updated.FontScale = FontScale;
         updated.IconSize = IconSize;
         updated.FontFamilyName = SelectedFontFamily?.Value ?? "Segoe UI Variable";
@@ -1204,11 +1218,11 @@ public sealed partial class SettingsViewModel : ObservableObject, IDisposable
             IslandStyleMode.CompactCapsule => new CornerRadius(14),
             _ => new CornerRadius(17)
         };
+        var b = Math.Clamp(BorderThickness, IslandSettings.MinBorderThickness, IslandSettings.MaxBorderThickness);
         PreviewBorderThickness = SelectedIslandStyle switch
         {
-            IslandStyleMode.AppleNotch => new Thickness(1, 0, 1, 1),
-            IslandStyleMode.ArchitecturalHud => new Thickness(1.5),
-            _ => new Thickness(1)
+            IslandStyleMode.AppleNotch => new Thickness(b, 0, b, b),
+            _ => new Thickness(b)
         };
         PreviewHeight = SelectedIslandStyle switch
         {
@@ -1226,6 +1240,7 @@ public sealed partial class SettingsViewModel : ObservableObject, IDisposable
             HasActiveClimateStatus = true;
             ActiveClimateStatusText = $"Active Climate: {resolved.ActiveClimateLabel}";
             PreviewIsWinterSnow = string.Equals(resolved.ActiveSeasonKey, "winter", StringComparison.OrdinalIgnoreCase);
+            PreviewIsFloatingWinterSnow = PreviewIsWinterSnow && !PreviewIsNotch;
             PreviewSeasonalLabel = resolved.ActiveSeasonKey switch
             {
                 "winter" => "Snowy",
@@ -1241,6 +1256,7 @@ public sealed partial class SettingsViewModel : ObservableObject, IDisposable
             HasActiveClimateStatus = false;
             ActiveClimateStatusText = string.Empty;
             PreviewIsWinterSnow = false;
+            PreviewIsFloatingWinterSnow = false;
             PreviewSeasonalLabel = "Live";
         }
     }

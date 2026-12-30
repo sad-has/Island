@@ -229,19 +229,13 @@
                       BorderBrush="{DynamicResource IslandDividerBrush}"
                       BorderThickness="1"
                       CornerRadius="10"
-                      MinHeight="64"
+                      MinHeight="68"
                       Padding="16,0">
-                <Border Width="244"
-                        Height="{Binding PreviewHeight}"
-                        CornerRadius="{Binding PreviewCornerRadius}"
-                        Background="{DynamicResource IslandSurfaceBrush}"
-                        BorderBrush="{DynamicResource IslandBorderBrush}"
-                        BorderThickness="{Binding PreviewBorderThickness}"
-                        Padding="14,0">
-                  <Border.Style>
-                    <Style TargetType="Border">
+                <Grid HorizontalAlignment="Center">
+                  <Grid.Style>
+                    <Style TargetType="Grid">
                       <Setter Property="VerticalAlignment" Value="Center" />
-                      <Setter Property="Margin" Value="0,12" />
+                      <Setter Property="Margin" Value="0,14,0,12" />
                       <Style.Triggers>
                         <DataTrigger Binding="{Binding PreviewIsNotch}" Value="True">
                           <Setter Property="VerticalAlignment" Value="Top" />
@@ -249,41 +243,66 @@
                         </DataTrigger>
                       </Style.Triggers>
                     </Style>
-                  </Border.Style>
-                  <Grid>
-                    <Grid.ColumnDefinitions>
-                      <ColumnDefinition Width="Auto" />
-                      <ColumnDefinition Width="*" />
-                      <ColumnDefinition Width="Auto" />
-                    </Grid.ColumnDefinitions>
-                    <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
-                      <Ellipse Width="6" Height="6" Margin="0,0,8,0"
-                               Visibility="{Binding PreviewIsWinterSnow, Converter={StaticResource InverseBoolToVis}}"
-                               Fill="{DynamicResource IslandAccentBrush}" />
-                      <Path Data="M 6,0.5 V 11.5 M 1.2,3.2 L 10.8,8.8 M 10.8,3.2 L 1.2,8.8"
-                            Visibility="{Binding PreviewIsWinterSnow, Converter={StaticResource BoolToVis}}"
-                            Width="11" Height="11" Margin="0,0,7,0" Stretch="Uniform"
-                            Stroke="{DynamicResource IslandAccentBrush}" StrokeThickness="1.35"
-                            StrokeStartLineCap="Round" StrokeEndLineCap="Round" />
-                      <TextBlock Text="ISLAND"
-                                 FontWeight="SemiBold"
-                                 FontSize="{DynamicResource IslandFontSizeSmall}"
-                                 Foreground="{DynamicResource IslandTextPrimaryBrush}" />
-                    </StackPanel>
+                  </Grid.Style>
 
-                    <Grid Grid.Column="1" HorizontalAlignment="Center" VerticalAlignment="Center"
-                          Visibility="{Binding PreviewIsNotch, Converter={StaticResource BoolToVis}}">
-                      <Ellipse Width="9" Height="9" Fill="#FF090B0E" Stroke="#FF252A34" StrokeThickness="1" />
-                      <Ellipse Width="3.5" Height="3.5" Fill="#FF1E3A5F" />
+                  <Path Panel.ZIndex="2"
+                        Width="216"
+                        Height="8"
+                        Margin="0,-5,0,0"
+                        VerticalAlignment="Top"
+                        Stretch="Fill"
+                        Visibility="{Binding PreviewIsFloatingWinterSnow, Converter={StaticResource BoolToVis}}"
+                        Data="M 0,8 C 12,3 28,6 44,2 C 62,0 82,5 104,2 C 126,0 148,5 170,2 C 194,0 218,5 240,8 Z">
+                    <Path.Fill>
+                      <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                        <GradientStop Color="#FFF8FBFF" Offset="0" />
+                        <GradientStop Color="#FFC5DBF6" Offset="1" />
+                      </LinearGradientBrush>
+                    </Path.Fill>
+                  </Path>
+
+                  <Border Width="244"
+                          Height="{Binding PreviewHeight}"
+                          CornerRadius="{Binding PreviewCornerRadius}"
+                          Background="{DynamicResource IslandSurfaceBrush}"
+                          BorderBrush="{DynamicResource IslandBorderBrush}"
+                          BorderThickness="{Binding PreviewBorderThickness}"
+                          Padding="14,0">
+                    <Grid>
+                      <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                      </Grid.ColumnDefinitions>
+                      <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
+                        <Ellipse Width="6" Height="6" Margin="0,0,8,0"
+                                 Visibility="{Binding PreviewIsWinterSnow, Converter={StaticResource InverseBoolToVis}}"
+                                 Fill="{DynamicResource IslandAccentBrush}" />
+                        <Path Data="M 6,0.5 V 11.5 M 1.2,3.2 L 10.8,8.8 M 10.8,3.2 L 1.2,8.8"
+                              Visibility="{Binding PreviewIsWinterSnow, Converter={StaticResource BoolToVis}}"
+                              Width="11" Height="11" Margin="0,0,7,0" Stretch="Uniform"
+                              Stroke="{DynamicResource IslandAccentBrush}" StrokeThickness="1.35"
+                              StrokeStartLineCap="Round" StrokeEndLineCap="Round" />
+                        <TextBlock Text="ISLAND"
+                                   FontWeight="SemiBold"
+                                   FontSize="{DynamicResource IslandFontSizeSmall}"
+                                   Foreground="{DynamicResource IslandTextPrimaryBrush}" />
+                      </StackPanel>
+
+                      <Grid Grid.Column="1" HorizontalAlignment="Center" VerticalAlignment="Center"
+                            Visibility="{Binding PreviewIsNotch, Converter={StaticResource BoolToVis}}">
+                        <Ellipse Width="9" Height="9" Fill="#FF090B0E" Stroke="#FF252A34" StrokeThickness="1" />
+                        <Ellipse Width="3.5" Height="3.5" Fill="#FF1E3A5F" />
+                      </Grid>
+
+                      <TextBlock Grid.Column="2"
+                                 Text="{Binding PreviewSeasonalLabel}"
+                                 VerticalAlignment="Center"
+                                 FontSize="{DynamicResource IslandFontSizeMicro}"
+                                 Foreground="{DynamicResource IslandAccentBrush}" />
                     </Grid>
-
-                    <TextBlock Grid.Column="2"
-                               Text="{Binding PreviewSeasonalLabel}"
-                               VerticalAlignment="Center"
-                               FontSize="{DynamicResource IslandFontSizeMicro}"
-                               Foreground="{DynamicResource IslandAccentBrush}" />
-                  </Grid>
-                </Border>
+                  </Border>
+                </Grid>
               </Border>
             </controls:WidgetCard>
 
@@ -442,6 +461,12 @@
                   <TextBlock HorizontalAlignment="Right" Text="{Binding ExpandedCornerRadius, StringFormat={}{0:F0} px}" Foreground="{DynamicResource IslandTextSecondaryBrush}" />
                 </Grid>
                 <Slider Style="{StaticResource IslandSliderStyle}" Minimum="12" Maximum="36" TickFrequency="1" IsSnapToTickEnabled="True" Value="{Binding ExpandedCornerRadius}" Margin="0,0,0,12" />
+
+                <Grid Margin="0,0,0,6">
+                  <TextBlock Text="Pill / Notch Border Width" FontSize="{DynamicResource IslandFontSizeSmall}" />
+                  <TextBlock HorizontalAlignment="Right" Text="{Binding BorderThickness, StringFormat={}{0:F1} px}" Foreground="{DynamicResource IslandTextSecondaryBrush}" />
+                </Grid>
+                <Slider Style="{StaticResource IslandSliderStyle}" Minimum="0" Maximum="4" SmallChange="0.5" TickFrequency="0.5" IsSnapToTickEnabled="True" AutomationProperties.Name="Pill or notch border width" Value="{Binding BorderThickness}" Margin="0,0,0,12" />
 
                 <Grid Margin="0,0,0,6">
                   <TextBlock Text="Typography Scale" FontSize="{DynamicResource IslandFontSizeSmall}" />

@@ -35,7 +35,24 @@ public sealed class CommunityThemeService : ICommunityThemeService
         {
             Directory.CreateDirectory(ThemesDirectory);
             var seasonalPath = Path.Combine(ThemesDirectory, $"{SeasonalClimateThemeFactory.DefaultPackName}.json");
-            if (!File.Exists(seasonalPath))
+            var needsWrite = !File.Exists(seasonalPath);
+            if (!needsWrite)
+            {
+                try
+                {
+                    var existing = JsonSerializer.Deserialize<ThemeDefinition>(File.ReadAllText(seasonalPath), JsonOptions);
+                    if (existing is null || !string.Equals(existing.Version, SeasonalClimateThemeFactory.CurrentPackVersion, StringComparison.OrdinalIgnoreCase))
+                    {
+                        needsWrite = true;
+                    }
+                }
+                catch
+                {
+                    needsWrite = true;
+                }
+            }
+
+            if (needsWrite)
             {
                 var pack = SeasonalClimateThemeFactory.BuildDefaultPack();
                 var json = JsonSerializer.Serialize(pack, JsonOptions);
