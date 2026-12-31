@@ -159,7 +159,7 @@ public sealed partial class OnboardingViewModel : ObservableObject
             updated.AccentColorHex = SelectedAccentHex;
             updated.ExpandOnHover = ExpandOnHover;
             await _settingsService.SaveAsync(updated);
-            ThemeResolvedChanged?.Invoke(this, _themeService.CurrentTheme == IslandThemeMode.Dark);
+            ThemeResolvedChanged?.Invoke(this, _themeService.IsDarkSurface);
         }
         catch (Exception ex)
         {

@@ -283,6 +283,9 @@ public sealed partial class SettingsViewModel : ObservableObject, IDisposable
     [
         new(IslandThemeMode.Dark, "Dark (Graphite)"),
         new(IslandThemeMode.Light, "Light (Alabaster)"),
+        new(IslandThemeMode.Glassmorphism, "Glassmorphism (Frosted Dark)"),
+        new(IslandThemeMode.Neumorphism, "Neumorphism (Soft Stone)"),
+        new(IslandThemeMode.Claymorphism, "Claymorphism (Sculpted Matte)"),
         new(IslandThemeMode.System, "Follow Windows")
     ];
 
@@ -479,7 +482,7 @@ public sealed partial class SettingsViewModel : ObservableObject, IDisposable
     {
         try
         {
-            var isDark = _themeService.CurrentTheme == IslandThemeMode.Dark;
+            var isDark = _themeService.IsDarkSurface;
             var name = $"Custom {(isDark ? "Dark" : "Light")} {DateTime.Now:HHmmss}";
             var def = new ThemeDefinition
             {
@@ -670,7 +673,7 @@ public sealed partial class SettingsViewModel : ObservableObject, IDisposable
     [RelayCommand]
     private void ToggleQuickTheme()
     {
-        var next = _themeService.CurrentTheme == IslandThemeMode.Dark
+        var next = _themeService.IsDarkSurface
             ? IslandThemeMode.Light
             : IslandThemeMode.Dark;
         SelectedTheme = next;
@@ -731,7 +734,7 @@ public sealed partial class SettingsViewModel : ObservableObject, IDisposable
             LoadFromSettings(defaults);
             RefreshModules();
             RefreshHotkeyStatus();
-            var resolvedDark = _themeService.CurrentTheme == IslandThemeMode.Dark;
+            var resolvedDark = _themeService.IsDarkSurface;
             ThemeResolvedChanged?.Invoke(this, resolvedDark);
             HasSaveError = false;
             StatusBannerMessage = "All settings reset to defaults";
@@ -887,7 +890,7 @@ public sealed partial class SettingsViewModel : ObservableObject, IDisposable
             EnableCollapsedAudioVisualizer = settings.EnableCollapsedAudioVisualizer;
             EnableSpotifyLyrics = settings.EnableSpotifyLyrics;
 
-            IsDarkResolved = _themeService.CurrentTheme == IslandThemeMode.Dark;
+            IsDarkResolved = _themeService.IsDarkSurface;
             UpdatePreviewAndClimateState();
         }
         finally
@@ -896,7 +899,15 @@ public sealed partial class SettingsViewModel : ObservableObject, IDisposable
         }
     }
 
-    partial void OnSelectedThemeChanged(IslandThemeMode value) => SchedulePersist();
+    partial void OnSelectedThemeChanged(IslandThemeMode value)
+    {
+        if (!_suppressSave && !string.IsNullOrWhiteSpace(SelectedCommunityTheme?.Value))
+        {
+            SelectedCommunityTheme = CommunityThemeOptions.FirstOrDefault();
+        }
+
+        SchedulePersist();
+    }
 
     partial void OnSelectedIslandStyleChanged(IslandStyleMode value)
     {
@@ -1089,7 +1100,7 @@ public sealed partial class SettingsViewModel : ObservableObject, IDisposable
         {
             await _settingsService.SaveAsync(updated);
             HasSaveError = false;
-            var resolvedDark = _themeService.CurrentTheme == IslandThemeMode.Dark;
+            var resolvedDark = _themeService.IsDarkSurface;
             if (IsDarkResolved != resolvedDark)
             {
                 IsDarkResolved = resolvedDark;
@@ -1204,7 +1215,7 @@ public sealed partial class SettingsViewModel : ObservableObject, IDisposable
             LoadFromSettings(updated);
             RefreshModules();
             RefreshHotkeyStatus();
-            ThemeResolvedChanged?.Invoke(this, _themeService.CurrentTheme == IslandThemeMode.Dark);
+            ThemeResolvedChanged?.Invoke(this, _themeService.IsDarkSurface);
         });
     }
 

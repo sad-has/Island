@@ -241,6 +241,7 @@ public sealed class CollapsedAudioAndLyricsTests : IDisposable
     private sealed class StubThemeService : IThemeService
     {
         public IslandThemeMode CurrentTheme { get; private set; } = IslandThemeMode.Dark;
+        public bool IsDarkSurface => CurrentTheme is IslandThemeMode.Dark or IslandThemeMode.Glassmorphism;
         public string? ActiveClimateLabel { get; private set; }
         public string? ActiveSeasonKey { get; private set; }
 

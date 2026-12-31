@@ -92,7 +92,7 @@
                             ShadowDepth="5"
                             Direction="270"
                             Opacity="0.46"
-                            Color="#000000"
+                            Color="{DynamicResource IslandShadowColor}"
                             RenderingBias="Performance" />
         </Border.Effect>
 

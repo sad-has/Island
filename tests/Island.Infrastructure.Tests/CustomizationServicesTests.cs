@@ -113,6 +113,16 @@ public sealed class CustomizationServicesTests : IDisposable
         Assert.Equal("summer", decSydney.ActiveSeasonKey);
     }
 
+    [Fact]
+    public void ThemeService_IdentifiesDarkSurfaceThemesCorrectly()
+    {
+        Assert.True(ThemeService.IsDarkThemeMode(Island.Core.Enums.IslandThemeMode.Dark));
+        Assert.True(ThemeService.IsDarkThemeMode(Island.Core.Enums.IslandThemeMode.Glassmorphism));
+        Assert.False(ThemeService.IsDarkThemeMode(Island.Core.Enums.IslandThemeMode.Light));
+        Assert.False(ThemeService.IsDarkThemeMode(Island.Core.Enums.IslandThemeMode.Neumorphism));
+        Assert.False(ThemeService.IsDarkThemeMode(Island.Core.Enums.IslandThemeMode.Claymorphism));
+    }
+
     public void Dispose()
     {
         try

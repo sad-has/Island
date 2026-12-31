@@ -74,11 +74,26 @@
                   BorderThickness="{TemplateBinding BorderThickness}"
                   CornerRadius="{DynamicResource IslandChipRadius}"
                   Padding="{TemplateBinding Padding}"
+                  Tag="{DynamicResource IslandThemeStyleKind}"
                   SnapsToDevicePixels="True">
             <ContentPresenter HorizontalAlignment="Center"
                               VerticalAlignment="Center" />
           </Border>
           <ControlTemplate.Triggers>
+            <Trigger SourceName="Chrome" Property="Tag" Value="Neumorphic">
+              <Setter TargetName="Chrome" Property="Effect">
+                <Setter.Value>
+                  <DropShadowEffect BlurRadius="6" ShadowDepth="2" Direction="315" Opacity="0.45" Color="#AEBACE" RenderingBias="Performance" />
+                </Setter.Value>
+              </Setter>
+            </Trigger>
+            <Trigger SourceName="Chrome" Property="Tag" Value="Claymorphic">
+              <Setter TargetName="Chrome" Property="Effect">
+                <Setter.Value>
+                  <DropShadowEffect BlurRadius="8" ShadowDepth="2.5" Direction="305" Opacity="0.22" Color="#52658A" RenderingBias="Performance" />
+                </Setter.Value>
+              </Setter>
+            </Trigger>
             <Trigger Property="IsMouseOver" Value="True">
               <Setter TargetName="Chrome" Property="Background" Value="{DynamicResource IslandChipHoverBrush}" />
               <Setter TargetName="Chrome" Property="BorderBrush" Value="{DynamicResource IslandBorderHoverBrush}" />
@@ -119,13 +134,29 @@
                   Background="{TemplateBinding Background}"
                   BorderBrush="{TemplateBinding BorderBrush}"
                   BorderThickness="{TemplateBinding BorderThickness}"
-                  CornerRadius="9"
+                  CornerRadius="{DynamicResource IslandChipRadius}"
                   Padding="{TemplateBinding Padding}"
+                  Tag="{DynamicResource IslandThemeStyleKind}"
                   SnapsToDevicePixels="True">
             <ContentPresenter HorizontalAlignment="Center"
                               VerticalAlignment="Center" />
           </Border>
           <ControlTemplate.Triggers>
+            <Trigger SourceName="Chrome" Property="Tag" Value="Neumorphic">
+              <Setter TargetName="Chrome" Property="Effect">
+                <Setter.Value>
+                  <DropShadowEffect BlurRadius="8" ShadowDepth="2.5" Direction="315" Opacity="0.45" Color="#6F86AD" RenderingBias="Performance" />
+                </Setter.Value>
+              </Setter>
+            </Trigger>
+            <Trigger SourceName="Chrome" Property="Tag" Value="Claymorphic">
+              <Setter TargetName="Chrome" Property="BorderBrush" Value="#55FFFFFF" />
+              <Setter TargetName="Chrome" Property="Effect">
+                <Setter.Value>
+                  <DropShadowEffect BlurRadius="10" ShadowDepth="3.5" Direction="305" Opacity="0.34" Color="#3E63B5" RenderingBias="Performance" />
+                </Setter.Value>
+              </Setter>
+            </Trigger>
             <Trigger Property="IsMouseOver" Value="True">
               <Setter TargetName="Chrome" Property="Opacity" Value="0.90" />
             </Trigger>

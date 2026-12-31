@@ -36,14 +36,14 @@ Island.App (Composition Root, Startup, Lifetime, Tray Wiring)
      - `Win32TrayIconService`: Lightweight native `Shell_NotifyIconW` system tray icon with no WinForms dependency.
 
 3. **`Island.Themes`** (`net10.0-windows`, `UseWPF=true`)
-   - Centralized design tokens (`Colors`, `Brushes`, `Typography`, `Radii`, `Spacing`, `IslandIconSize`).
-   - Dark-first Graphite & Charcoal default theme (`Themes/DarkTheme.xaml`) and Light theme (`Themes/LightTheme.xaml`).
-   - `ThemeService` and `CommunityThemeService` supporting `%LocalAppData%\ISLAND\Themes\*.json` community `ThemeDefinition` packs, custom typography families, font scaling, and icon sizes.
+   - Centralized design tokens (`Colors`, `Brushes`, `Typography`, `Radii`, `Spacing`, `IslandIconSize`, plus `IslandCardBorderThickness`, `IslandCardInnerBevelThickness`, and `IslandThemeStyleKind`).
+   - Built-in theme dictionaries covering **Dark Graphite** (`Themes/DarkTheme.xaml`), **Light Matte** (`Themes/LightTheme.xaml`), **Glassmorphism** (`Themes/GlassmorphismTheme.xaml`), **Neumorphism** (`Themes/NeumorphismTheme.xaml`), and **Claymorphism** (`Themes/ClaymorphismTheme.xaml`), plus **Follow Windows** auto-detection.
+   - `ThemeService` and `CommunityThemeService` supporting `%LocalAppData%\ISLAND\Themes\*.json` community `ThemeDefinition` packs, isolated dynamic override dictionaries, proportional gradient opacity scaling, custom typography families, font scaling, and icon sizes.
 
 4. **`Island.UI`** (`net10.0-windows`, `UseWPF=true`)
    - `IslandWindow`: Transparent, non-activating, top-centered floating host window using a static outer surface bounds envelope so expansion/collapse animations run purely inside WPF's visual tree without per-frame Win32 `SetWindowPos` jitter.
-   - `SettingsWindow` & `OnboardingWindow`: Dedicated Customization Studio (Appearance, Layout & Display, Behavior, Modules, About & Credits) and 3-step first-launch welcome flow with native Win32 dark/light titlebar theming.
-   - Reusable Controls (`WidgetCard`, `EmptyStateView`, `ErrorStateView`) and shared design system styles in `Styles/IslandControls.xaml`.
+   - `SettingsWindow` & `OnboardingWindow`: Dedicated Customization Studio (Appearance, Layout & Display, Behavior, Modules, About & Credits) and 3-step first-launch welcome flow with native Win32 dark/light titlebar theming driven by `IThemeService.IsDarkSurface`.
+   - Reusable Controls (`WidgetCard` with style-triggered bevel highlights and opt-in depth effects, `EmptyStateView`, `ErrorStateView`) and shared design system styles in `Styles/IslandControls.xaml`.
    - `IslandShellViewModel`, `SettingsViewModel`, `OnboardingViewModel`: `CommunityToolkit.Mvvm` ViewModels with debounced settings persistence, minute-aligned clock updates, and strict OS/window separation via `IAppWindowCoordinator`.
 
 5. **`Island.App`** (`net10.0-windows`, `UseWPF=true`)
@@ -52,7 +52,7 @@ Island.App (Composition Root, Startup, Lifetime, Tray Wiring)
 6. **`src/Island.Modules/`** (Phase 3+)
    - Independent pluggable modules (`Clipboard`, `Weather`, `SystemMonitor`, `QuickActions`, `Notifications`) implementing `IIslandModule` and `IModulePanelContributor`, registering their own services, ViewModels, and `DataTemplate` ResourceDictionaries via `IModuleRegistry`.
 
-   - `Island.Core.Tests`, `Island.Infrastructure.Tests`, and `Island.Modules.Tests` cover domain invariants, LRC parsing, placement clamping, persistence, Win32 services, mocked LRCLIB caching, STA module stop/restart integration, collapsed visualizer/lyrics binding, and bounded resource disposal (`44` automated xUnit tests).
+   - `Island.Core.Tests`, `Island.Infrastructure.Tests`, and `Island.Modules.Tests` cover domain invariants, LRC parsing, placement clamping, persistence, Win32 services, mocked LRCLIB caching, theme surface/dictionary validation, STA module stop/restart integration, collapsed visualizer/lyrics binding, and bounded resource disposal (`53` automated xUnit tests).
 
 ## Key Architectural Decisions
 

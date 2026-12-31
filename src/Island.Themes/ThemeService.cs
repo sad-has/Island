@@ -16,11 +16,16 @@ public sealed partial class ThemeService : IThemeService
     private const string DesignTokensUri = "pack://application:,,,/Island.Themes;component/Tokens/DesignTokens.xaml";
     private const string DarkThemeUri = "pack://application:,,,/Island.Themes;component/Themes/DarkTheme.xaml";
     private const string LightThemeUri = "pack://application:,,,/Island.Themes;component/Themes/LightTheme.xaml";
+    private const string GlassmorphismThemeUri = "pack://application:,,,/Island.Themes;component/Themes/GlassmorphismTheme.xaml";
+    private const string NeumorphismThemeUri = "pack://application:,,,/Island.Themes;component/Themes/NeumorphismTheme.xaml";
+    private const string ClaymorphismThemeUri = "pack://application:,,,/Island.Themes;component/Themes/ClaymorphismTheme.xaml";
 
     private ResourceDictionary? _tokensDictionary;
     private ResourceDictionary? _activePaletteDictionary;
+    private ResourceDictionary? _activeOverridesDictionary;
 
     public IslandThemeMode CurrentTheme { get; private set; } = IslandThemeMode.Dark;
+    public bool IsDarkSurface { get; private set; } = true;
     public string? ActiveClimateLabel { get; private set; }
     public string? ActiveSeasonKey { get; private set; }
 
@@ -33,42 +38,75 @@ public sealed partial class ThemeService : IThemeService
         string? fontFamilyName = null,
         ThemeDefinition? communityTheme = null)
     {
-        ActiveClimateLabel = communityTheme?.ActiveClimateLabel;
-        ActiveSeasonKey = communityTheme?.ActiveSeasonKey;
-
         var app = Application.Current;
         if (app is null)
         {
+            ActiveClimateLabel = communityTheme?.ActiveClimateLabel;
+            ActiveSeasonKey = communityTheme?.ActiveSeasonKey;
+            CurrentTheme = communityTheme is not null
+                ? (communityTheme.IsDark ? IslandThemeMode.Dark : IslandThemeMode.Light)
+                : ResolveTheme(theme);
+            IsDarkSurface = IsDarkThemeMode(CurrentTheme);
             return;
         }
+
+        ApplyThemeToResources(
+            app.Resources,
+            uri => new ResourceDictionary { Source = new Uri(uri, UriKind.Absolute) },
+            theme,
+            accentColorHex,
+            backgroundOpacity,
+            fontScale,
+            iconSize,
+            fontFamilyName,
+            communityTheme);
+    }
+
+    public void ApplyThemeToResources(
+        ResourceDictionary targetResources,
+        Func<string, ResourceDictionary> dictionaryLoader,
+        IslandThemeMode theme,
+        string accentColorHex,
+        double backgroundOpacity,
+        double fontScale = 1.0,
+        double iconSize = 16.0,
+        string? fontFamilyName = null,
+        ThemeDefinition? communityTheme = null)
+    {
+        ArgumentNullException.ThrowIfNull(targetResources);
+        ArgumentNullException.ThrowIfNull(dictionaryLoader);
+
+        ActiveClimateLabel = communityTheme?.ActiveClimateLabel;
+        ActiveSeasonKey = communityTheme?.ActiveSeasonKey;
 
         var resolvedTheme = communityTheme is not null
             ? (communityTheme.IsDark ? IslandThemeMode.Dark : IslandThemeMode.Light)
             : ResolveTheme(theme);
         CurrentTheme = resolvedTheme;
+        IsDarkSurface = IsDarkThemeMode(resolvedTheme);
 
-        var merged = app.Resources.MergedDictionaries;
+        var merged = targetResources.MergedDictionaries;
 
         if (_tokensDictionary is null)
         {
-            _tokensDictionary = new ResourceDictionary { Source = new Uri(DesignTokensUri, UriKind.Absolute) };
+            _tokensDictionary = dictionaryLoader(DesignTokensUri);
             merged.Add(_tokensDictionary);
         }
 
-        var targetUri = resolvedTheme == IslandThemeMode.Light ? LightThemeUri : DarkThemeUri;
-        var nextPalette = new ResourceDictionary { Source = new Uri(targetUri, UriKind.Absolute) };
-
-        if (_activePaletteDictionary is not null)
+        var targetUri = resolvedTheme switch
         {
-            merged.Remove(_activePaletteDictionary);
-        }
-
-        merged.Add(nextPalette);
-        _activePaletteDictionary = nextPalette;
+            IslandThemeMode.Light => LightThemeUri,
+            IslandThemeMode.Glassmorphism => GlassmorphismThemeUri,
+            IslandThemeMode.Neumorphism => NeumorphismThemeUri,
+            IslandThemeMode.Claymorphism => ClaymorphismThemeUri,
+            _ => DarkThemeUri
+        };
+        var nextPalette = dictionaryLoader(targetUri);
+        var nextOverrides = new ResourceDictionary();
 
         if (communityTheme is not null)
         {
-            ApplyCommunityThemeOverrides(app.Resources, nextPalette, communityTheme);
+            ApplyCommunityThemeOverrides(nextOverrides, nextPalette, communityTheme);
         }
 
         var effectiveAccent = communityTheme is not null &&
@@ -77,10 +115,27 @@ public sealed partial class ThemeService : IThemeService
             ? communityTheme.AccentColorHex
             : accentColorHex;
 
-        ApplyOpacityOverride(app.Resources, nextPalette, backgroundOpacity);
-        ApplyAccentOverride(app.Resources, effectiveAccent);
-        ApplyFontScaleAndFamily(app.Resources, fontScale, fontFamilyName);
-        ApplyIconSize(app.Resources, iconSize);
+        ApplyOpacityOverride(nextOverrides, nextPalette, backgroundOpacity);
+        ApplyAccentOverride(nextOverrides, effectiveAccent);
+        ApplyFontScaleAndFamily(nextOverrides, fontScale, fontFamilyName);
+        ApplyIconSize(nextOverrides, iconSize);
+
+        // Replace trailing palette and dynamic override dictionaries cleanly without leaving
+        // stale root entries in targetResources that would shadow subsequent theme switches.
+        if (_activeOverridesDictionary is not null)
+        {
+            merged.Remove(_activeOverridesDictionary);
+        }
+
+        if (_activePaletteDictionary is not null)
+        {
+            merged.Remove(_activePaletteDictionary);
+        }
+
+        merged.Add(nextPalette);
+        merged.Add(nextOverrides);
+        _activePaletteDictionary = nextPalette;
+        _activeOverridesDictionary = nextOverrides;
     }
 
     public bool IsValidHexColor(string? hex) =>
@@ -92,6 +147,9 @@ public sealed partial class ThemeService : IThemeService
 
     [GeneratedRegex("^#(?:[0-9A-Fa-f]{6}|[0-9A-Fa-f]{8})$")]
     private static partial Regex HexColorRegex();
+
+    public static bool IsDarkThemeMode(IslandThemeMode mode) =>
+        mode is IslandThemeMode.Dark or IslandThemeMode.Glassmorphism;
 
     private static IslandThemeMode ResolveTheme(IslandThemeMode requested)
     {
@@ -229,22 +287,44 @@ public sealed partial class ThemeService : IThemeService
     private static void ApplyOpacityOverride(ResourceDictionary appResources, ResourceDictionary palette, double opacity)
     {
         var clampedOpacity = Math.Clamp(opacity, IslandSettings.MinOpacity, IslandSettings.MaxOpacity);
-        var alpha = (byte)Math.Round(clampedOpacity * 255);
+        var scale = Math.Clamp(clampedOpacity / 0.94, 0.35, 1.0);
 
-        if (palette["IslandSurfaceBaseColor"] is Color baseColor)
+        if (palette["IslandSurfaceBrush"] is LinearGradientBrush surfaceGrad)
         {
+            appResources["IslandSurfaceBrush"] = ScaleGradientOpacity(surfaceGrad, scale);
+        }
+        else if (palette["IslandSurfaceBaseColor"] is Color baseColor)
+        {
+            var alpha = (byte)Math.Round(clampedOpacity * 255);
             var surfaceBrush = new SolidColorBrush(Color.FromArgb(alpha, baseColor.R, baseColor.G, baseColor.B));
             surfaceBrush.Freeze();
             appResources["IslandSurfaceBrush"] = surfaceBrush;
         }
 
-        if (palette["IslandSurfaceHoverColor"] is Color hoverColor)
+        if (palette["IslandSurfaceHoverBrush"] is LinearGradientBrush hoverGrad)
+        {
+            appResources["IslandSurfaceHoverBrush"] = ScaleGradientOpacity(hoverGrad, Math.Min(1.0, scale + 0.05));
+        }
+        else if (palette["IslandSurfaceHoverColor"] is Color hoverColor)
         {
             var hoverAlpha = (byte)Math.Round(Math.Min(1.0, clampedOpacity + 0.03) * 255);
             var hoverBrush = new SolidColorBrush(Color.FromArgb(hoverAlpha, hoverColor.R, hoverColor.G, hoverColor.B));
             hoverBrush.Freeze();
             appResources["IslandSurfaceHoverBrush"] = hoverBrush;
         }
+    }
+
+    private static LinearGradientBrush ScaleGradientOpacity(LinearGradientBrush source, double factor)
+    {
+        var clone = source.Clone();
+        foreach (var stop in clone.GradientStops)
+        {
+            var c = stop.Color;
+            stop.Color = Color.FromArgb((byte)Math.Clamp(Math.Round(c.A * factor), 0, 255), c.R, c.G, c.B);
+        }
+
+        clone.Freeze();
+        return clone;
     }
 
     private static void ApplyAccentOverride(ResourceDictionary appResources, string accentColorHex)

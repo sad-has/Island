@@ -39,7 +39,7 @@ public partial class OnboardingWindow : Window
     private void OnSourceInitialized(object? sender, EventArgs e)
     {
         _hwnd = new WindowInteropHelper(this).Handle;
-        _windowInterop.ConfigureStandardWindowTheme(_hwnd, _themeService.CurrentTheme == IslandThemeMode.Dark);
+        _windowInterop.ConfigureStandardWindowTheme(_hwnd, _themeService.IsDarkSurface);
     }
 
     private void OnThemeResolvedChanged(object? sender, bool isDark)

@@ -339,10 +339,11 @@
                   </Grid.ColumnDefinitions>
                   <StackPanel VerticalAlignment="Center">
                     <TextBlock Text="Color Theme" FontSize="{DynamicResource IslandFontSizeSmall}" FontWeight="Medium" />
-                    <TextBlock Text="Choose Graphite Dark, Matte Light, or Follow Windows" FontSize="{DynamicResource IslandFontSizeMicro}" Foreground="{DynamicResource IslandTextMutedBrush}" />
+                    <TextBlock Text="Choose Dark, Light, Glassmorphism, Neumorphism, Claymorphism, or Follow Windows" FontSize="{DynamicResource IslandFontSizeMicro}" Foreground="{DynamicResource IslandTextMutedBrush}" TextWrapping="Wrap" Margin="0,0,8,0" />
                   </StackPanel>
                   <ComboBox Grid.Column="1"
                             Style="{StaticResource IslandComboBoxStyle}"
+                            AutomationProperties.Name="Color theme"
                             ItemsSource="{Binding ThemeOptions}"
                             SelectedValuePath="Value"
                             SelectedValue="{Binding SelectedTheme}" />

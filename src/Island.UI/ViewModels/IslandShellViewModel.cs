@@ -545,7 +545,7 @@ public sealed partial class IslandShellViewModel : ObservableObject, IDisposable
     private async Task ToggleThemeAsync()
     {
         var updated = _settingsService.Current.Clone();
-        updated.Theme = _themeService.CurrentTheme == IslandThemeMode.Dark ? IslandThemeMode.Light : IslandThemeMode.Dark;
+        updated.Theme = _themeService.IsDarkSurface ? IslandThemeMode.Light : IslandThemeMode.Dark;
         await SaveSettingsSafelyAsync(updated);
     }
 
@@ -656,7 +656,7 @@ public sealed partial class IslandShellViewModel : ObservableObject, IDisposable
             settings.IconSize,
             settings.FontFamilyName,
             community);
-        IsDarkTheme = _themeService.CurrentTheme == IslandThemeMode.Dark;
+        IsDarkTheme = _themeService.IsDarkSurface;
         IsCompactGridLayout = settings.ExpandedLayout == ExpandedLayoutMode.CompactGrid;
 
         ApplySeasonalFlavorState(community?.ActiveSeasonKey, community?.ActiveClimateLabel);

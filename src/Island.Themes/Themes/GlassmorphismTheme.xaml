@@ -1,0 +1,128 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:sys="clr-namespace:System;assembly=mscorlib">
+
+  <!-- Glassmorphism Geometry & Tokens -->
+  <sys:String x:Key="IslandThemeStyleKind">Glass</sys:String>
+  <CornerRadius x:Key="IslandCardRadius">18</CornerRadius>
+  <CornerRadius x:Key="IslandChipRadius">12</CornerRadius>
+  <CornerRadius x:Key="IslandNavPillRadius">11</CornerRadius>
+  <CornerRadius x:Key="IslandInputRadius">10</CornerRadius>
+  <Thickness x:Key="IslandCardBorderThickness">1</Thickness>
+  <Thickness x:Key="IslandCardInnerBevelThickness">1</Thickness>
+
+  <!-- Base Colors -->
+  <Color x:Key="IslandSurfaceBaseColor">#182234</Color>
+  <Color x:Key="IslandSurfaceHoverColor">#22304A</Color>
+  <Color x:Key="IslandWindowBackgroundColor">#0F1522</Color>
+  <Color x:Key="IslandSidebarColor">#151D2E</Color>
+  <Color x:Key="IslandCardColor">#243148</Color>
+  <Color x:Key="IslandCardElevatedColor">#2C3C58</Color>
+  <Color x:Key="IslandChipColor">#2A3954</Color>
+  <Color x:Key="IslandChipHoverColor">#35486A</Color>
+  <Color x:Key="IslandChipPressedColor">#415880</Color>
+
+  <!-- Specular Borders & Refraction -->
+  <Color x:Key="IslandBorderColor">#58FFFFFF</Color>
+  <Color x:Key="IslandBorderHoverColor">#94FFFFFF</Color>
+  <Color x:Key="IslandDividerColor">#2CFFFFFF</Color>
+  <Color x:Key="IslandInnerBevelColor">#44FFFFFF</Color>
+
+  <!-- Text -->
+  <Color x:Key="IslandTextPrimaryColor">#F8FAFC</Color>
+  <Color x:Key="IslandTextSecondaryColor">#CBD5E1</Color>
+  <Color x:Key="IslandTextMutedColor">#94A3B8</Color>
+
+  <!-- Accent & Semantic Status -->
+  <Color x:Key="IslandAccentColor">#60A5FA</Color>
+  <Color x:Key="IslandAccentSubtleColor">#3260A5FA</Color>
+  <Color x:Key="IslandStatusHealthyColor">#34D399</Color>
+  <Color x:Key="IslandStatusWarningColor">#FBBF24</Color>
+  <Color x:Key="IslandStatusWarningSubtleColor">#2AFFFFFF</Color>
+  <Color x:Key="IslandStatusErrorColor">#F87171</Color>
+  <Color x:Key="IslandStatusErrorSubtleColor">#2AF87171</Color>
+  <Color x:Key="IslandShadowColor">#030812</Color>
+
+  <!-- Frosted Translucent Glass Surface Brushes -->
+  <LinearGradientBrush x:Key="IslandSurfaceBrush" StartPoint="0,0" EndPoint="1,1">
+    <GradientStop Color="#BD233048" Offset="0.0" />
+    <GradientStop Color="#A6141D2D" Offset="0.52" />
+    <GradientStop Color="#B51C2A42" Offset="1.0" />
+  </LinearGradientBrush>
+
+  <LinearGradientBrush x:Key="IslandSurfaceHoverBrush" StartPoint="0,0" EndPoint="1,1">
+    <GradientStop Color="#CC293956" Offset="0.0" />
+    <GradientStop Color="#B8192438" Offset="0.52" />
+    <GradientStop Color="#C422324E" Offset="1.0" />
+  </LinearGradientBrush>
+
+  <LinearGradientBrush x:Key="IslandWindowBackgroundBrush" StartPoint="0,0" EndPoint="1,1">
+    <GradientStop Color="#FF131B2A" Offset="0.0" />
+    <GradientStop Color="#FF0E131F" Offset="0.55" />
+    <GradientStop Color="#FF141E30" Offset="1.0" />
+  </LinearGradientBrush>
+
+  <LinearGradientBrush x:Key="IslandSidebarBrush" StartPoint="0,0" EndPoint="0,1">
+    <GradientStop Color="#D0192336" Offset="0.0" />
+    <GradientStop Color="#C0121928" Offset="1.0" />
+  </LinearGradientBrush>
+
+  <LinearGradientBrush x:Key="IslandCardBrush" StartPoint="0,0" EndPoint="1,1">
+    <GradientStop Color="#5C344666" Offset="0.0" />
+    <GradientStop Color="#401E293E" Offset="0.55" />
+    <GradientStop Color="#522A3A57" Offset="1.0" />
+  </LinearGradientBrush>
+
+  <LinearGradientBrush x:Key="IslandCardElevatedBrush" StartPoint="0,0" EndPoint="1,1">
+    <GradientStop Color="#6C3E5378" Offset="0.0" />
+    <GradientStop Color="#4C26344E" Offset="1.0" />
+  </LinearGradientBrush>
+
+  <LinearGradientBrush x:Key="IslandChipBrush" StartPoint="0,0" EndPoint="1,1">
+    <GradientStop Color="#4E384B6D" Offset="0.0" />
+    <GradientStop Color="#3B24324B" Offset="1.0" />
+  </LinearGradientBrush>
+
+  <LinearGradientBrush x:Key="IslandChipHoverBrush" StartPoint="0,0" EndPoint="1,1">
+    <GradientStop Color="#66455D86" Offset="0.0" />
+    <GradientStop Color="#522E3F5E" Offset="1.0" />
+  </LinearGradientBrush>
+
+  <LinearGradientBrush x:Key="IslandChipPressedBrush" StartPoint="0,0" EndPoint="1,1">
+    <GradientStop Color="#72526E9C" Offset="0.0" />
+    <GradientStop Color="#62384C6E" Offset="1.0" />
+  </LinearGradientBrush>
+
+  <!-- Crisp Diagonal Frosted Rim Highlight -->
+  <LinearGradientBrush x:Key="IslandBorderBrush" StartPoint="0,0" EndPoint="1,1">
+    <GradientStop Color="#78FFFFFF" Offset="0.0" />
+    <GradientStop Color="#28FFFFFF" Offset="0.48" />
+    <GradientStop Color="#4693C5FD" Offset="1.0" />
+  </LinearGradientBrush>
+
+  <LinearGradientBrush x:Key="IslandBorderHoverBrush" StartPoint="0,0" EndPoint="1,1">
+    <GradientStop Color="#AAFFFFFF" Offset="0.0" />
+    <GradientStop Color="#48FFFFFF" Offset="0.48" />
+    <GradientStop Color="#7293C5FD" Offset="1.0" />
+  </LinearGradientBrush>
+
+  <LinearGradientBrush x:Key="IslandInnerBevelBrush" StartPoint="0,0" EndPoint="1,1">
+    <GradientStop Color="#52FFFFFF" Offset="0.0" />
+    <GradientStop Color="#0BFFFFFF" Offset="0.52" />
+    <GradientStop Color="#2493C5FD" Offset="1.0" />
+  </LinearGradientBrush>
+
+  <SolidColorBrush x:Key="IslandDividerBrush" Color="{StaticResource IslandDividerColor}" />
+  <SolidColorBrush x:Key="IslandTextPrimaryBrush" Color="{StaticResource IslandTextPrimaryColor}" />
+  <SolidColorBrush x:Key="IslandTextSecondaryBrush" Color="{StaticResource IslandTextSecondaryColor}" />
+  <SolidColorBrush x:Key="IslandTextMutedBrush" Color="{StaticResource IslandTextMutedColor}" />
+  <SolidColorBrush x:Key="IslandAccentBrush" Color="{StaticResource IslandAccentColor}" />
+  <SolidColorBrush x:Key="IslandAccentSubtleBrush" Color="{StaticResource IslandAccentSubtleColor}" />
+  <SolidColorBrush x:Key="IslandStatusHealthyBrush" Color="{StaticResource IslandStatusHealthyColor}" />
+  <SolidColorBrush x:Key="IslandStatusWarningBrush" Color="{StaticResource IslandStatusWarningColor}" />
+  <SolidColorBrush x:Key="IslandStatusWarningSubtleBrush" Color="{StaticResource IslandStatusWarningSubtleColor}" />
+  <SolidColorBrush x:Key="IslandStatusErrorBrush" Color="{StaticResource IslandStatusErrorColor}" />
+  <SolidColorBrush x:Key="IslandStatusErrorSubtleBrush" Color="{StaticResource IslandStatusErrorSubtleColor}" />
+  <SolidColorBrush x:Key="IslandMenuBackgroundBrush" Color="#EE172030" />
+
+</ResourceDictionary>

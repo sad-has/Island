@@ -15,11 +15,14 @@
   <sys:Double x:Key="IslandFontSizeHeading">18</sys:Double>
   <sys:Double x:Key="IslandFontSizeMetric">22</sys:Double>
 
-  <!-- Radii & Icon Sizing -->
+  <!-- Radii, Elevation & Icon Sizing -->
   <sys:Double x:Key="IslandIconSize">16</sys:Double>
   <CornerRadius x:Key="IslandCardRadius">14</CornerRadius>
   <CornerRadius x:Key="IslandChipRadius">10</CornerRadius>
   <CornerRadius x:Key="IslandNavPillRadius">9</CornerRadius>
   <CornerRadius x:Key="IslandInputRadius">8</CornerRadius>
+  <Thickness x:Key="IslandCardBorderThickness">1</Thickness>
+  <Thickness x:Key="IslandCardInnerBevelThickness">0</Thickness>
+  <sys:String x:Key="IslandThemeStyleKind">Flat</sys:String>
 
 </ResourceDictionary>

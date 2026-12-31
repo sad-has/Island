@@ -143,22 +143,38 @@
         <controls:WidgetCard Title="Quick Personalization">
           <StackPanel>
             <TextBlock Text="Theme" FontSize="{DynamicResource IslandFontSizeSmall}" FontWeight="Medium" Margin="0,0,0,8" />
-            <StackPanel Orientation="Horizontal" Margin="0,0,0,14">
+            <WrapPanel Margin="0,0,0,10">
               <Button Style="{StaticResource IslandChipButtonStyle}"
-                      Margin="0,0,8,0"
+                      Margin="0,0,8,6"
                       Command="{Binding SelectThemeCommand}"
                       CommandParameter="{x:Static enums:IslandThemeMode.Dark}"
                       Content="Dark Graphite" />
               <Button Style="{StaticResource IslandChipButtonStyle}"
-                      Margin="0,0,8,0"
+                      Margin="0,0,8,6"
                       Command="{Binding SelectThemeCommand}"
                       CommandParameter="{x:Static enums:IslandThemeMode.Light}"
                       Content="Matte Light" />
               <Button Style="{StaticResource IslandChipButtonStyle}"
+                      Margin="0,0,8,6"
+                      Command="{Binding SelectThemeCommand}"
+                      CommandParameter="{x:Static enums:IslandThemeMode.Glassmorphism}"
+                      Content="Glassmorphism" />
+              <Button Style="{StaticResource IslandChipButtonStyle}"
+                      Margin="0,0,8,6"
+                      Command="{Binding SelectThemeCommand}"
+                      CommandParameter="{x:Static enums:IslandThemeMode.Neumorphism}"
+                      Content="Neumorphism" />
+              <Button Style="{StaticResource IslandChipButtonStyle}"
+                      Margin="0,0,8,6"
+                      Command="{Binding SelectThemeCommand}"
+                      CommandParameter="{x:Static enums:IslandThemeMode.Claymorphism}"
+                      Content="Claymorphism" />
+              <Button Style="{StaticResource IslandChipButtonStyle}"
+                      Margin="0,0,0,6"
                       Command="{Binding SelectThemeCommand}"
                       CommandParameter="{x:Static enums:IslandThemeMode.System}"
                       Content="Follow Windows" />
-            </StackPanel>
+            </WrapPanel>
 
             <TextBlock Text="Accent Color" FontSize="{DynamicResource IslandFontSizeSmall}" FontWeight="Medium" Margin="0,0,0,8" />
             <ItemsControl ItemsSource="{Binding AccentPresets}" Margin="0,0,0,14">

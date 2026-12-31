@@ -4,47 +4,81 @@
              x:Name="Root">
   <Border Background="{DynamicResource IslandCardBrush}"
           BorderBrush="{DynamicResource IslandBorderBrush}"
-          BorderThickness="1"
+          BorderThickness="{DynamicResource IslandCardBorderThickness}"
           CornerRadius="{DynamicResource IslandCardRadius}"
-          Padding="{Binding CardPadding, ElementName=Root}"
+          Tag="{DynamicResource IslandThemeStyleKind}"
           SnapsToDevicePixels="True">
+    <Border.Style>
+      <Style TargetType="Border">
+        <Style.Triggers>
+          <Trigger Property="Tag" Value="Neumorphic">
+            <Setter Property="Effect">
+              <Setter.Value>
+                <DropShadowEffect BlurRadius="10" ShadowDepth="3.5" Direction="315" Opacity="0.58" Color="#AEBACE" RenderingBias="Performance" />
+              </Setter.Value>
+            </Setter>
+          </Trigger>
+          <Trigger Property="Tag" Value="Claymorphic">
+            <Setter Property="Effect">
+              <Setter.Value>
+                <DropShadowEffect BlurRadius="12" ShadowDepth="4.5" Direction="305" Opacity="0.24" Color="#475A7D" RenderingBias="Performance" />
+              </Setter.Value>
+            </Setter>
+          </Trigger>
+          <Trigger Property="Tag" Value="Glass">
+            <Setter Property="Effect">
+              <Setter.Value>
+                <DropShadowEffect BlurRadius="12" ShadowDepth="2.5" Direction="270" Opacity="0.26" Color="#040812" RenderingBias="Performance" />
+              </Setter.Value>
+            </Setter>
+          </Trigger>
+        </Style.Triggers>
+      </Style>
+    </Border.Style>
     <Grid>
-      <Grid.RowDefinitions>
-        <RowDefinition Height="Auto" />
-        <RowDefinition Height="*" />
-      </Grid.RowDefinitions>
+      <Border IsHitTestVisible="False"
+              BorderBrush="{DynamicResource IslandInnerBevelBrush}"
+              BorderThickness="{DynamicResource IslandCardInnerBevelThickness}"
+              CornerRadius="{DynamicResource IslandCardRadius}" />
 
-      <Grid Grid.Row="0" x:Name="HeaderRow">
-        <Grid.ColumnDefinitions>
-          <ColumnDefinition Width="*" />
-          <ColumnDefinition Width="Auto" />
-        </Grid.ColumnDefinitions>
+      <Grid Margin="{Binding CardPadding, ElementName=Root}">
+        <Grid.RowDefinitions>
+          <RowDefinition Height="Auto" />
+          <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
 
-        <StackPanel Grid.Column="0" Orientation="Vertical">
-          <TextBlock Text="{Binding Title, ElementName=Root}"
-                     TextTrimming="CharacterEllipsis"
-                     FontFamily="{DynamicResource IslandTextFontFamily}"
-                     FontSize="{DynamicResource IslandFontSizeSmall}"
-                     FontWeight="SemiBold"
-                     Foreground="{DynamicResource IslandTextPrimaryBrush}" />
-          <TextBlock x:Name="SubtitleText"
-                     Text="{Binding Subtitle, ElementName=Root}"
-                     Margin="0,2,0,0"
-                     TextTrimming="CharacterEllipsis"
-                     FontFamily="{DynamicResource IslandTextFontFamily}"
-                     FontSize="{DynamicResource IslandFontSizeMicro}"
-                     Foreground="{DynamicResource IslandTextMutedBrush}" />
-        </StackPanel>
+        <Grid Grid.Row="0" x:Name="HeaderRow">
+          <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="*" />
+            <ColumnDefinition Width="Auto" />
+          </Grid.ColumnDefinitions>
 
-        <ContentPresenter Grid.Column="1"
-                          Margin="10,0,0,0"
-                          VerticalAlignment="Center"
-                          Content="{Binding HeaderAccessory, ElementName=Root}" />
+          <StackPanel Grid.Column="0" Orientation="Vertical">
+            <TextBlock Text="{Binding Title, ElementName=Root}"
+                       TextTrimming="CharacterEllipsis"
+                       FontFamily="{DynamicResource IslandTextFontFamily}"
+                       FontSize="{DynamicResource IslandFontSizeSmall}"
+                       FontWeight="SemiBold"
+                       Foreground="{DynamicResource IslandTextPrimaryBrush}" />
+            <TextBlock x:Name="SubtitleText"
+                       Text="{Binding Subtitle, ElementName=Root}"
+                       Margin="0,2,0,0"
+                       TextTrimming="CharacterEllipsis"
+                       FontFamily="{DynamicResource IslandTextFontFamily}"
+                       FontSize="{DynamicResource IslandFontSizeMicro}"
+                       Foreground="{DynamicResource IslandTextMutedBrush}" />
+          </StackPanel>
+
+          <ContentPresenter Grid.Column="1"
+                            Margin="10,0,0,0"
+                            VerticalAlignment="Center"
+                            Content="{Binding HeaderAccessory, ElementName=Root}" />
+        </Grid>
+
+        <ContentPresenter Grid.Row="1"
+                          Margin="0,8,0,0"
+                          Content="{Binding CardContent, ElementName=Root}" />
       </Grid>
-
-      <ContentPresenter Grid.Row="1"
-                        Margin="0,8,0,0"
-                        Content="{Binding CardContent, ElementName=Root}" />
     </Grid>
   </Border>
 </UserControl>
