@@ -1,0 +1,16 @@
+{
+  "name": "Claymorphism",
+  "author": "ISLAND Team",
+  "version": "1.0.0",
+  "description": "Sculpted matte pearl clay surfaces with plump corners and inner cushion shine.",
+  "baseTheme": "Claymorphism",
+  "isDark": false,
+  "surfaceColorHex": "#F5F7FC",
+  "cardColorHex": "#F9FAFE",
+  "chipColorHex": "#F4F6FC",
+  "borderColorHex": "#CFD8EA",
+  "textPrimaryColorHex": "#182032",
+  "textSecondaryColorHex": "#4A5670",
+  "textMutedColorHex": "#6C7A94",
+  "accentColorHex": "#5282F2"
+}

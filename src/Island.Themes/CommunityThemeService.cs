@@ -34,34 +34,58 @@ public sealed class CommunityThemeService : ICommunityThemeService
         try
         {
             Directory.CreateDirectory(ThemesDirectory);
-            var seasonalPath = Path.Combine(ThemesDirectory, $"{SeasonalClimateThemeFactory.DefaultPackName}.json");
-            var needsWrite = !File.Exists(seasonalPath);
-            if (!needsWrite)
-            {
-                try
-                {
-                    var existing = JsonSerializer.Deserialize<ThemeDefinition>(File.ReadAllText(seasonalPath), JsonOptions);
-                    if (existing is null || !string.Equals(existing.Version, SeasonalClimateThemeFactory.CurrentPackVersion, StringComparison.OrdinalIgnoreCase))
-                    {
-                        needsWrite = true;
-                    }
-                }
-                catch
-                {
-                    needsWrite = true;
-                }
-            }
+            EnsurePackFile(
+                SeasonalClimateThemeFactory.DefaultPackName,
+                SeasonalClimateThemeFactory.CurrentPackVersion,
+                SeasonalClimateThemeFactory.BuildDefaultPack,
+                requireBaseThemeMatch: false);
 
-            if (needsWrite)
+            foreach (var materialPack in MaterialThemePackFactory.BuildDefaultMaterialPacks())
             {
-                var pack = SeasonalClimateThemeFactory.BuildDefaultPack();
-                var json = JsonSerializer.Serialize(pack, JsonOptions);
-                File.WriteAllText(seasonalPath, json);
+                EnsurePackFile(
+                    materialPack.Name,
+                    materialPack.Version,
+                    () => materialPack,
+                    requireBaseThemeMatch: true);
             }
         }
         catch
         {
             // Ignore read-only disk conditions cleanly; ResolveTheme still has in-memory fallback.
+        }
+    }
+
+    private void EnsurePackFile(
+        string packName,
+        string expectedVersion,
+        Func<ThemeDefinition> factory,
+        bool requireBaseThemeMatch)
+    {
+        var path = Path.Combine(ThemesDirectory, $"{packName}.json");
+        var needsWrite = !File.Exists(path);
+        if (!needsWrite)
+        {
+            try
+            {
+                var existing = JsonSerializer.Deserialize<ThemeDefinition>(File.ReadAllText(path), JsonOptions);
+                if (existing is null ||
+                    !string.Equals(existing.Version, expectedVersion, StringComparison.OrdinalIgnoreCase) ||
+                    (requireBaseThemeMatch && string.IsNullOrWhiteSpace(existing.BaseTheme)))
+                {
+                    needsWrite = true;
+                }
+            }
+            catch
+            {
+                needsWrite = true;
+            }
+        }
+
+        if (needsWrite)
+        {
+            var pack = factory();
+            var json = JsonSerializer.Serialize(pack, JsonOptions);
+            File.WriteAllText(path, json);
         }
     }
 
@@ -104,9 +128,17 @@ public sealed class CommunityThemeService : ICommunityThemeService
         var match = GetAvailableThemes()
             .FirstOrDefault(t => string.Equals(t.Name, trimmed, StringComparison.OrdinalIgnoreCase));
 
-        if (match is null && string.Equals(trimmed, SeasonalClimateThemeFactory.DefaultPackName, StringComparison.OrdinalIgnoreCase))
+        if (match is null)
         {
-            match = SeasonalClimateThemeFactory.BuildDefaultPack();
+            if (string.Equals(trimmed, SeasonalClimateThemeFactory.DefaultPackName, StringComparison.OrdinalIgnoreCase))
+            {
+                match = SeasonalClimateThemeFactory.BuildDefaultPack();
+            }
+            else
+            {
+                match = MaterialThemePackFactory.BuildDefaultMaterialPacks()
+                    .FirstOrDefault(p => string.Equals(p.Name, trimmed, StringComparison.OrdinalIgnoreCase));
+            }
         }
 
         return match is null ? null : SeasonalClimateThemeFactory.Resolve(match, climateContext);

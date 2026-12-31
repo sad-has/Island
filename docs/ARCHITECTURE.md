@@ -52,7 +52,7 @@ Island.App (Composition Root, Startup, Lifetime, Tray Wiring)
 6. **`src/Island.Modules/`** (Phase 3+)
    - Independent pluggable modules (`Clipboard`, `Weather`, `SystemMonitor`, `QuickActions`, `Notifications`) implementing `IIslandModule` and `IModulePanelContributor`, registering their own services, ViewModels, and `DataTemplate` ResourceDictionaries via `IModuleRegistry`.
 
-   - `Island.Core.Tests`, `Island.Infrastructure.Tests`, and `Island.Modules.Tests` cover domain invariants, LRC parsing, placement clamping, persistence, Win32 services, mocked LRCLIB caching, theme surface/dictionary validation, STA module stop/restart integration, collapsed visualizer/lyrics binding, and bounded resource disposal (`53` automated xUnit tests).
+   - `Island.Core.Tests`, `Island.Infrastructure.Tests`, and `Island.Modules.Tests` cover domain invariants, LRC parsing, placement clamping, persistence, Win32 services, mocked LRCLIB caching, theme surface/dictionary & JSON pack validation, STA module stop/restart integration, collapsed visualizer/lyrics binding, and bounded resource disposal (`55` automated xUnit tests).
 
 ## Key Architectural Decisions
 

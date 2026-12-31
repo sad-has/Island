@@ -114,6 +114,25 @@ public sealed class CustomizationServicesTests : IDisposable
     }
 
     [Fact]
+    public void CommunityThemeService_EnsuresDefaultMaterialPacksInThemesFolder()
+    {
+        var dir = Path.Combine(_tempThemeDir, "defaults");
+        var service = new CommunityThemeService(dir);
+        service.EnsureDefaultCommunityPacks();
+
+        var available = service.GetAvailableThemes();
+        Assert.Contains(available, t => t.Name == "Seasonal Climate");
+        Assert.Contains(available, t => t.Name == "Glassmorphism" && t.BaseTheme == "Glassmorphism" && t.IsDark);
+        Assert.Contains(available, t => t.Name == "Neumorphism" && t.BaseTheme == "Neumorphism" && !t.IsDark);
+        Assert.Contains(available, t => t.Name == "Claymorphism" && t.BaseTheme == "Claymorphism" && !t.IsDark);
+
+        Assert.True(File.Exists(Path.Combine(dir, "Glassmorphism.json")));
+        Assert.True(File.Exists(Path.Combine(dir, "Neumorphism.json")));
+        Assert.True(File.Exists(Path.Combine(dir, "Claymorphism.json")));
+        Assert.True(File.Exists(Path.Combine(dir, "Seasonal Climate.json")));
+    }
+
+    [Fact]
     public void ThemeService_IdentifiesDarkSurfaceThemesCorrectly()
     {
         Assert.True(ThemeService.IsDarkThemeMode(Island.Core.Enums.IslandThemeMode.Dark));

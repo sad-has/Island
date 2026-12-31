@@ -1,0 +1,16 @@
+{
+  "name": "Glassmorphism",
+  "author": "ISLAND Team",
+  "version": "1.0.0",
+  "description": "Frosted translucent dark glass with specular rims and subtle depth.",
+  "baseTheme": "Glassmorphism",
+  "isDark": true,
+  "surfaceColorHex": "#182234",
+  "cardColorHex": "#243148",
+  "chipColorHex": "#2A3954",
+  "borderColorHex": "#58FFFFFF",
+  "textPrimaryColorHex": "#F8FAFC",
+  "textSecondaryColorHex": "#CBD5E1",
+  "textMutedColorHex": "#94A3B8",
+  "accentColorHex": "#60A5FA"
+}

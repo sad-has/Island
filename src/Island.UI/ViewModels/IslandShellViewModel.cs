@@ -545,6 +545,7 @@ public sealed partial class IslandShellViewModel : ObservableObject, IDisposable
     private async Task ToggleThemeAsync()
     {
         var updated = _settingsService.Current.Clone();
+        updated.CommunityThemeName = null;
         updated.Theme = _themeService.IsDarkSurface ? IslandThemeMode.Light : IslandThemeMode.Dark;
         await SaveSettingsSafelyAsync(updated);
     }

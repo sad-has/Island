@@ -8,6 +8,8 @@ public sealed class ThemeDefinition
     public string Name { get; set; } = "Default Dark";
     public string Author { get; set; } = "ISLAND";
     public string Version { get; set; } = "1.0.0";
+    public string? Description { get; set; }
+    public string? BaseTheme { get; set; }
     public bool IsDark { get; set; } = true;
     public string? ClimateMode { get; set; }
     public string? ActiveClimateLabel { get; set; }
@@ -28,6 +30,8 @@ public sealed class ThemeDefinition
         Name = Name,
         Author = Author,
         Version = Version,
+        Description = Description,
+        BaseTheme = BaseTheme,
         ClimateMode = ClimateMode,
         ActiveClimateLabel = resolvedLabel,
         ActiveSeasonKey = variant.SeasonKey,

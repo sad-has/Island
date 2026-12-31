@@ -44,7 +44,7 @@ public sealed partial class ThemeService : IThemeService
             ActiveClimateLabel = communityTheme?.ActiveClimateLabel;
             ActiveSeasonKey = communityTheme?.ActiveSeasonKey;
             CurrentTheme = communityTheme is not null
-                ? (communityTheme.IsDark ? IslandThemeMode.Dark : IslandThemeMode.Light)
+                ? ResolveCommunityBaseTheme(communityTheme)
                 : ResolveTheme(theme);
             IsDarkSurface = IsDarkThemeMode(CurrentTheme);
             return;
@@ -80,7 +80,7 @@ public sealed partial class ThemeService : IThemeService
         ActiveSeasonKey = communityTheme?.ActiveSeasonKey;
 
         var resolvedTheme = communityTheme is not null
-            ? (communityTheme.IsDark ? IslandThemeMode.Dark : IslandThemeMode.Light)
+            ? ResolveCommunityBaseTheme(communityTheme)
             : ResolveTheme(theme);
         CurrentTheme = resolvedTheme;
         IsDarkSurface = IsDarkThemeMode(resolvedTheme);
@@ -143,13 +143,25 @@ public sealed partial class ThemeService : IThemeService
 
     private static bool IsDefaultOrSeasonalAccent(string? hex) =>
         string.IsNullOrWhiteSpace(hex) ||
-        hex.Trim().ToUpperInvariant() is "#5B8DEF" or "#7DD3FC" or "#2563EB" or "#34D399" or "#F59E0B" or "#EA580C" or "#38BDF8";
+        hex.Trim().ToUpperInvariant() is "#5B8DEF" or "#7DD3FC" or "#2563EB" or "#34D399" or "#F59E0B" or "#EA580C" or "#38BDF8" or "#60A5FA" or "#4B7BEC" or "#5282F2";
 
     [GeneratedRegex("^#(?:[0-9A-Fa-f]{6}|[0-9A-Fa-f]{8})$")]
     private static partial Regex HexColorRegex();
 
     public static bool IsDarkThemeMode(IslandThemeMode mode) =>
         mode is IslandThemeMode.Dark or IslandThemeMode.Glassmorphism;
+
+    private static IslandThemeMode ResolveCommunityBaseTheme(ThemeDefinition communityTheme)
+    {
+        if (!string.IsNullOrWhiteSpace(communityTheme.BaseTheme) &&
+            Enum.TryParse<IslandThemeMode>(communityTheme.BaseTheme.Trim(), ignoreCase: true, out var parsed) &&
+            parsed != IslandThemeMode.System)
+        {
+            return parsed;
+        }
+
+        return communityTheme.IsDark ? IslandThemeMode.Dark : IslandThemeMode.Light;
+    }
 
     private static IslandThemeMode ResolveTheme(IslandThemeMode requested)
     {
@@ -176,37 +188,67 @@ public sealed partial class ThemeService : IThemeService
 
     private static void ApplyCommunityThemeOverrides(ResourceDictionary appResources, ResourceDictionary palette, ThemeDefinition def)
     {
-        TryOverrideColorAndBrush(appResources, palette, "IslandSurfaceBaseColor", null, def.SurfaceColorHex);
-        TryOverrideColorAndBrush(appResources, palette, "IslandCardColor", "IslandCardBrush", def.CardColorHex);
-        TryOverrideColorAndBrush(appResources, palette, "IslandChipColor", "IslandChipBrush", def.ChipColorHex);
-        TryOverrideColorAndBrush(appResources, palette, "IslandBorderColor", "IslandBorderBrush", def.BorderColorHex);
+        var preserveSurfaceChrome = TryParseColor(def.SurfaceColorHex, out var parsedSurface) &&
+                                    ShouldPreserveGradientBrush(palette, "IslandSurfaceBaseColor", "IslandSurfaceBrush", parsedSurface);
+        if (!preserveSurfaceChrome)
+        {
+            TryOverrideColorAndBrush(appResources, palette, "IslandSurfaceBaseColor", null, def.SurfaceColorHex);
+            // Derive secondary surfaces & hover shades so SettingsWindow & menus feel cohesive with seasonal packs.
+            if (parsedSurface != default || TryParseColor(def.SurfaceColorHex, out parsedSurface))
+            {
+                var winBg = Blend(parsedSurface, def.IsDark ? Colors.Black : Colors.White, def.IsDark ? 0.16 : 0.35);
+                var sidebarBg = Blend(parsedSurface, def.IsDark ? Colors.White : Colors.Black, 0.04);
+                SetColorAndBrush(appResources, palette, "IslandWindowBackgroundColor", "IslandWindowBackgroundBrush", winBg);
+                SetColorAndBrush(appResources, palette, "IslandSidebarColor", "IslandSidebarBrush", sidebarBg);
+                SetColorAndBrush(appResources, palette, "IslandSurfaceHoverColor", null, Blend(parsedSurface, def.IsDark ? Colors.White : Colors.Black, 0.05));
+                SetColorAndBrush(appResources, palette, "IslandMenuBackgroundColor", "IslandMenuBackgroundBrush", Blend(parsedSurface, def.IsDark ? Colors.Black : Colors.White, 0.08));
+            }
+        }
+
+        var preserveCardGradient = TryParseColor(def.CardColorHex, out var parsedCard) &&
+                                   ShouldPreserveGradientBrush(palette, "IslandCardColor", "IslandCardBrush", parsedCard);
+        if (!preserveCardGradient)
+        {
+            TryOverrideColorAndBrush(appResources, palette, "IslandCardColor", "IslandCardBrush", def.CardColorHex);
+            if (parsedCard != default || TryParseColor(def.CardColorHex, out parsedCard))
+            {
+                SetColorAndBrush(appResources, palette, "IslandCardElevatedColor", "IslandCardElevatedBrush", Blend(parsedCard, def.IsDark ? Colors.White : Colors.Black, 0.04));
+            }
+        }
+
+        var preserveChipGradient = TryParseColor(def.ChipColorHex, out var parsedChip) &&
+                                   ShouldPreserveGradientBrush(palette, "IslandChipColor", "IslandChipBrush", parsedChip);
+        if (!preserveChipGradient)
+        {
+            TryOverrideColorAndBrush(appResources, palette, "IslandChipColor", "IslandChipBrush", def.ChipColorHex);
+            if (parsedChip != default || TryParseColor(def.ChipColorHex, out parsedChip))
+            {
+                SetColorAndBrush(appResources, palette, "IslandChipHoverColor", "IslandChipHoverBrush", Blend(parsedChip, def.IsDark ? Colors.White : Colors.Black, 0.08));
+                SetColorAndBrush(appResources, palette, "IslandChipPressedColor", "IslandChipPressedBrush", Blend(parsedChip, def.IsDark ? Colors.White : Colors.Black, 0.15));
+            }
+        }
+
+        var preserveBorderGradient = TryParseColor(def.BorderColorHex, out var parsedBorder) &&
+                                     ShouldPreserveGradientBrush(palette, "IslandBorderColor", "IslandBorderBrush", parsedBorder);
+        if (!preserveBorderGradient)
+        {
+            TryOverrideColorAndBrush(appResources, palette, "IslandBorderColor", "IslandBorderBrush", def.BorderColorHex);
+            if (parsedBorder != default || TryParseColor(def.BorderColorHex, out parsedBorder))
+            {
+                SetColorAndBrush(appResources, palette, "IslandBorderHoverColor", "IslandBorderHoverBrush", Blend(parsedBorder, def.IsDark ? Colors.White : Colors.Black, 0.14));
+                SetColorAndBrush(appResources, palette, "IslandDividerColor", "IslandDividerBrush", Blend(parsedBorder, def.IsDark ? Colors.Black : Colors.White, 0.25));
+            }
+        }
+
         TryOverrideColorAndBrush(appResources, palette, "IslandTextPrimaryColor", "IslandTextPrimaryBrush", def.TextPrimaryColorHex);
         TryOverrideColorAndBrush(appResources, palette, "IslandTextSecondaryColor", "IslandTextSecondaryBrush", def.TextSecondaryColorHex);
         TryOverrideColorAndBrush(appResources, palette, "IslandTextMutedColor", "IslandTextMutedBrush", def.TextMutedColorHex);
-
-        // Derive secondary surfaces & hover shades so SettingsWindow & menus feel cohesive with seasonal packs.
-        if (TryParseColor(def.SurfaceColorHex, out var surface))
-        {
-            var winBg = Blend(surface, def.IsDark ? Colors.Black : Colors.White, def.IsDark ? 0.16 : 0.35);
-            var sidebarBg = Blend(surface, def.IsDark ? Colors.White : Colors.Black, 0.04);
-            SetColorAndBrush(appResources, palette, "IslandWindowBackgroundColor", "IslandWindowBackgroundBrush", winBg);
-            SetColorAndBrush(appResources, palette, "IslandSidebarColor", "IslandSidebarBrush", sidebarBg);
-            SetColorAndBrush(appResources, palette, "IslandSurfaceHoverColor", null, Blend(surface, def.IsDark ? Colors.White : Colors.Black, 0.05));
-            SetColorAndBrush(appResources, palette, "IslandMenuBackgroundColor", "IslandMenuBackgroundBrush", Blend(surface, def.IsDark ? Colors.Black : Colors.White, 0.08));
-        }
-
-        if (TryParseColor(def.ChipColorHex, out var chip))
-        {
-            SetColorAndBrush(appResources, palette, "IslandChipHoverColor", "IslandChipHoverBrush", Blend(chip, def.IsDark ? Colors.White : Colors.Black, 0.08));
-            SetColorAndBrush(appResources, palette, "IslandChipPressedColor", "IslandChipPressedBrush", Blend(chip, def.IsDark ? Colors.White : Colors.Black, 0.15));
-        }
-
-        if (TryParseColor(def.BorderColorHex, out var border))
-        {
-            SetColorAndBrush(appResources, palette, "IslandBorderHoverColor", "IslandBorderHoverBrush", Blend(border, def.IsDark ? Colors.White : Colors.Black, 0.14));
-            SetColorAndBrush(appResources, palette, "IslandDividerColor", "IslandDividerBrush", Blend(border, def.IsDark ? Colors.Black : Colors.White, 0.25));
-        }
     }
+
+    private static bool ShouldPreserveGradientBrush(ResourceDictionary palette, string colorKey, string brushKey, Color parsed) =>
+        palette[brushKey] is LinearGradientBrush &&
+        palette[colorKey] is Color baseColor &&
+        baseColor == parsed;
 
     private static bool TryParseColor(string? hex, out Color color)
     {

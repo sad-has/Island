@@ -1,0 +1,16 @@
+{
+  "name": "Neumorphism",
+  "author": "ISLAND Team",
+  "version": "1.0.0",
+  "description": "Soft extruded cool-alabaster stone with directional highlight and shadow rims.",
+  "baseTheme": "Neumorphism",
+  "isDark": false,
+  "surfaceColorHex": "#E4E9F2",
+  "cardColorHex": "#E4E9F2",
+  "chipColorHex": "#E3E8F1",
+  "borderColorHex": "#C9D2E0",
+  "textPrimaryColorHex": "#1E293B",
+  "textSecondaryColorHex": "#475569",
+  "textMutedColorHex": "#64748B",
+  "accentColorHex": "#4B7BEC"
+}

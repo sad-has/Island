@@ -69,6 +69,64 @@ public sealed class AestheticThemesIntegrationTests
             Assert.IsType<SolidColorBrush>(targetResources["IslandSurfaceBrush"]);
         });
 
+    [Fact]
+    public Task ThemeService_AppliesMaterialJsonPacksAndCustomOverridesWithoutFlatteningDefaultGradients() =>
+        RunOnStaDispatcherAsync(() =>
+        {
+            var themesDir = LocateThemesProjectDirectory();
+            var tempPackDir = Path.Combine(Path.GetTempPath(), $"IslandMaterialPackTest_{Guid.NewGuid():N}");
+            try
+            {
+                var communityService = new CommunityThemeService(tempPackDir);
+                communityService.EnsureDefaultCommunityPacks();
+
+                var targetResources = new ResourceDictionary();
+                var service = new ThemeService();
+
+                ResourceDictionary LoadFromPackUri(string packUri)
+                {
+                    const string marker = ";component/";
+                    var idx = packUri.IndexOf(marker, StringComparison.OrdinalIgnoreCase);
+                    Assert.True(idx >= 0);
+                    var relative = packUri[(idx + marker.Length)..].Replace('/', Path.DirectorySeparatorChar);
+                    var fullPath = Path.Combine(themesDir, relative);
+                    using var stream = File.OpenRead(fullPath);
+                    return (ResourceDictionary)XamlReader.Load(stream);
+                }
+
+                var clayPack = communityService.ResolveTheme("Claymorphism");
+                Assert.NotNull(clayPack);
+                service.ApplyThemeToResources(targetResources, LoadFromPackUri, IslandThemeMode.Dark, "#5B8DEF", 0.94, communityTheme: clayPack);
+                Assert.Equal(IslandThemeMode.Claymorphism, service.CurrentTheme);
+                Assert.False(service.IsDarkSurface);
+                Assert.Equal("Claymorphic", targetResources["IslandThemeStyleKind"]);
+                Assert.IsType<LinearGradientBrush>(targetResources["IslandCardBrush"]);
+
+                var glassPack = communityService.ResolveTheme("Glassmorphism");
+                Assert.NotNull(glassPack);
+                service.ApplyThemeToResources(targetResources, LoadFromPackUri, IslandThemeMode.Dark, "#5B8DEF", 0.94, communityTheme: glassPack);
+                Assert.Equal(IslandThemeMode.Glassmorphism, service.CurrentTheme);
+                Assert.True(service.IsDarkSurface);
+                Assert.Equal("Glass", targetResources["IslandThemeStyleKind"]);
+                Assert.IsType<LinearGradientBrush>(targetResources["IslandCardBrush"]);
+
+                // Custom JSON tweak atop Neumorphism preserves Neumorphic geometry & bevels while applying custom card color
+                var customNeu = MaterialThemePackFactory.CreateNeumorphismPack();
+                customNeu.CardColorHex = "#EDE9FE";
+                service.ApplyThemeToResources(targetResources, LoadFromPackUri, IslandThemeMode.Dark, "#5B8DEF", 0.94, communityTheme: customNeu);
+                Assert.Equal(IslandThemeMode.Neumorphism, service.CurrentTheme);
+                Assert.Equal("Neumorphic", targetResources["IslandThemeStyleKind"]);
+                Assert.Equal(Color.FromRgb(0xED, 0xE9, 0xFE), ((SolidColorBrush)targetResources["IslandCardBrush"]).Color);
+            }
+            finally
+            {
+                if (Directory.Exists(tempPackDir))
+                {
+                    try { Directory.Delete(tempPackDir, recursive: true); } catch { }
+                }
+            }
+        });
+
     private static string LocateThemesProjectDirectory()
     {
         var dir = new DirectoryInfo(AppContext.BaseDirectory);

@@ -356,7 +356,7 @@
                   </Grid.ColumnDefinitions>
                   <StackPanel VerticalAlignment="Center">
                     <TextBlock Text="Community Theme Pack" FontSize="{DynamicResource IslandFontSizeSmall}" FontWeight="Medium" />
-                    <TextBlock Text="Includes Seasonal Climate (auto Snowy / Spring / Summer / Autumn)" FontSize="{DynamicResource IslandFontSizeMicro}" Foreground="{DynamicResource IslandTextMutedBrush}" TextWrapping="Wrap" Margin="0,0,8,0" />
+                    <TextBlock Text="Includes Glassmorphism, Neumorphism, Claymorphism, Seasonal Climate &amp; custom JSON packs" FontSize="{DynamicResource IslandFontSizeMicro}" Foreground="{DynamicResource IslandTextMutedBrush}" TextWrapping="Wrap" Margin="0,0,8,0" />
                   </StackPanel>
                   <ComboBox Grid.Column="1"
                             Style="{StaticResource IslandComboBoxStyle}"
@@ -378,11 +378,12 @@
                              Foreground="{DynamicResource IslandTextPrimaryBrush}" />
                 </Border>
 
-                <StackPanel Orientation="Horizontal" Margin="0,0,0,14">
-                  <Button Style="{StaticResource IslandChipButtonStyle}" Height="28" Margin="0,0,6,0" Command="{Binding ImportCommunityThemeCommand}" Content="Import JSON..." />
-                  <Button Style="{StaticResource IslandChipButtonStyle}" Height="28" Margin="0,0,6,0" Command="{Binding ExportCurrentThemeCommand}" Content="Save Current as Theme" />
-                  <Button Style="{StaticResource IslandChipButtonStyle}" Height="28" Command="{Binding OpenThemesFolderCommand}" Content="Open Folder" />
-                </StackPanel>
+                <WrapPanel Margin="0,0,0,10">
+                  <Button Style="{StaticResource IslandChipButtonStyle}" Height="28" Margin="0,0,6,4" Command="{Binding ImportCommunityThemeCommand}" Content="Import JSON..." />
+                  <Button Style="{StaticResource IslandChipButtonStyle}" Height="28" Margin="0,0,6,4" Command="{Binding ExportCurrentThemeCommand}" Content="Save Current as Theme" />
+                  <Button Style="{StaticResource IslandChipButtonStyle}" Height="28" Margin="0,0,6,4" Command="{Binding OpenThemesFolderCommand}" Content="Open Folder" />
+                  <Button Style="{StaticResource IslandChipButtonStyle}" Height="28" Margin="0,0,0,4" Command="{Binding RefreshCommunityThemesListCommand}" Content="Refresh" ToolTip="Reload theme packs from %LocalAppData%\ISLAND\Themes" />
+                </WrapPanel>
 
                 <TextBlock Text="Accent Color" FontSize="{DynamicResource IslandFontSizeSmall}" FontWeight="Medium" />
                 <Grid Margin="0,8,0,0">

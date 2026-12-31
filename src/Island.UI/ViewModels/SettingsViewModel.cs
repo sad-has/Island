@@ -482,23 +482,33 @@ public sealed partial class SettingsViewModel : ObservableObject, IDisposable
     {
         try
         {
+            var currentMode = _themeService.CurrentTheme;
             var isDark = _themeService.IsDarkSurface;
-            var name = $"Custom {(isDark ? "Dark" : "Light")} {DateTime.Now:HHmmss}";
-            var def = new ThemeDefinition
+            var name = $"Custom {currentMode} {DateTime.Now:HHmmss}";
+            var def = currentMode switch
             {
-                Name = name,
-                Author = "User",
-                Version = "1.0.0",
-                IsDark = isDark,
-                SurfaceColorHex = isDark ? "#111215" : "#F3F5F8",
-                CardColorHex = isDark ? "#1A1C22" : "#FFFFFF",
-                ChipColorHex = isDark ? "#22252D" : "#E8ECF2",
-                BorderColorHex = isDark ? "#2C303A" : "#CFD6E1",
-                TextPrimaryColorHex = isDark ? "#F4F5F7" : "#111827",
-                TextSecondaryColorHex = isDark ? "#9CA3AF" : "#4B5563",
-                TextMutedColorHex = "#6B7280",
-                AccentColorHex = _themeService.IsValidHexColor(AccentColorHex) ? AccentColorHex : "#5B8DEF"
+                IslandThemeMode.Glassmorphism => Island.Themes.MaterialThemePackFactory.CreateGlassmorphismPack(),
+                IslandThemeMode.Neumorphism => Island.Themes.MaterialThemePackFactory.CreateNeumorphismPack(),
+                IslandThemeMode.Claymorphism => Island.Themes.MaterialThemePackFactory.CreateClaymorphismPack(),
+                _ => new ThemeDefinition
+                {
+                    BaseTheme = currentMode.ToString(),
+                    IsDark = isDark,
+                    SurfaceColorHex = isDark ? "#111215" : "#F3F5F8",
+                    CardColorHex = isDark ? "#1A1C22" : "#FFFFFF",
+                    ChipColorHex = isDark ? "#22252D" : "#E8ECF2",
+                    BorderColorHex = isDark ? "#2C303A" : "#CFD6E1",
+                    TextPrimaryColorHex = isDark ? "#F4F5F7" : "#111827",
+                    TextSecondaryColorHex = isDark ? "#9CA3AF" : "#4B5563",
+                    TextMutedColorHex = "#6B7280"
+                }
             };
+
+            def.Name = name;
+            def.Author = "User";
+            def.Version = "1.0.0";
+            def.Description = null;
+            def.AccentColorHex = _themeService.IsValidHexColor(AccentColorHex) ? AccentColorHex : def.AccentColorHex;
 
             await _communityThemeService.ExportThemeAsync(def);
             RefreshCommunityThemes();
@@ -513,9 +523,16 @@ public sealed partial class SettingsViewModel : ObservableObject, IDisposable
     }
 
     [RelayCommand]
+    private void RefreshCommunityThemesList()
+    {
+        RefreshCommunityThemes();
+        StatusBannerMessage = $"Loaded {Math.Max(0, CommunityThemeOptions.Count - 1)} theme pack(s) from Themes folder";
+    }
+
+    [RelayCommand]
     private void OpenThemesFolder()
     {
-        Directory.CreateDirectory(_communityThemeService.ThemesDirectory);
+        RefreshCommunityThemes();
         OpenExternalTarget(_communityThemeService.ThemesDirectory);
     }
 
@@ -676,6 +693,11 @@ public sealed partial class SettingsViewModel : ObservableObject, IDisposable
         var next = _themeService.IsDarkSurface
             ? IslandThemeMode.Light
             : IslandThemeMode.Dark;
+        if (!string.IsNullOrWhiteSpace(SelectedCommunityTheme?.Value))
+        {
+            SelectedCommunityTheme = CommunityThemeOptions.FirstOrDefault();
+        }
+
         SelectedTheme = next;
         IsDarkResolved = next == IslandThemeMode.Dark;
         StatusBannerMessage = next == IslandThemeMode.Dark ? "Switched to Dark Graphite theme" : "Switched to Matte Light theme";
@@ -819,7 +841,9 @@ public sealed partial class SettingsViewModel : ObservableObject, IDisposable
             {
                 var suffix = string.Equals(theme.ClimateMode, "auto-season", StringComparison.OrdinalIgnoreCase)
                     ? $"{theme.Author} • Adaptive"
-                    : theme.Author;
+                    : !string.IsNullOrWhiteSpace(theme.BaseTheme) && !string.Equals(theme.BaseTheme, theme.Name, StringComparison.OrdinalIgnoreCase)
+                        ? $"{theme.Author} • {theme.BaseTheme}"
+                        : theme.Author;
                 CommunityThemeOptions.Add(new StringOption(theme.Name, $"{theme.Name} ({suffix})"));
             }
 
@@ -901,13 +925,41 @@ public sealed partial class SettingsViewModel : ObservableObject, IDisposable
 
     partial void OnSelectedThemeChanged(IslandThemeMode value)
     {
-        if (!_suppressSave && !string.IsNullOrWhiteSpace(SelectedCommunityTheme?.Value))
+        if (!_suppressSave)
         {
-            SelectedCommunityTheme = CommunityThemeOptions.FirstOrDefault();
+            if (!string.IsNullOrWhiteSpace(SelectedCommunityTheme?.Value))
+            {
+                SelectedCommunityTheme = CommunityThemeOptions.FirstOrDefault();
+            }
+
+            if (IsStockThemeAccent(AccentColorHex))
+            {
+                _suppressSave = true;
+                try
+                {
+                    AccentColorHex = GetDefaultAccentForTheme(value);
+                }
+                finally
+                {
+                    _suppressSave = false;
+                }
+            }
         }
 
         SchedulePersist();
     }
+
+    private static bool IsStockThemeAccent(string? hex) =>
+        string.IsNullOrWhiteSpace(hex) ||
+        hex.Trim().ToUpperInvariant() is "#5B8DEF" or "#7DD3FC" or "#2563EB" or "#34D399" or "#F59E0B" or "#EA580C" or "#38BDF8" or "#60A5FA" or "#4B7BEC" or "#5282F2";
+
+    private static string GetDefaultAccentForTheme(IslandThemeMode mode) => mode switch
+    {
+        IslandThemeMode.Glassmorphism => "#60A5FA",
+        IslandThemeMode.Neumorphism => "#4B7BEC",
+        IslandThemeMode.Claymorphism => "#5282F2",
+        _ => "#5B8DEF"
+    };
 
     partial void OnSelectedIslandStyleChanged(IslandStyleMode value)
     {
