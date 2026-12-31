@@ -68,6 +68,7 @@ public partial class IslandWindow : Window
 
         IslandSurface.AddHandler(PreviewMouseLeftButtonDownEvent, new MouseButtonEventHandler(OnSurfacePreviewMouseDown), handledEventsToo: true);
         IslandSurface.AddHandler(Keyboard.LostKeyboardFocusEvent, new KeyboardFocusChangedEventHandler(OnSurfaceLostKeyboardFocus), handledEventsToo: true);
+        IslandSurface.AddHandler(Mouse.LostMouseCaptureEvent, new MouseEventHandler(OnSurfaceLostMouseCapture), handledEventsToo: true);
 
         _viewModel.PropertyChanged += OnViewModelPropertyChanged;
         _viewModel.PlacementInvalidated += OnPlacementInvalidated;
@@ -541,11 +542,30 @@ public partial class IslandWindow : Window
         AnimateHoverScale(1.0);
         IslandSurface.SetResourceReference(Border.BorderBrushProperty, "IslandBorderBrush");
 
-        if (_viewModel.VisualState == IslandVisualState.Expanded && !_viewModel.IsPinned && !_isTextInputFocused)
+        if (_viewModel.VisualState == IslandVisualState.Expanded &&
+            !_viewModel.IsPinned &&
+            !_isTextInputFocused &&
+            !IsMouseCapturedWithinWindow())
         {
             ScheduleAutoCollapse();
         }
     }
+
+    private void OnSurfaceLostMouseCapture(object sender, MouseEventArgs e)
+    {
+        _isPointerOverIsland = IslandSurface.IsMouseOver;
+        if (!_isPointerOverIsland &&
+            _viewModel.VisualState == IslandVisualState.Expanded &&
+            !_viewModel.IsPinned &&
+            !_isTextInputFocused &&
+            !IsMouseCapturedWithinWindow())
+        {
+            ScheduleAutoCollapse();
+        }
+    }
+
+    private bool IsMouseCapturedWithinWindow() =>
+        Mouse.Captured is DependencyObject captured && FindAncestor<IslandWindow>(captured) is not null;
 
     private void IslandSurface_MouseLeftButtonDown(object sender, MouseButtonEventArgs e)
     {
@@ -636,7 +656,11 @@ public partial class IslandWindow : Window
     private void OnAutoCollapseTimerTick(object? sender, EventArgs e)
     {
         _autoCollapseTimer.Stop();
-        if (!_isPointerOverIsland && !_viewModel.IsPinned && !_isTextInputFocused && _viewModel.VisualState == IslandVisualState.Expanded)
+        if (!_isPointerOverIsland &&
+            !_viewModel.IsPinned &&
+            !_isTextInputFocused &&
+            !IsMouseCapturedWithinWindow() &&
+            _viewModel.VisualState == IslandVisualState.Expanded)
         {
             _viewModel.CollapseFromTimeout();
         }

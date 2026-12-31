@@ -116,7 +116,12 @@ public sealed class WasapiAudioMonitorService : IAudioActivityService, IDisposab
 
         try
         {
-            enumerator = (IMMDeviceEnumerator)new MMDeviceEnumeratorComObject();
+            enumerator = CreateDeviceEnumerator();
+            if (enumerator is null)
+            {
+                return;
+            }
+
             notifyClient = new EndpointNotificationClient(() => _deviceDirty = true);
             _ = enumerator.RegisterEndpointNotificationCallback(notifyClient);
 
@@ -240,22 +245,23 @@ public sealed class WasapiAudioMonitorService : IAudioActivityService, IDisposab
 
         try
         {
-            var hr = enumerator.GetDefaultAudioEndpoint(0 /* eRender */, 1 /* eMultimedia */, out device);
-            if (hr != 0 || device is null)
+            var hr = enumerator.GetDefaultAudioEndpoint(0 /* eRender */, 1 /* eMultimedia */, out var pDev);
+            device = hr == 0 ? WrapUniqueComInterface<IMMDevice>(pDev) : null;
+            if (device is null)
             {
                 return;
             }
 
             var meterIid = typeof(IAudioMeterInformation).GUID;
-            if (device.Activate(ref meterIid, 23 /* CLSCTX_ALL */, nint.Zero, out var activatedMeter) == 0 &&
-                activatedMeter is IAudioMeterInformation m)
+            if (device.Activate(ref meterIid, 23 /* CLSCTX_ALL */, nint.Zero, out var pMeter) == 0 &&
+                WrapUniqueComInterface<IAudioMeterInformation>(pMeter) is { } m)
             {
                 meter = m;
             }
 
             var volIid = typeof(IAudioEndpointVolume).GUID;
-            if (device.Activate(ref volIid, 23 /* CLSCTX_ALL */, nint.Zero, out var activatedVol) == 0 &&
-                activatedVol is IAudioEndpointVolume v)
+            if (device.Activate(ref volIid, 23 /* CLSCTX_ALL */, nint.Zero, out var pVol) == 0 &&
+                WrapUniqueComInterface<IAudioEndpointVolume>(pVol) is { } v)
             {
                 endpointVolume = v;
             }
@@ -321,9 +327,42 @@ public sealed class WasapiAudioMonitorService : IAudioActivityService, IDisposab
         public uint Pid;
     }
 
-    [ComImport]
-    [Guid("BCDE0395-E52F-467C-8E3D-C4579291692E")]
-    private class MMDeviceEnumeratorComObject;
+    private static IMMDeviceEnumerator? CreateDeviceEnumerator()
+    {
+        var clsid = new Guid("BCDE0395-E52F-467C-8E3D-C4579291692E");
+        var iid = typeof(IMMDeviceEnumerator).GUID;
+        if (CoCreateInstance(ref clsid, nint.Zero, 23 /* CLSCTX_ALL */, ref iid, out var pUnk) != 0)
+        {
+            return null;
+        }
+
+        return WrapUniqueComInterface<IMMDeviceEnumerator>(pUnk);
+    }
+
+    private static T? WrapUniqueComInterface<T>(nint pUnk) where T : class
+    {
+        if (pUnk == nint.Zero)
+        {
+            return null;
+        }
+
+        try
+        {
+            return Marshal.GetUniqueObjectForIUnknown(pUnk) as T;
+        }
+        finally
+        {
+            Marshal.Release(pUnk);
+        }
+    }
+
+    [DllImport("ole32.dll")]
+    private static extern int CoCreateInstance(
+        ref Guid rclsid,
+        nint pUnkOuter,
+        uint dwClsContext,
+        ref Guid riid,
+        out nint ppv);
 
     [ComImport]
     [Guid("A95664D2-9614-4F35-A746-DE8DB63617E6")]
@@ -334,10 +373,10 @@ public sealed class WasapiAudioMonitorService : IAudioActivityService, IDisposab
         int EnumAudioEndpoints(int dataFlow, int dwStateMask, out nint ppDevices);
 
         [PreserveSig]
-        int GetDefaultAudioEndpoint(int dataFlow, int role, out IMMDevice ppEndpoint);
+        int GetDefaultAudioEndpoint(int dataFlow, int role, out nint ppEndpoint);
 
         [PreserveSig]
-        int GetDevice([MarshalAs(UnmanagedType.LPWStr)] string pwstrId, out IMMDevice ppDevice);
+        int GetDevice([MarshalAs(UnmanagedType.LPWStr)] string pwstrId, out nint ppDevice);
 
         [PreserveSig]
         int RegisterEndpointNotificationCallback(IMMNotificationClient pClient);
@@ -373,7 +412,7 @@ public sealed class WasapiAudioMonitorService : IAudioActivityService, IDisposab
     private interface IMMDevice
     {
         [PreserveSig]
-        int Activate(ref Guid iid, int dwClsCtx, nint pActivationParams, [MarshalAs(UnmanagedType.IUnknown)] out object ppInterface);
+        int Activate(ref Guid iid, int dwClsCtx, nint pActivationParams, out nint ppInterface);
 
         [PreserveSig]
         int OpenPropertyStore(int stgmAccess, out nint ppProperties);

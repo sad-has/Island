@@ -1,4 +1,5 @@
 using System.Collections.ObjectModel;
+using System.Windows;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Island.Core.Interfaces;
@@ -15,7 +16,7 @@ public sealed record ShortcutKindOption(QuickActionKind Value, string Label)
 /// <summary>
 /// ViewModel for Volume, Brightness, Screenshot capture, and configurable Quick Action shortcuts.
 /// </summary>
-public sealed partial class QuickActionsModuleViewModel : ObservableObject
+public sealed partial class QuickActionsModuleViewModel : ObservableObject, IDisposable
 {
     private readonly IAudioControlService _audio;
     private readonly IBrightnessService _brightness;
@@ -25,6 +26,7 @@ public sealed partial class QuickActionsModuleViewModel : ObservableObject
 
     private bool _suppressAudioWrite;
     private bool _suppressBrightnessWrite;
+    private bool _disposed;
 
     [ObservableProperty]
     private bool _isAudioSupported;
@@ -82,26 +84,15 @@ public sealed partial class QuickActionsModuleViewModel : ObservableObject
         _launcher = launcher;
         _settingsService = settingsService;
 
+        _audio.AudioStateChanged += OnAudioStateChanged;
         RefreshControls();
         LoadShortcuts();
     }
 
     public void RefreshControls()
     {
-        _suppressAudioWrite = true;
-        try
-        {
-            IsAudioSupported = _audio.IsSupported;
-            if (IsAudioSupported)
-            {
-                VolumePercent = _audio.GetVolumePercent();
-                IsMuted = _audio.IsMuted();
-            }
-        }
-        finally
-        {
-            _suppressAudioWrite = false;
-        }
+        _audio.Refresh();
+        ApplyAudioState(_audio.CurrentState);
 
         _suppressBrightnessWrite = true;
         try
@@ -116,11 +107,43 @@ public sealed partial class QuickActionsModuleViewModel : ObservableObject
         }
     }
 
+    public void StepVolume(int delta)
+    {
+        if (!IsAudioSupported || delta == 0)
+        {
+            return;
+        }
+
+        VolumePercent = Math.Clamp(VolumePercent + delta, 0, 100);
+    }
+
     partial void OnVolumePercentChanged(int value)
+    {
+        if (_suppressAudioWrite || !IsAudioSupported)
+        {
+            return;
+        }
+
+        var clamped = Math.Clamp(value, 0, 100);
+        if (clamped != value)
+        {
+            VolumePercent = clamped;
+            return;
+        }
+
+        if (IsMuted && clamped > 0)
+        {
+            IsMuted = false;
+        }
+
+        _audio.SetVolumePercent(clamped);
+    }
+
+    partial void OnIsMutedChanged(bool value)
     {
         if (!_suppressAudioWrite && IsAudioSupported)
         {
-            _audio.SetVolumePercent(value);
+            _audio.SetMuted(value);
         }
     }
 
@@ -141,7 +164,44 @@ public sealed partial class QuickActionsModuleViewModel : ObservableObject
         }
 
         IsMuted = !IsMuted;
-        _audio.SetMuted(IsMuted);
+    }
+
+    private void OnAudioStateChanged(object? sender, AudioEndpointState state)
+    {
+        if (_disposed)
+        {
+            return;
+        }
+
+        var dispatcher = Application.Current?.Dispatcher;
+        if (dispatcher is null || dispatcher.CheckAccess())
+        {
+            ApplyAudioState(state);
+            return;
+        }
+
+        dispatcher.BeginInvoke(() =>
+        {
+            if (!_disposed)
+            {
+                ApplyAudioState(state);
+            }
+        });
+    }
+
+    private void ApplyAudioState(AudioEndpointState state)
+    {
+        _suppressAudioWrite = true;
+        try
+        {
+            IsAudioSupported = state.IsSupported;
+            VolumePercent = Math.Clamp(state.VolumePercent, 0, 100);
+            IsMuted = state.IsMuted;
+        }
+        finally
+        {
+            _suppressAudioWrite = false;
+        }
     }
 
     [RelayCommand]
@@ -239,5 +299,16 @@ public sealed partial class QuickActionsModuleViewModel : ObservableObject
         {
             Shortcuts.Add(item);
         }
+    }
+
+    public void Dispose()
+    {
+        if (_disposed)
+        {
+            return;
+        }
+
+        _disposed = true;
+        _audio.AudioStateChanged -= OnAudioStateChanged;
     }
 }

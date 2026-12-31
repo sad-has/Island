@@ -12,6 +12,7 @@ namespace Island.Modules.QuickActions;
 public sealed class QuickActionsModule : IIslandModule, IModulePanelContributor
 {
     private IAudioControlService? _audioService;
+    private WeakReference<QuickActionsModuleViewModel>? _panelViewModelRef;
 
     public ModuleDescriptor Descriptor { get; } = new(
         Id: "quick-actions",
@@ -44,21 +45,53 @@ public sealed class QuickActionsModule : IIslandModule, IModulePanelContributor
     public Task InitializeAsync(IServiceProvider serviceProvider, CancellationToken cancellationToken = default)
     {
         _audioService = serviceProvider.GetRequiredService<IAudioControlService>();
+        _audioService.StartMonitoring();
         return Task.CompletedTask;
     }
 
-    public Task ShutdownAsync(CancellationToken cancellationToken = default) => Task.CompletedTask;
+    public Task ShutdownAsync(CancellationToken cancellationToken = default)
+    {
+        _audioService?.StopMonitoring();
+        return Task.CompletedTask;
+    }
 
-    public object CreatePanelViewModel(IServiceProvider serviceProvider) =>
-        serviceProvider.GetRequiredService<QuickActionsModuleViewModel>();
+    public object CreatePanelViewModel(IServiceProvider serviceProvider)
+    {
+        var viewModel = serviceProvider.GetRequiredService<QuickActionsModuleViewModel>();
+        _panelViewModelRef = new WeakReference<QuickActionsModuleViewModel>(viewModel);
+        return viewModel;
+    }
 
     public string? GetOverviewBadge()
     {
-        if (_audioService is null || !_audioService.IsSupported)
+        if (_audioService is null)
         {
             return null;
         }
 
-        return _audioService.IsMuted() ? "Muted" : $"Vol {_audioService.GetVolumePercent()}%";
+        var state = _audioService.CurrentState;
+        if (!state.IsSupported)
+        {
+            return null;
+        }
+
+        return state.IsMuted ? "Muted" : $"Vol {state.VolumePercent}%";
+    }
+
+    public void OnPanelVisibilityChanged(bool isVisible)
+    {
+        if (!isVisible)
+        {
+            return;
+        }
+
+        if (_panelViewModelRef is not null && _panelViewModelRef.TryGetTarget(out var viewModel))
+        {
+            viewModel.RefreshControls();
+        }
+        else
+        {
+            _audioService?.Refresh();
+        }
     }
 }

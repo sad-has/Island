@@ -33,30 +33,62 @@
               <ColumnDefinition Width="Auto" />
             </Grid.ColumnDefinitions>
             <TextBlock Text="Volume" VerticalAlignment="Center" FontSize="{DynamicResource IslandFontSizeSmall}" FontWeight="Medium" />
-            <Slider Grid.Column="1"
+            <Slider x:Name="VolumeSlider"
+                    Grid.Column="1"
                     Style="{DynamicResource IslandSliderStyle}"
                     IsEnabled="{Binding IsAudioSupported}"
                     AutomationProperties.Name="Master volume slider"
                     Minimum="0"
                     Maximum="100"
-                    Value="{Binding VolumePercent}" />
+                    SmallChange="1"
+                    LargeChange="5"
+                    TickFrequency="1"
+                    IsSnapToTickEnabled="True"
+                    PreviewMouseWheel="VolumeSlider_PreviewMouseWheel"
+                    PreviewMouseMove="Slider_PreviewMouseMove"
+                    LostMouseCapture="Slider_LostMouseCapture"
+                    Value="{Binding VolumePercent, Mode=TwoWay}" />
             <TextBlock Grid.Column="2"
                        HorizontalAlignment="Right"
                        VerticalAlignment="Center"
                        Text="{Binding VolumePercent, StringFormat={}{0}%}"
                        FontSize="{DynamicResource IslandFontSizeMicro}"
                        Typography.NumeralAlignment="Tabular"
-                       Foreground="{DynamicResource IslandTextSecondaryBrush}" />
+                       Foreground="{DynamicResource IslandTextSecondaryBrush}">
+              <TextBlock.Style>
+                <Style TargetType="TextBlock">
+                  <Style.Triggers>
+                    <DataTrigger Binding="{Binding IsMuted}" Value="True">
+                      <Setter Property="Opacity" Value="0.45" />
+                    </DataTrigger>
+                    <DataTrigger Binding="{Binding IsAudioSupported}" Value="False">
+                      <Setter Property="Opacity" Value="0.45" />
+                    </DataTrigger>
+                  </Style.Triggers>
+                </Style>
+              </TextBlock.Style>
+            </TextBlock>
             <ToggleButton Grid.Column="3"
                           Style="{DynamicResource IslandToggleChipStyle}"
                           Height="26"
+                          MinWidth="54"
                           Padding="8,0"
                           Margin="8,0,0,0"
                           AutomationProperties.Name="Mute master audio"
                           IsEnabled="{Binding IsAudioSupported}"
-                          IsChecked="{Binding IsMuted, Mode=OneWay}"
-                          Command="{Binding ToggleMuteCommand}">
-              <TextBlock Text="Mute" FontSize="{DynamicResource IslandFontSizeMicro}" />
+                          IsChecked="{Binding IsMuted, Mode=TwoWay}">
+              <TextBlock FontSize="{DynamicResource IslandFontSizeMicro}">
+                <TextBlock.Style>
+                  <Style TargetType="TextBlock">
+                    <Setter Property="Text" Value="Mute" />
+                    <Style.Triggers>
+                      <DataTrigger Binding="{Binding IsMuted}" Value="True">
+                        <Setter Property="Text" Value="Muted" />
+                      </DataTrigger>
+                    </Style.Triggers>
+                  </Style>
+                </TextBlock.Style>
+              </TextBlock>
             </ToggleButton>
           </Grid>
 
@@ -68,13 +100,20 @@
               <ColumnDefinition Width="Auto" />
             </Grid.ColumnDefinitions>
             <TextBlock Text="Brightness" VerticalAlignment="Center" FontSize="{DynamicResource IslandFontSizeSmall}" FontWeight="Medium" />
-            <Slider Grid.Column="1"
+            <Slider x:Name="BrightnessSlider"
+                    Grid.Column="1"
                     Visibility="{Binding IsBrightnessSupported, Converter={StaticResource BoolToVis}}"
                     Style="{DynamicResource IslandSliderStyle}"
                     AutomationProperties.Name="Display brightness slider"
                     Minimum="0"
                     Maximum="100"
-                    Value="{Binding BrightnessPercent}" />
+                    SmallChange="1"
+                    LargeChange="5"
+                    TickFrequency="1"
+                    IsSnapToTickEnabled="True"
+                    PreviewMouseMove="Slider_PreviewMouseMove"
+                    LostMouseCapture="Slider_LostMouseCapture"
+                    Value="{Binding BrightnessPercent, Mode=TwoWay}" />
             <TextBlock Grid.Column="1"
                        Grid.ColumnSpan="2"
                        Visibility="{Binding IsBrightnessSupported, Converter={StaticResource InverseBoolToVis}}"
