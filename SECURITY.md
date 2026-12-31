@@ -14,6 +14,7 @@ ISLAND runs as a standard-user desktop utility and is designed around strict pri
 - **Zero Telemetry**: ISLAND collects no usage analytics or crash telemetry.
 - **Clipboard Isolation**: Clipboard history is stored in memory only by default, never transmitted over the network, ignores sensitive exclusion formats (`ExcludeClipboardContentFromMonitorProcessing`, `Clipboard Viewer Ignore`), and persists locally to SQLite (`%LocalAppData%\ISLAND\clipboard.db`) only when explicitly opted in by the user.
 - **Weather Network Scope**: Queries only Open-Meteo geocoding/forecast endpoints over HTTPS, using explicit manual coordinates unless automatic device geolocation is explicitly opted in.
+- **Verified Software Updates**: Checking for updates runs only on explicit user click (**About & Credits → Check for Updates**), permits downloads strictly from HTTPS GitHub hosts, validates archive paths against Zip-Slip traversal, and verifies downloaded ZIPs against `checksums.txt` SHA-256 hashes before staging an update.
 - **Custom Shortcut Execution**: Shortcut commands launch strictly user-configured applications, folders, Windows Settings URIs (`ms-settings:`), or key chords. Community JSON themes (`ThemeDefinition`) are parsed strictly as data (colors/metadata) with zero executable code.
 - **Non-Elevated Execution**: All core features, global hotkeys (`RegisterHotKey`), and Windows startup registration (`HKCU\...\Run`) operate under standard user privileges.
 

@@ -70,6 +70,10 @@ Sitting unobtrusively near the top center of your display as a floating pill, IS
 - **First Community Pack — Seasonal Climate**: Ships with `%LocalAppData%\ISLAND\Themes\Seasonal Climate.json` ([sample pack](assets/themes/Seasonal%20Climate.json)), keeping your dark Graphite shell intact while adapting seasonal accents and live expanded ambient effects: **Winter Snowfall** (sculpted top snowbank, frosted corner crystals, and falling snow when expanded), **Spring Verdant Bloom**, **Summer Solstice Sun**, **Autumn Maple Harvest**, and **Storm & Rain Mist** using current season, hemisphere latitude, and live Weather telemetry.
 - **Quick Controls & Global Hotkeys**: Native Win32 `RegisterHotKey` global shortcuts (`Ctrl+Alt+Space`, `Ctrl+Alt+V`, `Ctrl+Alt+A`), sidebar Quick Controls (`Hover`, `Dark`/`Light`, `Center`/`Left`/`Right`, `Display`, `Exit`), non-elevated Windows startup (`HKCU\...\Run`), runtime module ordering (`↑`/`↓`) & toggles, and **Reset to Defaults**.
 
+### Updating ISLAND
+- **Packaged Releases (1-Click In-App Update)**: Open **Customization Studio → About & Credits → Software Updates** and click **Check for Updates**. When a new GitHub Release tag is available, ISLAND downloads only the matching package (`portable` or `framework-dependent`), verifies its SHA-256 checksum against `checksums.txt`, swaps the binaries cleanly, and preserves your settings and themes in `%LocalAppData%\ISLAND\`.
+- **Source Clones (`git clone`)**: Pull new commits via `git pull origin main` and rebuild with `dotnet build Island.sln -c Release`.
+
 ---
 
 ## Installation

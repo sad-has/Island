@@ -32,6 +32,7 @@ Island.App (Composition Root, Startup, Lifetime, Tray Wiring)
      - `LrclibLyricsService`: Free, keyless `lrclib.net` synchronized LRC lyrics client with title normalization, in-memory cache, and offline resilience.
      - `Win32GlobalHotkeyService`: Native `RegisterHotKey` / `UnregisterHotKey` and `WM_HOTKEY` hook handling validated by `HotkeyChordParser`.
      - `RegistryStartupService`: User-scoped `HKCU\Software\Microsoft\Windows\CurrentVersion\Run` launch registration requiring zero admin privileges.
+     - `GitHubReleaseUpdateService`: On-demand GitHub Releases checker and SHA-256 verified self-updater with Zip-Slip guards and safe process-exit handoff.
      - `JsonSettingsService`: Atomic local JSON persistence under `%LocalAppData%\ISLAND\settings.json` with safe fallback and defaults reset.
      - `Win32TrayIconService`: Lightweight native `Shell_NotifyIconW` system tray icon with no WinForms dependency.
 
@@ -52,7 +53,7 @@ Island.App (Composition Root, Startup, Lifetime, Tray Wiring)
 6. **`src/Island.Modules/`** (Phase 3+)
    - Independent pluggable modules (`Clipboard`, `Weather`, `SystemMonitor`, `QuickActions`, `Notifications`) implementing `IIslandModule` and `IModulePanelContributor`, registering their own services, ViewModels, and `DataTemplate` ResourceDictionaries via `IModuleRegistry`.
 
-   - `Island.Core.Tests`, `Island.Infrastructure.Tests`, and `Island.Modules.Tests` cover domain invariants, LRC parsing, placement clamping, persistence, Win32 services, mocked LRCLIB caching, theme surface/dictionary & JSON pack validation, STA module stop/restart integration, collapsed visualizer/lyrics binding, and bounded resource disposal (`55` automated xUnit tests).
+   - `Island.Core.Tests`, `Island.Infrastructure.Tests`, and `Island.Modules.Tests` cover domain invariants, LRC parsing, placement clamping, persistence, Win32 services, mocked LRCLIB caching, GitHub Releases updater verification, theme surface/dictionary & JSON pack validation, STA module stop/restart integration, collapsed visualizer/lyrics binding, and bounded resource disposal (`68` automated xUnit tests).
 
 ## Key Architectural Decisions
 

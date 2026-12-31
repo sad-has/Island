@@ -11,6 +11,7 @@ using Island.Infrastructure.Media;
 using Island.Infrastructure.Settings;
 using Island.Infrastructure.Startup;
 using Island.Infrastructure.Tray;
+using Island.Infrastructure.Updates;
 using Island.Infrastructure.Windowing;
 using Island.Modules.Clipboard;
 using Island.Modules.Notifications;
@@ -200,6 +201,10 @@ public partial class App : Application
         services.AddSingleton<IAudioActivityService, WasapiAudioMonitorService>();
         services.AddSingleton<IMediaPlaybackService, WindowsMediaPlaybackService>();
         services.AddSingleton<ILyricsService, LrclibLyricsService>();
+        services.AddSingleton<IApplicationUpdateService>(sp =>
+            new GitHubReleaseUpdateService(
+                sp.GetRequiredService<ILogger<GitHubReleaseUpdateService>>(),
+                requestShutdown: () => Current?.Dispatcher.BeginInvoke(() => Current.Shutdown())));
 
         // Themes & Window Coordination
         services.AddSingleton<ICommunityThemeService>(_ => new CommunityThemeService());

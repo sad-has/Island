@@ -62,8 +62,11 @@ public sealed partial class SettingsViewModel : ObservableObject, IDisposable
     private readonly ILogger<SettingsViewModel> _logger;
     private readonly IClimateStateProvider? _climateStateProvider;
     private readonly IWindowInteropService? _windowInterop;
+    private readonly IApplicationUpdateService? _updateService;
     private readonly DispatcherTimer _saveDebounceTimer;
 
+    private AppUpdateCheckResult? _latestUpdateResult;
+    private CancellationTokenSource? _updateCts;
     private bool _suppressSave;
     private int _selfSaveDepth;
     private bool _disposed;
@@ -277,6 +280,44 @@ public sealed partial class SettingsViewModel : ObservableObject, IDisposable
     [ObservableProperty]
     private string _displayButtonLabel = "1 Display";
 
+    // Updates
+    [ObservableProperty]
+    [NotifyCanExecuteChangedFor(nameof(CheckForUpdatesCommand))]
+    [NotifyCanExecuteChangedFor(nameof(InstallUpdateCommand))]
+    private bool _isUpdateBusy;
+
+    [ObservableProperty]
+    private bool _isInstallingUpdate;
+
+    [ObservableProperty]
+    [NotifyCanExecuteChangedFor(nameof(InstallUpdateCommand))]
+    private bool _isUpdateAvailable;
+
+    [ObservableProperty]
+    [NotifyCanExecuteChangedFor(nameof(InstallUpdateCommand))]
+    private bool _canInstallUpdateInPlace;
+
+    [ObservableProperty]
+    private bool _hasUpdateError;
+
+    [ObservableProperty]
+    private bool _hasUpdateReleaseNotes;
+
+    [ObservableProperty]
+    private string _updateStatusMessage = "Click Check for Updates to check GitHub Releases.";
+
+    [ObservableProperty]
+    private string _updateReleaseNotes = string.Empty;
+
+    [ObservableProperty]
+    private string? _updateInstallBlockReason;
+
+    [ObservableProperty]
+    private bool _hasUpdateInstallBlockReason;
+
+    [ObservableProperty]
+    private double _updateProgressPercentage;
+
     public IReadOnlyList<AccentPreset> AccentPresets => ThemePresets.Accents;
 
     public IReadOnlyList<EnumOption<IslandThemeMode>> ThemeOptions { get; } =
@@ -337,6 +378,7 @@ public sealed partial class SettingsViewModel : ObservableObject, IDisposable
     public ObservableCollection<StudioModuleItem> Modules { get; } = [];
 
     public string AppVersionText { get; }
+    public string DeploymentKindText { get; }
     public string RuntimeText { get; } = $".NET {Environment.Version}";
     public string OsText { get; } = RuntimeInformation.OSDescription;
     public string SettingsDirectoryPath { get; } = Path.Combine(
@@ -371,9 +413,11 @@ public sealed partial class SettingsViewModel : ObservableObject, IDisposable
         _logger = logger;
         _climateStateProvider = serviceProvider.GetService(typeof(IClimateStateProvider)) as IClimateStateProvider;
         _windowInterop = serviceProvider.GetService(typeof(IWindowInteropService)) as IWindowInteropService;
+        _updateService = serviceProvider.GetService(typeof(IApplicationUpdateService)) as IApplicationUpdateService;
 
-        var version = Assembly.GetEntryAssembly()?.GetName().Version;
-        AppVersionText = version is not null ? $"v{version.Major}.{version.Minor}.{version.Build}" : "v0.4.0";
+        var version = _updateService?.CurrentVersion ?? Assembly.GetEntryAssembly()?.GetName().Version;
+        AppVersionText = version is not null ? $"v{version.Major}.{version.Minor}.{Math.Max(0, version.Build)}" : "v1.0.0";
+        DeploymentKindText = _updateService?.DeploymentKindLabel ?? "Standalone";
 
         _saveDebounceTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(140) };
         _saveDebounceTimer.Tick += OnSaveDebounceTick;
@@ -798,6 +842,125 @@ public sealed partial class SettingsViewModel : ObservableObject, IDisposable
 
     [RelayCommand]
     private void OpenGitHub() => OpenExternalTarget("https://github.com/sad-has/Island");
+
+    [RelayCommand]
+    private void OpenReleasesPage() =>
+        OpenExternalTarget(_latestUpdateResult?.ReleaseHtmlUrl ?? "https://github.com/sad-has/Island/releases");
+
+    private bool CanCheckUpdates() => !IsUpdateBusy && _updateService is not null;
+
+    private bool CanInstallPendingUpdate() => !IsUpdateBusy && IsUpdateAvailable && CanInstallUpdateInPlace && _latestUpdateResult is not null && _updateService is not null;
+
+    [RelayCommand(CanExecute = nameof(CanCheckUpdates))]
+    private async Task CheckForUpdatesAsync()
+    {
+        if (_updateService is null || IsUpdateBusy)
+        {
+            return;
+        }
+
+        _updateCts?.Cancel();
+        _updateCts?.Dispose();
+        _updateCts = new CancellationTokenSource();
+
+        IsUpdateBusy = true;
+        HasUpdateError = false;
+        IsUpdateAvailable = false;
+        CanInstallUpdateInPlace = false;
+        HasUpdateReleaseNotes = false;
+        HasUpdateInstallBlockReason = false;
+        UpdateReleaseNotes = string.Empty;
+        UpdateInstallBlockReason = null;
+        UpdateStatusMessage = "Checking GitHub Releases...";
+
+        try
+        {
+            var result = await _updateService.CheckForUpdatesAsync(_updateCts.Token);
+            if (_disposed)
+            {
+                return;
+            }
+
+            _latestUpdateResult = result;
+            HasUpdateError = !result.IsSuccess;
+            IsUpdateAvailable = result.IsUpdateAvailable;
+            CanInstallUpdateInPlace = result.IsUpdateAvailable && result.CanInstallInPlace;
+            UpdateStatusMessage = result.StatusMessage;
+
+            if (result.IsUpdateAvailable && !string.IsNullOrWhiteSpace(result.ReleaseNotesSummary))
+            {
+                UpdateReleaseNotes = result.ReleaseNotesSummary;
+                HasUpdateReleaseNotes = true;
+            }
+
+            if (result.IsUpdateAvailable && !string.IsNullOrWhiteSpace(result.InstallBlockReason))
+            {
+                UpdateInstallBlockReason = result.InstallBlockReason;
+                HasUpdateInstallBlockReason = true;
+            }
+        }
+        catch (OperationCanceledException)
+        {
+            UpdateStatusMessage = "Update check canceled.";
+        }
+        finally
+        {
+            IsUpdateBusy = false;
+        }
+    }
+
+    [RelayCommand(CanExecute = nameof(CanInstallPendingUpdate))]
+    private async Task InstallUpdateAsync()
+    {
+        if (_updateService is null || _latestUpdateResult is null || IsUpdateBusy)
+        {
+            return;
+        }
+
+        _updateCts?.Cancel();
+        _updateCts?.Dispose();
+        _updateCts = new CancellationTokenSource();
+
+        IsUpdateBusy = true;
+        IsInstallingUpdate = true;
+        HasUpdateError = false;
+        UpdateProgressPercentage = 2;
+        UpdateStatusMessage = "Preparing download...";
+
+        var progress = new Progress<AppUpdateProgress>(p =>
+        {
+            UpdateProgressPercentage = p.Percentage;
+            UpdateStatusMessage = p.StageMessage;
+        });
+
+        try
+        {
+            var outcome = await _updateService.DownloadAndInstallAsync(_latestUpdateResult, progress, _updateCts.Token);
+            if (_disposed)
+            {
+                return;
+            }
+
+            UpdateStatusMessage = outcome.Message;
+            if (!outcome.IsLaunched)
+            {
+                HasUpdateError = true;
+                if (!string.IsNullOrWhiteSpace(outcome.ErrorMessage))
+                {
+                    UpdateStatusMessage = $"{outcome.Message} {outcome.ErrorMessage}";
+                }
+            }
+        }
+        catch (OperationCanceledException)
+        {
+            UpdateStatusMessage = "Update download canceled.";
+        }
+        finally
+        {
+            IsInstallingUpdate = false;
+            IsUpdateBusy = false;
+        }
+    }
 
     [RelayCommand]
     private void OpenSettingsFolder()
@@ -1349,6 +1512,8 @@ public sealed partial class SettingsViewModel : ObservableObject, IDisposable
         }
 
         _disposed = true;
+        _updateCts?.Cancel();
+        _updateCts?.Dispose();
         _saveDebounceTimer.Stop();
         _saveDebounceTimer.Tick -= OnSaveDebounceTick;
         _displayService.DisplaysChanged -= OnDisplaysChanged;

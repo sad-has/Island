@@ -832,6 +832,10 @@
                   <TextBlock HorizontalAlignment="Right" Text="{Binding AppVersionText}" FontWeight="SemiBold" FontSize="{DynamicResource IslandFontSizeSmall}" />
                 </Grid>
                 <Grid Margin="0,0,0,6">
+                  <TextBlock Text="Deployment" Foreground="{DynamicResource IslandTextSecondaryBrush}" FontSize="{DynamicResource IslandFontSizeSmall}" />
+                  <TextBlock HorizontalAlignment="Right" Text="{Binding DeploymentKindText}" FontSize="{DynamicResource IslandFontSizeSmall}" />
+                </Grid>
+                <Grid Margin="0,0,0,6">
                   <TextBlock Text="Runtime" Foreground="{DynamicResource IslandTextSecondaryBrush}" FontSize="{DynamicResource IslandFontSizeSmall}" />
                   <TextBlock HorizontalAlignment="Right" Text="{Binding RuntimeText}" FontSize="{DynamicResource IslandFontSizeSmall}" />
                 </Grid>
@@ -844,10 +848,64 @@
                   <TextBlock HorizontalAlignment="Right" Text="MIT License" FontSize="{DynamicResource IslandFontSizeSmall}" />
                 </Grid>
 
-                <StackPanel Orientation="Horizontal">
-                  <Button Style="{StaticResource IslandPrimaryButtonStyle}" Margin="0,0,8,0" Command="{Binding OpenGitHubCommand}" Content="GitHub Repository" />
-                  <Button Style="{StaticResource IslandChipButtonStyle}" Height="34" Command="{Binding OpenSettingsFolderCommand}" Content="Open Settings Folder" />
-                </StackPanel>
+                <WrapPanel>
+                  <Button Style="{StaticResource IslandPrimaryButtonStyle}" Margin="0,0,8,4" Command="{Binding OpenGitHubCommand}" Content="GitHub Repository" />
+                  <Button Style="{StaticResource IslandChipButtonStyle}" Height="34" Margin="0,0,0,4" Command="{Binding OpenSettingsFolderCommand}" Content="Open Settings Folder" />
+                </WrapPanel>
+              </StackPanel>
+            </controls:WidgetCard>
+
+            <controls:WidgetCard Title="Software Updates" Subtitle="Check GitHub Releases and verify packages via SHA-256" Margin="0,0,0,14">
+              <StackPanel>
+                <TextBlock Text="{Binding UpdateStatusMessage}"
+                           AutomationProperties.Name="Software update status"
+                           FontSize="{DynamicResource IslandFontSizeSmall}"
+                           FontWeight="Medium"
+                           TextWrapping="Wrap"
+                           Margin="0,0,0,6" />
+
+                <TextBlock Text="{Binding UpdateReleaseNotes}"
+                           Visibility="{Binding HasUpdateReleaseNotes, Converter={StaticResource BoolToVis}}"
+                           FontSize="{DynamicResource IslandFontSizeMicro}"
+                           Foreground="{DynamicResource IslandTextSecondaryBrush}"
+                           TextWrapping="Wrap"
+                           Margin="0,0,0,8" />
+
+                <TextBlock Text="{Binding UpdateInstallBlockReason}"
+                           Visibility="{Binding HasUpdateInstallBlockReason, Converter={StaticResource BoolToVis}}"
+                           FontSize="{DynamicResource IslandFontSizeMicro}"
+                           Foreground="{DynamicResource IslandStatusWarningBrush}"
+                           TextWrapping="Wrap"
+                           Margin="0,0,0,8" />
+
+                <ProgressBar Value="{Binding UpdateProgressPercentage, Mode=OneWay}"
+                             Minimum="0"
+                             Maximum="100"
+                             Height="6"
+                             Margin="0,0,0,10"
+                             BorderThickness="0"
+                             Background="{DynamicResource IslandChipBrush}"
+                             Foreground="{DynamicResource IslandAccentBrush}"
+                             Visibility="{Binding IsInstallingUpdate, Converter={StaticResource BoolToVis}}" />
+
+                <WrapPanel>
+                  <Button Style="{StaticResource IslandChipButtonStyle}"
+                          Height="34"
+                          Margin="0,0,8,4"
+                          Command="{Binding CheckForUpdatesCommand}"
+                          Content="Check for Updates" />
+                  <Button Style="{StaticResource IslandPrimaryButtonStyle}"
+                          Height="34"
+                          Margin="0,0,8,4"
+                          Command="{Binding InstallUpdateCommand}"
+                          Visibility="{Binding CanInstallUpdateInPlace, Converter={StaticResource BoolToVis}}"
+                          Content="Download &amp; Install Update" />
+                  <Button Style="{StaticResource IslandChipButtonStyle}"
+                          Height="34"
+                          Margin="0,0,0,4"
+                          Command="{Binding OpenReleasesPageCommand}"
+                          Content="Releases Page" />
+                </WrapPanel>
               </StackPanel>
             </controls:WidgetCard>
 
