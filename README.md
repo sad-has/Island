@@ -1,6 +1,10 @@
 <div align="center">
 
-<img src="assets/island-logo.png" width="96" height="96" alt="ISLAND App Icon" />
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/island-mark-light.svg" />
+  <source media="(prefers-color-scheme: light)" srcset="assets/island-mark.svg" />
+  <img src="assets/island-logo.png" width="76" alt="ISLAND Logo" />
+</picture>
 
 # ISLAND
 

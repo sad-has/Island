@@ -37,6 +37,8 @@
     <Grid Grid.Row="0" Margin="0,0,0,18">
       <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
         <Control Template="{StaticResource IslandBrandMarkTemplate}"
+                 Width="12"
+                 Height="21"
                  Margin="0,0,9,0"
                  VerticalAlignment="Center"
                  IsTabStop="False"
@@ -106,7 +108,7 @@
                        FontWeight="SemiBold"
                        TextWrapping="Wrap"
                        MaxWidth="380" />
-            <TextBlock Text="Horizon Pill · Windows 10 &amp; Windows 11"
+            <TextBlock Text="Windows 10 &amp; Windows 11 · Floating Control Center"
                        Margin="0,2,0,0"
                        FontSize="{DynamicResource IslandFontSizeMicro}"
                        Foreground="{DynamicResource IslandTextMutedBrush}" />

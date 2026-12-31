@@ -1,24 +1,3 @@
-<svg width="128" height="128" viewBox="0 0 128 128" fill="none" xmlns="http://www.w3.org/2000/svg">
-  <defs>
-    <linearGradient id="islandTileBg" x1="16" y1="8" x2="112" y2="120" gradientUnits="userSpaceOnUse">
-      <stop offset="0" stop-color="#1E232F"/>
-      <stop offset="1" stop-color="#0E1117"/>
-    </linearGradient>
-    <linearGradient id="islandCoreOrb" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#93C5FD"/>
-      <stop offset="1" stop-color="#5B8DEF"/>
-    </linearGradient>
-  </defs>
-  <rect x="6" y="6" width="116" height="116" rx="28" fill="url(#islandTileBg)" stroke="#394357" stroke-width="2.5"/>
-  <!-- Frosted Expanded Surface Silhouette -->
-  <rect x="24" y="62" width="80" height="38" rx="12" fill="#171B24" stroke="#2D3648" stroke-width="2"/>
-  <rect x="34" y="74" width="34" height="5" rx="2.5" fill="#465166"/>
-  <rect x="34" y="84" width="22" height="4" rx="2" fill="#2E3646"/>
-  <rect x="76" y="72" width="18" height="18" rx="6" fill="#222937" stroke="#3A465C" stroke-width="1.5"/>
-  <!-- Floating Horizon Pill -->
-  <rect x="20" y="28" width="88" height="26" rx="13" fill="#0B0D12" stroke="#DCE5F5" stroke-width="2.5"/>
-  <circle cx="35" cy="41" r="4.8" fill="url(#islandCoreOrb)"/>
-  <rect x="75" y="37" width="3.2" height="8" rx="1.6" fill="#7FAFFF"/>
-  <rect x="81.5" y="34" width="3.2" height="14" rx="1.6" fill="#A5C7FF"/>
-  <rect x="88" y="36" width="3.2" height="10" rx="1.6" fill="#7FAFFF"/>
+<svg width="74" height="130" viewBox="0 0 74 130" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <path d="M 18.43,3.37 Q 21.4,0.4 24.37,3.37 L 39.43,18.43 Q 42.4,21.4 39.43,24.37 L 24.37,39.43 Q 21.4,42.4 18.43,39.43 L 3.37,24.37 Q 0.4,21.4 3.37,18.43 Z M 44.02,25.96 Q 47,23 49.97,25.97 L 69.42,45.42 Q 73.1,49.1 73.1,54.3 L 73.1,97.6 Q 73.1,105.6 65.1,105.6 L 51.4,105.6 Q 46.6,105.6 43.21,108.99 L 24.35,127.85 Q 23.4,128.8 22.06,128.8 L 21.94,128.8 Q 20.6,128.8 20.6,127.46 L 20.6,54.4 Q 20.6,49.2 24.29,45.54 Z M 44.32,112.23 Q 47,109 51.2,109 L 68.3,109 Q 73.1,109 73.1,113.8 L 73.1,124 Q 73.1,128.8 68.3,128.8 L 33.4,128.8 Q 30.6,128.8 32.39,126.64 Z" fill="#0B0D11" />
 </svg>

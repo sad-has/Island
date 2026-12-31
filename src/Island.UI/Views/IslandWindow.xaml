@@ -346,6 +346,8 @@
 
             <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
               <Control Template="{StaticResource IslandBrandMarkTemplate}"
+                       Width="10"
+                       Height="17"
                        Margin="0,0,8,0"
                        VerticalAlignment="Center"
                        IsTabStop="False"

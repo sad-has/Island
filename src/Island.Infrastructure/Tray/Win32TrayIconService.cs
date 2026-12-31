@@ -1,5 +1,8 @@
 using System.Runtime.InteropServices;
+using System.Windows;
 using System.Windows.Interop;
+using System.Windows.Media;
+using System.Windows.Media.Imaging;
 using Island.Core.Interfaces;
 using Island.Infrastructure.Interop;
 using Microsoft.Extensions.Logging;
@@ -119,68 +122,60 @@ public sealed class Win32TrayIconService : ITrayIconService
     }
 
     /// <summary>
-    /// Generates a crisp 32x32 ARGB Horizon Pill tray icon (capsule + sapphire focus core + 3 equalizer bars)
-    /// in memory with zero external runtime dependencies.
+    /// Generates a crisp 32x32 ARGB system tray icon matching the official ISLAND vector mark
+    /// inside a machined Graphite squircle tile with zero external runtime file dependencies.
     /// </summary>
     private static nint CreatePillTrayIcon()
     {
         const int size = 32;
+        const string brandPathData =
+            "M 18.43,3.37 Q 21.4,0.4 24.37,3.37 L 39.43,18.43 Q 42.4,21.4 39.43,24.37 L 24.37,39.43 Q 21.4,42.4 18.43,39.43 L 3.37,24.37 Q 0.4,21.4 3.37,18.43 Z " +
+            "M 44.02,25.96 Q 47,23 49.97,25.97 L 69.42,45.42 Q 73.1,49.1 73.1,54.3 L 73.1,97.6 Q 73.1,105.6 65.1,105.6 L 51.4,105.6 Q 46.6,105.6 43.21,108.99 L 24.35,127.85 Q 23.4,128.8 22.06,128.8 L 21.94,128.8 Q 20.6,128.8 20.6,127.46 L 20.6,54.4 Q 20.6,49.2 24.29,45.54 Z " +
+            "M 44.32,112.23 Q 47,109 51.2,109 L 68.3,109 Q 73.1,109 73.1,113.8 L 73.1,124 Q 73.1,128.8 68.3,128.8 L 33.4,128.8 Q 30.6,128.8 32.39,126.64 Z";
+
         var pixels = new int[size * size];
 
-        // Pill bounds inside 32x32 canvas: x in [1.5..30.5], y in [8.5..23.5], corner radius = 7.5
-        const double left = 1.5;
-        const double right = 30.5;
-        const double top = 8.5;
-        const double bottom = 23.5;
-        const double radius = 7.5;
-
-        for (var y = 0; y < size; y++)
+        try
         {
-            for (var x = 0; x < size; x++)
+            var markGeometry = Geometry.Parse(brandPathData);
+            var visual = new DrawingVisual();
+            using (var dc = visual.RenderOpen())
             {
-                var px = x + 0.5;
-                var py = y + 0.5;
-                var dist = SignedDistanceRoundedBox(px, py, left, top, right, bottom, radius);
+                var bgBrush = new SolidColorBrush(Color.FromRgb(20, 24, 33));
+                var rimPen = new Pen(new SolidColorBrush(Color.FromRgb(102, 115, 138)), 1.25);
+                dc.DrawRoundedRectangle(bgBrush, rimPen, new Rect(1.5, 1.5, 29, 29), 7.5, 7.5);
 
-                int argb = 0;
-                if (dist <= 0.6)
+                // Scale 74x130 mark into ~12x21px centered cleanly inside 32x32 squircle
+                const double scale = 21.0 / 130.0;
+                dc.PushTransform(new TranslateTransform(16.0 - (74.0 * scale * 0.5), 16.0 - (130.0 * scale * 0.5)));
+                dc.PushTransform(new ScaleTransform(scale, scale));
+                dc.DrawGeometry(new SolidColorBrush(Color.FromRgb(245, 247, 252)), null, markGeometry);
+                dc.Pop();
+                dc.Pop();
+            }
+
+            var rtb = new RenderTargetBitmap(size, size, 96, 96, PixelFormats.Pbgra32);
+            rtb.Render(visual);
+            var bgra = new FormatConvertedBitmap(rtb, PixelFormats.Bgra32, null, 0);
+            bgra.CopyPixels(pixels, size * 4, 0);
+        }
+        catch
+        {
+            // Software SDF fallback if called outside a WPF rendering thread
+            for (var y = 0; y < size; y++)
+            {
+                for (var x = 0; x < size; x++)
                 {
-                    var alpha = dist <= -0.6 ? 1.0 : Math.Clamp(0.5 - dist / 1.2, 0.0, 1.0);
-                    var isBorder = dist > -1.7;
-
-                    // Obsidian glass body (#12161E) with crisp titanium-silver hairline (#DCE5F5)
-                    byte r = isBorder ? (byte)220 : (byte)18;
-                    byte g = isBorder ? (byte)229 : (byte)22;
-                    byte b = isBorder ? (byte)245 : (byte)30;
-
-                    if (!isBorder)
+                    var dist = SignedDistanceRoundedBox(x + 0.5, y + 0.5, 1.5, 1.5, 30.5, 30.5, 7.5);
+                    if (dist <= 0.5)
                     {
-                        // Sapphire focus core orb on left
-                        var dx = px - 8.5;
-                        var dy = py - 16.0;
-                        var dotDist = Math.Sqrt(dx * dx + dy * dy);
-                        if (dotDist <= 2.7)
-                        {
-                            var coreHighlight = dotDist <= 1.2;
-                            r = coreHighlight ? (byte)147 : (byte)91;
-                            g = coreHighlight ? (byte)197 : (byte)141;
-                            b = coreHighlight ? (byte)253 : (byte)239;
-                        }
-                        else if (IsInsideBar(px, py, 19.3, 16.0, 1.0, 2.5) ||
-                                 IsInsideBar(px, py, 22.3, 16.0, 1.0, 4.3) ||
-                                 IsInsideBar(px, py, 25.3, 16.0, 1.0, 3.0))
-                        {
-                            r = 147;
-                            g = 197;
-                            b = 253;
-                        }
+                        var isBorder = dist > -1.4;
+                        byte r = isBorder ? (byte)110 : (byte)20;
+                        byte g = isBorder ? (byte)124 : (byte)24;
+                        byte b = isBorder ? (byte)146 : (byte)33;
+                        pixels[y * size + x] = (255 << 24) | (r << 16) | (g << 8) | b;
                     }
-
-                    var aByte = (byte)Math.Round(alpha * 255);
-                    argb = (aByte << 24) | (r << 16) | (g << 8) | b;
                 }
-
-                pixels[y * size + x] = argb;
             }
         }
 
@@ -221,9 +216,6 @@ public sealed class Win32TrayIconService : ITrayIconService
 
         return hIcon;
     }
-
-    private static bool IsInsideBar(double px, double py, double cx, double cy, double halfW, double halfH) =>
-        Math.Abs(px - cx) <= halfW && Math.Abs(py - cy) <= halfH;
 
     private static double SignedDistanceRoundedBox(double px, double py, double left, double top, double right, double bottom, double radius)
     {
