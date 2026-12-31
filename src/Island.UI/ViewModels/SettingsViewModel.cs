@@ -63,6 +63,7 @@ public sealed partial class SettingsViewModel : ObservableObject, IDisposable
     private readonly IClimateStateProvider? _climateStateProvider;
     private readonly IWindowInteropService? _windowInterop;
     private readonly IApplicationUpdateService? _updateService;
+    private readonly IStartMenuShortcutService? _startMenuService;
     private readonly DispatcherTimer _saveDebounceTimer;
 
     private AppUpdateCheckResult? _latestUpdateResult;
@@ -199,6 +200,9 @@ public sealed partial class SettingsViewModel : ObservableObject, IDisposable
 
     [ObservableProperty]
     private bool _startWithWindows;
+
+    [ObservableProperty]
+    private bool _showInStartMenu = true;
 
     [ObservableProperty]
     private int _notificationDurationSeconds = 5;
@@ -414,6 +418,7 @@ public sealed partial class SettingsViewModel : ObservableObject, IDisposable
         _climateStateProvider = serviceProvider.GetService(typeof(IClimateStateProvider)) as IClimateStateProvider;
         _windowInterop = serviceProvider.GetService(typeof(IWindowInteropService)) as IWindowInteropService;
         _updateService = serviceProvider.GetService(typeof(IApplicationUpdateService)) as IApplicationUpdateService;
+        _startMenuService = serviceProvider.GetService(typeof(IStartMenuShortcutService)) as IStartMenuShortcutService;
 
         var version = _updateService?.CurrentVersion ?? Assembly.GetEntryAssembly()?.GetName().Version;
         AppVersionText = version is not null ? $"v{version.Major}.{version.Minor}.{Math.Max(0, version.Build)}" : "v1.0.0";
@@ -791,6 +796,7 @@ public sealed partial class SettingsViewModel : ObservableObject, IDisposable
         {
             _saveDebounceTimer.Stop();
             _startupService.SetEnabled(false);
+            _startMenuService?.SetEnabled(true);
 
             var defaults = await _settingsService.ResetToDefaultsAsync();
             defaults.HasCompletedOnboarding = true;
@@ -1060,6 +1066,7 @@ public sealed partial class SettingsViewModel : ObservableObject, IDisposable
             AnimationIntensity = settings.AnimationIntensity;
             ShowSecondsInClock = settings.ShowSecondsInClock;
             StartWithWindows = _startupService.IsEnabled || settings.StartWithWindows;
+            ShowInStartMenu = settings.ShowInStartMenu;
             NotificationDurationSeconds = settings.NotificationDurationSeconds;
 
             ToggleIslandHotkey = settings.ToggleIslandHotkey;
@@ -1223,6 +1230,30 @@ public sealed partial class SettingsViewModel : ObservableObject, IDisposable
         SchedulePersist();
     }
 
+    partial void OnShowInStartMenuChanged(bool value)
+    {
+        if (_suppressSave)
+        {
+            return;
+        }
+
+        if (_startMenuService is not null)
+        {
+            var (ok, err) = _startMenuService.SetEnabled(value);
+            if (!ok)
+            {
+                SaveErrorMessage = $"Unable to update Start Menu shortcut: {err}";
+                HasSaveError = true;
+                return;
+            }
+        }
+
+        StatusBannerMessage = value
+            ? "Added ISLAND to Windows Start Menu"
+            : "Removed ISLAND from Windows Start Menu";
+        SchedulePersist();
+    }
+
     partial void OnAccentColorHexChanged(string value)
     {
         if (_suppressSave)
@@ -1292,6 +1323,7 @@ public sealed partial class SettingsViewModel : ObservableObject, IDisposable
         updated.AnimationIntensity = AnimationIntensity;
         updated.ShowSecondsInClock = ShowSecondsInClock;
         updated.StartWithWindows = StartWithWindows;
+        updated.ShowInStartMenu = ShowInStartMenu;
         updated.NotificationDurationSeconds = NotificationDurationSeconds;
 
         updated.ToggleIslandHotkey = ToggleIslandHotkey?.Trim() ?? string.Empty;

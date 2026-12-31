@@ -591,6 +591,14 @@
 
                 <Grid Margin="0,0,0,12">
                   <StackPanel VerticalAlignment="Center">
+                    <TextBlock Text="Show in Windows Start Menu" FontSize="{DynamicResource IslandFontSizeSmall}" FontWeight="Medium" />
+                    <TextBlock Text="Creates a user-scoped shortcut in Start Menu → Programs" FontSize="{DynamicResource IslandFontSizeMicro}" Foreground="{DynamicResource IslandTextMutedBrush}" />
+                  </StackPanel>
+                  <ToggleButton HorizontalAlignment="Right" Style="{StaticResource IslandSwitchToggleStyle}" AutomationProperties.Name="Show in Windows Start Menu" IsChecked="{Binding ShowInStartMenu}" />
+                </Grid>
+
+                <Grid Margin="0,0,0,12">
+                  <StackPanel VerticalAlignment="Center">
                     <TextBlock Text="Expand on Pointer Hover" FontSize="{DynamicResource IslandFontSizeSmall}" FontWeight="Medium" />
                     <TextBlock Text="Automatically expand when hovering the collapsed pill" FontSize="{DynamicResource IslandFontSizeMicro}" Foreground="{DynamicResource IslandTextMutedBrush}" />
                   </StackPanel>

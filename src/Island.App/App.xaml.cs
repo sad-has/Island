@@ -65,6 +65,11 @@ public partial class App : Application
             var communityThemeService = _serviceProvider.GetRequiredService<ICommunityThemeService>();
             communityThemeService.EnsureDefaultCommunityPacks();
 
+            if (loadedSettings.ShowInStartMenu)
+            {
+                _serviceProvider.GetRequiredService<IStartMenuShortcutService>().SetEnabled(true);
+            }
+
             var climateProvider = _serviceProvider.GetService<IClimateStateProvider>();
             var climateContext = climateProvider?.GetCurrentClimate(loadedSettings.WeatherLatitude)
                 ?? new Island.Core.Models.ThemeClimateContext(DateTimeOffset.Now, Latitude: loadedSettings.WeatherLatitude);
@@ -197,6 +202,8 @@ public partial class App : Application
         services.AddSingleton<ITrayIconService, Win32TrayIconService>();
         services.AddSingleton<IStartupService>(sp =>
             new RegistryStartupService(sp.GetRequiredService<ILogger<RegistryStartupService>>()));
+        services.AddSingleton<IStartMenuShortcutService>(sp =>
+            new StartMenuShortcutService(sp.GetRequiredService<ILogger<StartMenuShortcutService>>()));
         services.AddSingleton<IGlobalHotkeyService, Win32GlobalHotkeyService>();
         services.AddSingleton<IAudioActivityService, WasapiAudioMonitorService>();
         services.AddSingleton<IMediaPlaybackService, WindowsMediaPlaybackService>();

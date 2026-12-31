@@ -13,6 +13,33 @@ public sealed class CustomizationServicesTests : IDisposable
     private readonly string _tempThemeDir = Path.Combine(Path.GetTempPath(), $"IslandThemesTest_{Guid.NewGuid():N}");
 
     [Fact]
+    public void StartMenuShortcutService_CreatesAndRemovesShortcutInCustomPath()
+    {
+        Directory.CreateDirectory(_tempThemeDir);
+        var shortcutPath = Path.Combine(_tempThemeDir, "StartMenu", "ISLAND.lnk");
+        var dummyExe = Path.Combine(_tempThemeDir, "ISLAND.exe");
+        File.WriteAllText(dummyExe, "placeholder");
+
+        var service = new StartMenuShortcutService(
+            NullLogger<StartMenuShortcutService>.Instance,
+            shortcutPath: shortcutPath,
+            targetPathResolver: () => dummyExe);
+
+        Assert.False(service.IsEnabled);
+
+        var (createOk, createErr) = service.SetEnabled(true);
+        Assert.True(createOk, createErr);
+        Assert.True(service.IsEnabled);
+        Assert.True(File.Exists(shortcutPath));
+        Assert.True(new FileInfo(shortcutPath).Length > 0);
+
+        var (removeOk, removeErr) = service.SetEnabled(false);
+        Assert.True(removeOk, removeErr);
+        Assert.False(service.IsEnabled);
+        Assert.False(File.Exists(shortcutPath));
+    }
+
+    [Fact]
     public void RegistryStartupService_TogglesCustomSubKeySafely()
     {
         var service = new RegistryStartupService(NullLogger<RegistryStartupService>.Instance, _testRegistrySubKey);

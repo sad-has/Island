@@ -51,6 +51,7 @@ public sealed class IslandSettings
     public double FontScale { get; set; } = 1.0;
     public bool ShowSecondsInClock { get; set; }
     public bool StartWithWindows { get; set; }
+    public bool ShowInStartMenu { get; set; } = true;
     public bool HasCompletedOnboarding { get; set; }
     public List<string> EnabledModuleIds { get; set; } = [];
     public List<string> DisabledModuleIds { get; set; } = [];
@@ -123,6 +124,7 @@ public sealed class IslandSettings
         FontScale = FontScale,
         ShowSecondsInClock = ShowSecondsInClock,
         StartWithWindows = StartWithWindows,
+        ShowInStartMenu = ShowInStartMenu,
         HasCompletedOnboarding = HasCompletedOnboarding,
         EnabledModuleIds = [.. EnabledModuleIds],
         DisabledModuleIds = [.. DisabledModuleIds],

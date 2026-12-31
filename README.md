@@ -81,7 +81,7 @@ Sitting unobtrusively near the top center of your display as a floating pill, IS
 ### Option 1: Portable Release (Recommended)
 1. Download `ISLAND-v1.0.0-win-x64-portable.zip` from [GitHub Releases](https://github.com/sad-has/Island/releases).
 2. Extract the archive to any folder (e.g., `Tools\ISLAND`).
-3. Run `ISLAND.exe` — no installer or separate `.NET` runtime required.
+3. Run `ISLAND.exe` — no installer or separate `.NET` runtime required. On first launch, ISLAND automatically adds itself to your Windows Start Menu (`Start Menu → Programs → ISLAND.lnk`, toggleable anytime in **Studio → Behavior & Hotkeys**).
 
 ### Option 2: Framework-Dependent Package
 If you already have the **.NET 10.0 Desktop Runtime** installed, download `ISLAND-v1.0.0-win-x64-framework-dependent.zip` (~9.6 MB), extract, and run `ISLAND.exe`.
